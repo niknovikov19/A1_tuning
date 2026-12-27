@@ -341,7 +341,7 @@ flowchart TD
     sim{{"<b>TODO · 5. All-surrogate validation</b><br/>validation/exp_cfg.py + batch_params.py<br/>Cortex and thalamus · 15 seeds each"}}:::pending
     trials[("<b>HPC · Original validation runs</b><br/>ctx_unconn · thal_unconn<br/>results/result_*_seed_*.json · 7–10 s")]:::archive
     snapshots[("<b>A1_OUinp · Local copies · 30/30 summaries</b><br/>dev_scratch/paper_figure_data_oct19/data/<br/>snapshots/ctx_surr/ · snapshots/thal_surr/")]:::external
-    summaries(["<b>GIT · PLANNED · 30/30 trial summaries</b><br/>saved_results/background_tuning/validation/<br/>ctx_surr/ · thal_surr/ · 15 JSONs each"]):::futureGit
+    summaries(["<b>GIT · PLANNED · 30/30 trial summaries</b><br/>saved_results/background_tuning/validation/<br/>cortex/results/ · thalamus/results/ · 15 JSONs each"]):::futureGit
     compare{{"<b>TODO · Calculate firing-rate errors</b><br/>analysis/background_tuning/validate_rates.py<br/>Measured rate − target rate for each seed"}}:::pending
     errors(["<b>PLANNED · Signed errors in Hz</b><br/>15 values per population · 36 cortical + 7 thalamic"]):::futureOutput
     plot{{"<b>TODO · Draw one boxplot per population</b><br/>Port plot_rates() from the two notebooks below"}}:::pending

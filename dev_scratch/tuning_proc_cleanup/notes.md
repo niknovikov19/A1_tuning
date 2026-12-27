@@ -36,6 +36,7 @@ Trace the pipeline first. Review the trace and settle the open decisions before 
 - Inspect a few files in a known run through the existing mount. If a local step repeatedly reads hundreds or thousands of files, package the selected input trees once on HPC and extract the archive into the expected local layout outside Git. Use actual local directories for this cache. Zenodo is for release datasets and can distribute the same layout when it is ready.
 - A local link to one run on the mount is optional for legacy code with a fixed input path. Use it only for read-only access, where it avoids immediate code changes. Keep generated files on a writable local path. In `proc_batch.ipynb`, the region export writes into the run directory, so a link from the entire `exp_results` tree to the read-only archive would also redirect those writes.
 - Use the [unconnected extraction plan](unconnected_extraction_plan.md) for the first implementation. It specifies which parts to extract and what to compare with the archived outputs before changing paths or data formats.
+- Use the [connected extraction plan](connected_extraction_plan.md) for the next transfer. It maps the recurrent runs and their all-surrogate references to local snapshots and proposes the clean repository paths.
 
 ## Pipeline trace
 

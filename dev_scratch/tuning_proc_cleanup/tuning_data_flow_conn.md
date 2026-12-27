@@ -1,5 +1,7 @@
 # Background input validation in connected circuits
 
+[Extraction plan and local source inventory](connected_extraction_plan.md)
+
 The [selected background inputs](tuning_data_flow_unconn.md#tables-and-model-handoff) are tested with recurrent connections active from the start. The three configurations are the cortical subcircuit, the thalamic subcircuit, and the full thalamocortical model. These runs use fixed background input and baseline tonic currents.
 
 ## 1. Configure the experiments
