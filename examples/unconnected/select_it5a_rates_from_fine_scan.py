@@ -1,4 +1,4 @@
-"""Replay the archived IT5A rate selection from the saved fine-scan grid."""
+"""Select IT5A background input rates from the saved fine-scan grid."""
 
 import argparse
 import json
@@ -11,10 +11,10 @@ from analysis.background_tuning.select_rates import map_from_grid, select_rates,
 from exp_configs.background_tuning.fine_scan.batch_params import N_DRXE, N_RXI
 
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-CONFIGS = ROOT / 'exp_configs' / 'background_tuning'
-FINE_SCAN = CONFIGS / 'fine_scan'
+ROOT = Path(__file__).resolve().parents[2]
+FINE_SCAN = ROOT / 'exp_configs' / 'background_tuning' / 'fine_scan'
+SAVED = ROOT / 'saved_results' / 'background_tuning'
+SELECTION = SAVED / 'select_rates'
 OUTPUT = ROOT / 'exp_results' / 'background_tuning' / 'select_rates' / 'it5a'
 POPULATION = 'IT5A'
 
@@ -24,18 +24,17 @@ def main():
     parser.add_argument('--output', type=Path, default=OUTPUT)
     args = parser.parse_args()
 
-    data = HERE / 'data'
-    samples = pd.read_csv(data / 'it5a_grid.csv', float_precision='round_trip')
+    samples = pd.read_csv(SAVED / 'fine_scan' / 'it5a_grid.csv', float_precision='round_trip')
     grid = samples.set_index(['drxe_pos', 'rxi_pos'])[['rate', 'cv', 'vavg']].to_xarray()
-    region = json.loads((FINE_SCAN / 'regions' / 'regions_it5.json').read_text(encoding='utf-8'))
+    region = json.loads((SAVED / 'fit_regions' / 'regions_it5.json').read_text(encoding='utf-8'))
     region = region['regions'][POPULATION]
     rate_map = map_from_grid(grid, region, n_drxe=N_DRXE, n_rxi=N_RXI)
-    targets = pd.read_csv(FINE_SCAN / 'target_state_1.csv').set_index('pop_name')
+    targets = pd.read_csv(SAVED / 'target_state_1.csv').set_index('pop_name')
     selection, _, _ = select_rates(
         rate_map, region, POPULATION, targets.at[POPULATION, 'target_rate'], sm_win=21,
     )
 
-    reference = json.loads((data / 'archived_selection.json').read_text(encoding='utf-8'))
+    reference = json.loads((SELECTION / 'it5a_rate_selection_details.json').read_text(encoding='utf-8'))
     if selection['id_sel'] != reference['id_sel'] or selection['par'] != reference['par']:
         raise ValueError('Selection settings or contour vertex index differ from the archive')
     fields = ['x_sel', 'y_sel', 'cv_sel', 'rxe_sel', 'rxi_sel']
@@ -48,11 +47,11 @@ def main():
     weights = json.loads(weights_path.read_text(encoding='utf-8'))['wx_target']
     write_selection(args.output, {POPULATION: selection}, weights)
 
-    model_path = CONFIGS / 'validation' / 'rx_bkg_mid_sm_ctx21_thal41.csv'
+    model_path = SELECTION / 'background_input_rates_by_population.csv'
     model = pd.read_csv(model_path, index_col=0).set_index('pop')
-    replay = pd.read_csv(args.output / 'rx_sel.csv', index_col=0).set_index('pop')
-    pd.testing.assert_series_equal(replay.loc[POPULATION], model.loc[POPULATION], check_exact=True)
-    rxe, rxi = replay.loc[POPULATION, ['rxe', 'rxi']]
+    selected_rates = pd.read_csv(args.output / 'rx_sel.csv', index_col=0).set_index('pop')
+    pd.testing.assert_series_equal(selected_rates.loc[POPULATION], model.loc[POPULATION], check_exact=True)
+    rxe, rxi = selected_rates.loc[POPULATION, ['rxe', 'rxi']]
     print(f'{POPULATION}: rxe={rxe:.0f} Hz, rxi={rxi:.0f} Hz')
     print(f'Saved and verified rx_sel.csv and rx_sel_info.json in {args.output}')
 

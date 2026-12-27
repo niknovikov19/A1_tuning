@@ -31,6 +31,7 @@ Trace the pipeline first. Review the trace and settle the open decisions before 
 
 ### Agreed data workflow for migration
 
+- Keep the compact precomputed inputs for offline examples in `saved_results/background_tuning/`, grouped by the stage that produced them. See the [saved result layout](saved_results_proposal.md).
 - Preserve the relative layout and filenames expected by the existing readers, including `exp_results/<group>/<experiment>/<run>/{cfg,results}` where applicable. Adopt a configurable input path one step at a time, where there is already a natural entry point. Keep model and configuration paths as they are unless the transfer requires a change.
 - Inspect a few files in a known run through the existing mount. If a local step repeatedly reads hundreds or thousands of files, package the selected input trees once on HPC and extract the archive into the expected local layout outside Git. Use actual local directories for this cache. Zenodo is for release datasets and can distribute the same layout when it is ready.
 - A local link to one run on the mount is optional for legacy code with a fixed input path. Use it only for read-only access, where it avoids immediate code changes. Keep generated files on a writable local path. In `proc_batch.ipynb`, the region export writes into the run directory, so a link from the entire `exp_results` tree to the read-only archive would also redirect those writes.

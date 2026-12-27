@@ -1,4 +1,4 @@
-"""Reproduce the IT5 and thalamic relay search regions from coarse maps."""
+"""Fit fine-scan regions for IT5 and thalamic relay populations from coarse firing-rate maps."""
 
 import argparse
 import json
@@ -10,9 +10,9 @@ from analysis.background_tuning.archive import archive_path
 from analysis.background_tuning.fit_regions import fit_regions, load_coarse_maps
 
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-REFERENCES = ROOT / 'exp_configs' / 'background_tuning' / 'fine_scan' / 'regions'
+ROOT = Path(__file__).resolve().parents[2]
+SAVED = ROOT / 'saved_results' / 'background_tuning'
+REFERENCES = SAVED / 'fit_regions'
 OUTPUT = ROOT / 'exp_results' / 'background_tuning' / 'fit_regions'
 GROUPS = ('it5', 'tc_htc_tcm')
 
@@ -29,7 +29,7 @@ def main():
         reference = json.loads((REFERENCES / filename).read_text(encoding='utf-8'))
         params = reference['params']
         if args.archive_root is None:
-            samples = pd.read_csv(HERE / 'data' / f'coarse_{group}_rates.csv', float_precision='round_trip')
+            samples = pd.read_csv(SAVED / 'coarse_scan' / f'coarse_{group}_rates.csv', float_precision='round_trip')
             grid = samples.set_index(['rxe', 'rxi'], verify_integrity=True)[params['pops']]
             rates = grid.sort_index().to_xarray().to_array(dim='pop')
         else:

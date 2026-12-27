@@ -1,5 +1,7 @@
 # Tuning data flow
 
+Experiment paths in this trace refer to `A1_OUinp`. See the [extracted workflow](../../doc/tuning_data_flow_unconn_diagram.md) for the `A1_tuning` paths.
+
 - **Experiment definition** `exp_configs/<group>/<experiment>/`
 - **Saved runs** `exp_results_hpc/<group>/<experiment>/<run>/`
 
@@ -327,7 +329,7 @@ The saved copies are available under the same path in `exp_results_hpc/`.
 | `rx_sel.csv` | One row per population. `rxe` and `rxi` are the selected input rates in Hz. `wxe`, `wxi`, `xe_sec`, and `xi_sec` give the weights and somatic sections. |
 | `rx_sel_info.json` | Per-population selection settings, contour vertex index, rectangular coordinates (`x_sel`, `y_sel`), and unrounded input rates (`rxe_sel`, `rxi_sel`). |
 
-- **Combined CSV** [`rx_bkg_mid_sm_ctx21_thal41.csv`](../../exp_configs/batch_rxbkg_state1_mech1/net_newsec_var_seed/rx_bkg_mid_sm_ctx21_thal41.csv) in `exp_configs/batch_rxbkg_state1_mech1/net_newsec_var_seed/`. Its 36 cortical rows and 7 thalamic rows match the two `rx_sel.csv` exports. ***The CSV merge step has yet to be traced.***
+- **Combined CSV** `rx_bkg_mid_sm_ctx21_thal41.csv` in `exp_configs/batch_rxbkg_state1_mech1/net_newsec_var_seed/`. Its 36 cortical rows and 7 thalamic rows match the two `rx_sel.csv` exports. The extracted copy is [background_input_rates_by_population.csv](../../saved_results/background_tuning/select_rates/background_input_rates_by_population.csv). ***The CSV merge step has yet to be traced.***
 - **Table S3** Lists the same 43 input-rate pairs.
 - **Model input** `exp_cfg.py` reads the combined CSV in `_build_bkg_spike_inputs()` to configure the background rates, weights, and sections.
 

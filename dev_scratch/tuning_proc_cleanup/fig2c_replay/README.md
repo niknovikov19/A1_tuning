@@ -1,5 +1,7 @@
 # Fig. 2C replay
 
+This note documents the original Fig. 2C investigation in `A1_OUinp`. Commands and paths below refer to that checkout. For the extracted offline IT5A example in `A1_tuning`, see [Unconnected background tuning examples](../../../examples/unconnected/README.md).
+
 Replay the IT5A background-rate selection from the production 20 × 20 fine scan. The script runs the existing `select_rx_points.ipynb` functions for map allocation, interpolation, smoothing, contour extraction, midpoint selection, rate conversion, and plotting.
 
 ## Run locally
