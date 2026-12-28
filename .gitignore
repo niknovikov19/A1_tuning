@@ -1,1 +1,5 @@
-/exp_results/
+/demo_outputs/
+/_legacy/
+/data/sim_outputs/
+/data/_temp/
+/dev_scratch/tuning_proc_cleanup/_legacy/

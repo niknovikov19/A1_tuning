@@ -1,8 +1,10 @@
 # Unconnected background tuning examples
 
-Run from the repository root in the `netpyne_batch` environment or with Python 3.10, NumPy, pandas, SciPy, xarray, and Matplotlib. Both examples were verified with xarray 2023.6.0 and Matplotlib 3.9.0.
+These examples use the previous directory layout. The agreed cleanup will archive this directory under `_legacy/examples/unconnected/`. Future examples will read the combined rate grids and write to `demo_outputs/`.
 
-Both examples run offline. [Saved results](../../saved_results/background_tuning/) are grouped by the stage that produced them. [Experiment settings](../../exp_configs/background_tuning/) and new outputs under `exp_results/` live separately. See the [data-flow diagram](../../doc/tuning_data_flow_unconn_diagram.md) for the inputs and outputs of each step.
+The original examples ran from the repository root in the `netpyne_batch` environment or with Python 3.10, NumPy, pandas, SciPy, xarray, and Matplotlib. Both examples were verified with xarray 2023.6.0 and Matplotlib 3.9.0.
+
+The commands below document the original offline examples and their `saved_results/` paths. The historical diagram is archived locally in `dev_scratch/tuning_proc_cleanup/_legacy/`. See the [data README](../../data/README.md) for current inputs and the planned CSV builders.
 
 ## Fit fine-search regions from coarse grids
 
