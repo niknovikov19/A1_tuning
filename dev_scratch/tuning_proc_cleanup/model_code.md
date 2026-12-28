@@ -1,6 +1,6 @@
 # Experiment code for reviewers
 
-Working plan for the agent preparing A1_tuning. **[Stage 1](#stage-1-implement-experiment-settings) is complete.** **[Stage 1.5](#stage-15--clean-up-experiment-configurations) is complete.** Stage 2 covers the base factory and model integration. The two completed audits provide the source inventory and historical settings. The reviewer should eventually be able to follow an experiment from its settings through surrogate construction, fading and feedback without running a simulation.
+Working plan for the agent preparing A1_tuning. **[Stage 1](#stage-1-implement-experiment-settings) is complete.** **[Stage 1.5](#stage-15--clean-up-experiment-configurations) is complete.** Next comes Stage 2A, the subnet builder and its toy examples. Stages 2B-2D cover the fader, controller and runner. Full model integration is deferred to Stage 3. The two completed audits provide the source inventory and historical settings. The reviewer should eventually be able to follow an experiment from its settings through surrogate construction, fading and feedback without running a simulation.
 
 ## Completed audit A — Source inventory
 
@@ -14,7 +14,7 @@ This audit records the draft layout before Stage 1. In the table, `A1/` means th
 | `exp_configs/` in A1_tuning | `exp_configs/` | Use the grouped layout in Stage 1. Read its [source table](../../model_code/exp_configs/README.md) before comparing drafts with original files. |
 | `A1/run_exp.py` | `run.py` | Find the calls to `apply_exp_cfg`, `create_net_params`, `modify_net_params`, `SubnetParamBuilder2.build`, `modify_net_params_2`, network creation, input setup, `modify_network` and `runSim`. Record their order and the conditions guarding each call. |
 | `A1/create_base_cfg.py`, `A1/create_net_params.py` | Same filenames | Identify defaults used by the selected experiments, the modulated synapse definitions and the creation of `NoiseIClampControlled2`. Identify which definitions would disappear if the whole network factory became a stub. |
-| `ST/subnet_desc.py`, `ST/subnet_par_builder_2.py`, `ST/netpar_utils.py`, `ST/utils.py` | `subnet_tuner/` under the same filenames | Follow `SubnetDesc.prepare` and `SubnetParamBuilder2.build` through connection copying and frozen population creation. Check which helpers and imports are actually used. The version used for the original runs is still unknown. |
+| `ST/subnet_desc.py`, `ST/subnet_par_builder_2.py`, `ST/netpar_utils.py`, `ST/utils.py` | `subnet_builder/` (see Stage 2A) | Follow `SubnetDesc.prepare` and `SubnetParamBuilder2.build` through connection copying and frozen population creation. Check which helpers and imports are actually used. The version used for the original runs is still unknown. |
 | `A1/conn_fader.py` | `conn_fader.py` | Follow `modify_net_params_2` and `modify_network` in the cortex draft into `ConnFader`. Locate the assignment of recurrent and surrogate connections, playback and pointer binding. |
 | `A1/mod/{SharedVar,MyExp2SynBBModulated,MyExp2SynNMDABBModulated}.mod` | `mod/` under the same filenames | Trace the shared signal through `pmod` to its effect on each synapse. |
 | `A1/rate_ctrl.py`, `A1/background_stim_new.py` | Same filenames | Follow `add_noise_iclamp_ctrl` and `make_rate_controller`. Locate spike delivery, population normalization, controller parameter assignment and the pointer from `z` to `pctrl`. |
@@ -45,7 +45,7 @@ This audit records the draft layout before Stage 1. In the table, `A1/` means th
 - [x] Agree on the configuration layout and shared seed logic.
 - [x] Agree on the execution boundary. Build settings for one circuit, run key and seed. Stop before `create_net_params(cfg)`. The original `need_run=0` gate comes too late.
 
-Treat `create_base_cfg()` as an existing provider of a fresh configuration. Start the experiment logic with a supplied `cfg`. Defer the base factory, its defaults and its dependencies to Stage 2. For the standalone command and verification, use a minimal in-memory object with only the containers needed for assignment (for example, `cfg.seeds`). Keep that temporary setup at the entry point so the real factory can replace it later. Leave inherited scientific defaults unspecified. The output covers experiment and seed settings only.
+Treat `create_base_cfg()` as an existing provider of a fresh configuration. Start the experiment logic with a supplied `cfg`. Defer the base factory, its defaults and its dependencies to Stage 3. For the standalone command and verification, use a minimal in-memory object with only the containers needed for assignment (for example, `cfg.seeds`). Keep that temporary setup at the entry point so the real factory can replace it later. Leave inherited scientific defaults unspecified. The output covers experiment and seed settings only.
 
 ### Stage 1 layout
 
@@ -90,7 +90,7 @@ python -m model_code.run cortex ee_fading --seed 1000
 ### One-time verification by the implementing agent
 
 - [x] Build each of the 8 × 15 configurations through the same settings code as the command. Match each by circuit, run key and seed to `simConfig` in `data/sim_outputs/<circuit>/<run>/cfg/`. Use the saved JSONs only as references. Compare duration, analysis window, active population order, frozen and split pairs, gains, target rates, all derived seeds, background parameters, clamps, fader flags and feedback settings wherever assigned by the experiment or batch code. Compare file-backed values independently of historical absolute paths.
-- [x] Record the number checked, matching cases, missing references, discrepancies and fields deferred to the base factory here. Verify that switching conditions does not carry over settings. Report unresolved discrepancies to the user. Leave the full configuration comparison for Stage 2.
+- [x] Record the number checked, matching cases, missing references, discrepancies and fields deferred to the base factory here. Verify that switching conditions does not carry over settings. Report unresolved discrepancies to the user. Leave the full configuration comparison for Stage 3.
 
 ### Stage 1 verification results
 
@@ -148,32 +148,42 @@ The settings command calls `apply_exp_cfg` and then `batch_params.py:post_update
 
 Stage 2 connects the two extracted operations to the runner. It adds the fader playback and pointer wiring after creating the network and installing inputs.
 
-## Stage 2 — Review and transfer the remaining model code
+## Stage 2 — Transfer the method
 
-Review one component at a time with the user. Before editing each component, record here the source symbols, destinations, blocks to keep, adapt or omit, and the inputs and outputs of any proposed stubs. Check each review box after recording the agreed decisions.
+Work through 2A–2D in order. Review one component at a time with the user. Before transferring it, record the source symbols, destinations, necessary adaptations and unresolved choices here. Check each box after its work is complete. Use the [source findings](#source-findings) to locate the relevant code in the original model. Read the runner and factory during each review only as far as needed to explain that component. All code destinations below are relative to `model_code/`.
 
-### Base configuration, factory and runner
+### Stage 2A — Surrogate inputs and subnet builder
 
-- [ ] Review `A1/create_base_cfg.py` and the Stage 1 deferred fields. Identify defaults from `specs.SimConfig`, `data/cfg_base.json` and `conn/conn.pkl`. Agree on a self-contained implementation and the final settings output. Plan the replacement of the temporary entry-point object with `create_base_cfg()`.
-- [ ] **Factory and runner hooks.** Follow the guarded calls from `create_net_params` through `runSim` in [Source findings](#source-findings). Locate the definitions of modulated synapses, background stimuli, `setupIClamp` and the controlled OU actuator in `A1/create_net_params.py`. Identify which definitions and hook bodies reviewers need to see and where to mark unavailable full-model operations.
+- [ ] **Review the toolbox first.** Inspect `../subnet_tuner/subnet_tuner/` and the sibling `test/basic/` and `test/demo/` directories. Record the source revision, package exports, dependencies and files to copy. Agree on any omissions or changes before implementation. The local package is called `subnet_builder` because it builds a modified network with surrogate inputs. Keep `subnet_tuner` in references to the source repository.
+- [ ] **Trace the transformation.** Follow `IT2 → IT3` through the four cortical conditions, from `A1/run_exp.py` through `SubnetDesc.prepare`, `SubnetParamBuilder2.build`, `_copy_conns` and `_create_frozen_pop`. Record the resulting sources and weights for each case. Distinguish the historical split setting of 0.5 from the current builder's full-weight copies. Document any remaining uncertainty about the revision used for the paper.
+- [ ] **Copy the toolbox largely intact** into `subnet_builder/`. Preserve its module structure, public classes, helpers, initializer and `netpar_to_mermaid_.py`. Adapt imports to the local package. Check whether unused NetPyNE imports prevent the toy examples from running independently. Keep A1-specific settings outside the toolbox.
+- [ ] **Bring over the toy examples** under `subnet_builder/test/basic/` and `subnet_builder/test/demo/`. Include the basic Python script, both `test_subnet_par_builder.ipynb` notebooks and their accompanying JSON and Mermaid Markdown examples. Preserve the textual inspection of network dictionaries and connection changes alongside the before/after diagrams. Check which saved examples correspond to the current builder.
+- [ ] **Verify the demos.** Document how to run them using the local package without a separate subnet_tuner checkout or installation. Direct regenerated files to `demo_outputs/subnet_builder/` at the repository root. Compare the textual output and Mermaid edges against the toy rules, including recurrent and frozen sources. Defer a full A1 NetParams test.
+- [ ] **Transfer the runner block** from `A1/run_exp.py` into `run.py` as a helper taking the supplied configuration and network parameters. Preserve the subnet guard, active populations, frozen and split pairs, target rates, custom overrides, noise, population seeds and conversion to and from the builder's dictionary. Keep the original split mapping available for synapse relabeling after `prepare` normalizes keys.
 
-### Surrogates
+### Stage 2B — Fader
 
-- [ ] Trace `IT2 → IT3` through the four cortical conditions. Start with the runner's target rates, noise and population seed calculation, then follow `SubnetDesc.prepare`, `SubnetParamBuilder2.build`, `_copy_conns` and `_create_frozen_pop`. Record the resulting sources and weights for each case. Check the active helper imports and package initializer for NetPyNE dependencies. Distinguish the current builder's full-weight copies from the historical split value 0.5. Record the unresolved historical revision. Defer the standalone NetParams test.
+- [ ] Trace both branches of the same projection through FADE's `syn_mech_relabel.py`, `modify_net_params_2`, `modify_network`, `get_2pop_conns` and `A1/conn_fader.py`. Review the recording of `g` labeled as `pmod` separately from playback. Record the [schedule provenance](#fig-4c-fade-schedule).
+- [ ] Extend `conn_fader.py` with `ConnFader` and `wire_fader`. Reuse `relabel_split_synapses`. Transfer connection grouping, complementary playback, pointer binding and attachment to `sim.ee_fader`. Preserve the empty-split guard.
+- [ ] Transfer the modulated synapse definitions from `A1/create_net_params.py` into `create_net_params.py`. Copy `SharedVar.mod`, `MyExp2SynBBModulated.mod`, `MyExp2SynNMDABBModulated.mod` and `ghk.inc` into `mod/`. Verify the path from the preset schedule through `z_shared` and `pmod` to conductance in both mechanisms.
 
-### Fader
+### Stage 2C — Controller
 
-- [ ] Follow both branches of the same projection through FADE's `syn_mech_relabel.py`, `modify_net_params_2`, `modify_network`, `get_2pop_conns` and `ConnFader`. Reuse `relabel_split_synapses` in `model_code/conn_fader.py`. Add `ConnFader` and `wire_fader` in that module after reviewing the dependencies used by `get_2pop_conns`. Trace the complementary signals through `SharedVar` and both `pmod` mechanisms, including `ghk.inc`. Use the [timing evidence](#fig-4c-fade-schedule) to document the schedule's provenance. Resolve how to present or omit the recording of `g` labeled as `pmod`.
+- [ ] Trace TC through the four Fig. 5D conditions. Compare feedback with baseline and median clamps using the [verified currents](#fig-5d-controller-and-fixed-currents). Identify optional traces, plotting and legacy controller code separately.
+- [ ] Transfer the relevant parts of `A1/rate_ctrl.py` and `A1/background_stim_new.py` under the same filenames. Include `make_rate_controller`, population spike collection, normalization, delay, OU noise playback and `add_noise_iclamp_ctrl` pointer wiring. Add the controlled actuator and relevant clamp definitions from the factory to `create_net_params.py`.
+- [ ] Copy `RateController2.mod` and `NoiseIClampControlled2.mod` into `mod/`. Verify constructor names, parameter mapping, rate estimation, feedback and lock timing, then follow `z` through `pctrl` to injected current.
 
-### Controller
+### Stage 2D — Show the method in the runner
 
-- [ ] Follow TC through the four Fig. 5D conditions. Trace the factory actuator, `add_noise_iclamp_ctrl`, `make_rate_controller`, spike normalization, lock time, `z → pctrl` and current conversion in both MOD files. Compare the feedback path with the separate baseline and median clamps. Identify required wiring and optional trace collection, plotting and older controller code. Use the [verified currents](#fig-5d-controller-and-fixed-currents) as the numerical reference.
+- [ ] Assemble the sequence in `run.py` using the guards and ordering in `A1/run_exp.py`. Show configuration and seed selection, network parameters, `apply_net_params`, subnet construction, split relabeling, network creation, input installation (including controller wiring when enabled), fader attachment and `runSim`.
+- [ ] Mark operations supplied by the full model explicitly. Document the expected inputs and outputs of each placeholder. Keep the settings command's stopping point before network construction.
+- [ ] Write `model_code/README.md` with commands per panel, expected settings, links to the toy examples, Python hooks and MOD equations, and the scope of model dependencies and drafts. Verify that imports and settings commands work without constructing or simulating a network.
 
-### Transfer after review
+## Stage 3 — Full model integration (deferred)
 
-- [ ] Integrate the agreed base factory and repeat the 120 comparisons including the reviewed defaults. Record coverage and differences here.
-- [ ] Transfer the reviewed model blocks using the source inventory. Show the sequence from `create_net_params` through `runSim` in `run.py` for inspection. Keep the settings command's stopping point before the network factory.
-- [ ] Write `model_code/README.md` with a command per panel, the expected settings output and links to the relevant hooks, Python definitions and MOD equations. Run those commands and verify that importing the modules used to build settings and running the commands both stop short of network construction and simulation. Mark the full-model dependencies and the scope of the remaining drafts.
+- [ ] Decide whether reviewers need local simulation support or can use a reference to a specific model revision and documented integration points.
+- [ ] If local integration is needed, revisit `A1/create_base_cfg.py`, `specs.SimConfig`, `data/cfg_base.json`, `conn/conn.pkl` and the Stage 1 deferred fields. Replace the temporary settings object and repeat the 120 comparisons including inherited defaults. Record coverage and discrepancies here.
+- [ ] Review the complete `create_net_params` factory, model assets, runtime dependencies and launch infrastructure to the extent required by that decision. Agree on the scope of any runnable tests before implementing them.
 
 ## Source findings
 
