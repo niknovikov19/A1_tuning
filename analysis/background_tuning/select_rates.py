@@ -10,7 +10,7 @@ from scipy.ndimage import gaussian_filter
 
 @dataclass
 class RateSelection:
-    """Store the smoothed map, target contour and selected inputs in Hz. """
+    """Store the smoothed rate grid, target contour and selected inputs in Hz. """
 
     offsets: np.ndarray
     inhibitory: np.ndarray
@@ -42,7 +42,7 @@ def _upsample_and_smooth(values, x, y, offsets, inhibitory, sigma):
 
 
 def select_rates(grid, region, target, *, sm_win):
-    """Smooth one fine map and select the middle vertex of its target contour. """
+    """Smooth one fine grid and select the middle vertex of its target contour. """
     if not np.isfinite(target) or not np.isfinite(sm_win) or sm_win < 0:
         raise ValueError('Expected a finite target and a finite nonnegative smoothing window')
     rxi0 = region['rxi0']

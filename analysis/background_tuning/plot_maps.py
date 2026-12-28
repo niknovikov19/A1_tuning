@@ -10,8 +10,8 @@ from .read_rate_grids import OUTPUT_DIR
 
 def save_figure(fig, filename, *, subdir='pop_figs'):
     """Save a PNG basename under demo_outputs/background_tuning and return its path. """
-    if subdir not in ('fig2', 'pop_figs'):
-        raise ValueError('Expected fig2 or pop_figs as the output subdirectory')
+    if subdir not in ('fig2_bc', 'pop_figs'):
+        raise ValueError('Expected fig2_bc or pop_figs as the output subdirectory')
     name = Path(filename)
     if (
         name.name != str(filename) or name.suffix.lower() != '.png'

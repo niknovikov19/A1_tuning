@@ -9,6 +9,7 @@ Every new script must follow this layout. Mirror each reference file's relative 
 ```text
 A1_tuning/
 |-- analysis/                       Reusable analysis code and CSV builders
+|-- examples/                       Paper panels and analysis examples
 |-- exp_configs/                    Simulation configurations
 |-- inputs/                         Shared simulation inputs and population targets
 |-- data/
@@ -22,12 +23,19 @@ A1_tuning/
 |   `-- _temp/                      Archives and temporary development files (ignored)
 |-- demo_outputs/                   Default destination for generated results (ignored)
 |   |-- rate_tables/
+|   |-- boxplots/                   Paper panels and custom comparisons
 |   `-- background_tuning/
-|       `-- rate_grids/
+|       |-- rate_grids/
+|       |-- fit_regions/
+|       |-- select_rates/
+|       |-- fig2_bc/                Panels 2B and 2C
+|       `-- pop_figs/               Maps by population
 |-- dev_scratch/                    Development notes and utilities
 |-- doc/                            Project documentation
 `-- _legacy/                        Retired code and data (ignored)
 ```
+
+See the [paper panel index](examples/README.md) for plotting commands and PNG paths.
 
 ## Reproduce the five reference CSVs
 

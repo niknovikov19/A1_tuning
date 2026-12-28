@@ -11,7 +11,7 @@ from analysis.background_tuning.plot_maps import plot_coarse_map, plot_fine_map,
 from analysis.background_tuning.read_rate_grids import COARSE, DEFAULT_GRID_DIR, FINE, read_rate_grids
 from analysis.background_tuning.select_rates import select_rates
 
-from .fit_regions_and_select_rates import fine_map_smoothing_window
+from .fit_regions_and_select_rates import fine_grid_smoothing_window
 
 
 GROUP = 'it5'
@@ -48,7 +48,7 @@ def _draw_fig2c(grid_dir, region, ax=None):
     grids = read_rate_grids(FINE, grid_dir, group=GROUP, pop_name=POP)[GROUP]
     targets = read_targets(TARGET_CSV)
     try:
-        selection = select_rates(grids[POP], region, targets[POP], sm_win=fine_map_smoothing_window(POP))
+        selection = select_rates(grids[POP], region, targets[POP], sm_win=fine_grid_smoothing_window(POP))
     except (KeyError, ValueError) as error:
         raise ValueError(f'{GROUP}/{POP}: {error}') from error
     fig, ax = plot_fine_map(selection, ax=ax, point_color=EDGE_COLORS[1])
@@ -92,7 +92,7 @@ def fig2b(filename=None, *, grid_dir=DEFAULT_GRID_DIR, ax=None):
     grid, region = _fit_it5a_region(grid_dir)
     fig, ax = _draw_fig2b(grid, region, ax)
     if filename is not None:
-        save_figure(fig, filename, subdir='fig2')
+        save_figure(fig, filename, subdir='fig2_bc')
     return fig, ax
 
 
@@ -101,7 +101,7 @@ def fig2c(filename=None, *, grid_dir=DEFAULT_GRID_DIR, ax=None):
     _, region = _fit_it5a_region(grid_dir)
     fig, ax = _draw_fig2c(grid_dir, region, ax)
     if filename is not None:
-        save_figure(fig, filename, subdir='fig2')
+        save_figure(fig, filename, subdir='fig2_bc')
     return fig, ax
 
 
@@ -120,7 +120,7 @@ def main():
             else:
                 fig, _ = _draw_fig2c(args.grid_dir, region)
             try:
-                print(save_figure(fig, f'{panel}.png', subdir='fig2'))
+                print(save_figure(fig, f'{panel}.png', subdir='fig2_bc'))
             finally:
                 plt.close(fig)
     except (OSError, ValueError) as error:

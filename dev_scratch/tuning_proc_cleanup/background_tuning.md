@@ -2,7 +2,7 @@
 
 **Deliverable for the implementing agent:** commit-ready Python modules and runnable reviewer examples in `A1_tuning`. A reviewer must be able to compute the fits and selections from the tracked grids, reproduce the IT5A panels and inspect another population using the same functions. A rendered image alone does not complete a task.
 
-[Project checklist](notes.md) | [Repository layout](../../README.md) | [Boxplot example](../../examples/boxplots/cortex.py) | [Historical pipeline](pipeline_trace.md#1-search-for-background-rates)
+[Project checklist](notes.md) | [Repository layout](../../README.md) | [Boxplot example](../../examples/boxplots/plot_cortex.py) | [Historical pipeline](pipeline_trace.md#1-search-for-background-rates)
 
 ## Files to deliver
 
@@ -14,7 +14,7 @@ Paths below are relative to the repository root. Create the following files. Kee
 | `analysis/background_tuning/fit_regions.py` | Read fit settings, fit one region and apply the same function to a group. Return geometry in the fine-scan format. |
 | `analysis/background_tuning/select_rates.py` | Reconstruct coordinates, smooth rates, extract the target contour, select a vertex and convert it to physical background rates. |
 | `analysis/background_tuning/plot_maps.py` | Draw a coarse map with its fitted region or a fine map with its computed contour and point. Accept an optional Matplotlib axis and return `(fig, ax)`. |
-| `examples/background_tuning/fig2.py` | Define `fig2b()`, `fig2c()` and the paper-panel CLI. Keep the IT5A choice, panel layout, labels, limits, colors and filenames here. |
+| `examples/background_tuning/plot_it5a_maps.py` | Define `fig2b()`, `fig2c()` and the paper-panel CLI. Keep the IT5A choice, panel layout, labels, limits, colors and filenames here. |
 | `examples/background_tuning/fit_regions_and_select_rates.py` | Run the same calculations across the scan groups and write the numerical results listed below. Keep group and study-specific smoothing choices available to both examples. |
 | `examples/background_tuning/plot_population_maps.py` | Draw both maps for one population with the fitted region, target contour and selected point. |
 | `examples/background_tuning/README.md` | Explain installation, input paths, commands, expected outputs, units, interpretation, one worked Python example for another population and the Fig. 2C caveat. Link to the [data instructions](../../data/README.md). |
@@ -40,21 +40,21 @@ Implement these entry points. Run them from the repository root. All output path
 
 | Command | Files written |
 | --- | --- |
-| `python -m examples.background_tuning.fig2 fig2b` | `fig2/fig2b.png` |
-| `python -m examples.background_tuning.fig2 fig2c` | `fig2/fig2c.png`. Fit IT5A from the coarse grid in memory first. |
-| `python -m examples.background_tuning.fig2` | Both PNGs, sharing the IT5A fit. |
-| `python -m examples.background_tuning.plot_population_maps TC` | `pop_figs/TC.png` |
+| `python -m examples.background_tuning.plot_it5a_maps fig2b` | `fig2_bc/fig2b.png` |
+| `python -m examples.background_tuning.plot_it5a_maps fig2c` | `fig2_bc/fig2c.png`. Fit IT5A from the coarse grid in memory first. |
+| `python -m examples.background_tuning.plot_it5a_maps` | Both PNGs, sharing the IT5A fit. |
+| `python -m examples.background_tuning.plot_population_maps TC` | `pop_figs/TC_maps.png` |
 | `python -m examples.background_tuning.fit_regions_and_select_rates` | `fit_regions/regions_<group>.json` for each group and `select_rates/selected_rates.csv` for the 43 populations. |
 
 Each command must work with an empty output directory. Create needed directories, print saved paths, support `--help`, reject unknown panels before writing and close CLI figures on headless runs. A rerun may replace its own generated files.
 
-Follow the [boxplot saving convention](../../examples/boxplots/README.md). Resolve the output directory from the repository root. The plotting commands save PNGs automatically. Python plotting functions return the figure and axes in memory by default. Pass a PNG basename as `filename` to save paper panels under `fig2/` and population maps under `pop_figs/`. The numerical functions return their results in memory. The `fit_regions_and_select_rates` CLI writes the JSON and CSV files listed above.
+Follow the [boxplot saving convention](../../examples/boxplots/README.md). Resolve the output directory from the repository root. The plotting commands save PNGs automatically. Python plotting functions return the figure and axes in memory by default. Pass a PNG basename as `filename` to save paper panels under `fig2_bc/` and population maps under `pop_figs/`. The numerical functions return their results in memory. The `fit_regions_and_select_rates` CLI writes the JSON and CSV files listed above.
 
 All three CLIs accept `--grid-dir PATH` in place of the default `data/background_tuning/rate_grids/`. Keep targets and fit settings at their tracked paths. The optional JSON workflow uses the [existing builder](../../analysis/background_tuning/build_rate_grids.py) and the same example code.
 
 ```sh
 python -m analysis.background_tuning.build_rate_grids
-python -m examples.background_tuning.fig2 --grid-dir demo_outputs/background_tuning/rate_grids
+python -m examples.background_tuning.plot_it5a_maps --grid-dir demo_outputs/background_tuning/rate_grids
 python -m examples.background_tuning.fit_regions_and_select_rates --grid-dir demo_outputs/background_tuning/rate_grids
 ```
 

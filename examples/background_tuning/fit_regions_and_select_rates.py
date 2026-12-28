@@ -13,8 +13,8 @@ from analysis.background_tuning.select_rates import select_rates
 from analysis.plot_style import THAL_POPS
 
 
-def fine_map_smoothing_window(pop_name):
-    """Return the study's fine-map Gaussian window for this population. """
+def fine_grid_smoothing_window(pop_name):
+    """Return the study's fine-grid Gaussian window for this population. """
     return 41 if pop_name in THAL_POPS else 21
 
 
@@ -48,7 +48,7 @@ def fit_regions_and_select_rates(grid_dir=DEFAULT_GRID_DIR):
                 raise ValueError(f'{group}/{pop}: missing population in fit settings')
             target = targets[pop]
             try:
-                result = select_rates(fine[group][pop], regions[pop], target, sm_win=fine_map_smoothing_window(pop))
+                result = select_rates(fine[group][pop], regions[pop], target, sm_win=fine_grid_smoothing_window(pop))
             except ValueError as error:
                 raise ValueError(f'{group}/{pop}: {error}') from error
             rows.append((group, pop, target, round(result.rxe), round(result.rxi)))

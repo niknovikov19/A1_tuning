@@ -35,9 +35,9 @@ analysis/
     plot_style.py
 examples/
     boxplots/
-        cortex.py
-        thalamus.py
-        full_a1.py
+        plot_cortex.py
+        plot_thalamus.py
+        plot_full_a1.py
         README.md
 demo_outputs/
     boxplots/
@@ -54,9 +54,9 @@ demo_outputs/
 | --- | --- |
 | `analysis/boxplots.py` | Read a requested CSV, select observations, validate data, draw grouped vertical or horizontal boxes and return Matplotlib objects. The separate thalamic correction reader and plot function are deferred. Share box styling and saving code. |
 | `analysis/plot_style.py` | Define ordered population groups, named palette colors and shared defaults for fonts, axes, line widths, boxes, means, medians, whiskers and outliers. |
-| `examples/boxplots/cortex.py` | Define `fig2e()`, `fig3c()` and `fig4c()`. |
-| `examples/boxplots/thalamus.py` | Define `fig5d()` and `fig_s1()`. The `fig5e()` function is deferred. |
-| `examples/boxplots/full_a1.py` | Define `fig6a()` and `fig_s2()`. Assemble the four parts of S2 in one figure. |
+| `examples/boxplots/plot_cortex.py` | Define `fig2e()`, `fig3c()` and `fig4c()`. |
+| `examples/boxplots/plot_thalamus.py` | Define `fig5d()` and `fig_s1()`. The `fig5e()` function is deferred. |
+| `examples/boxplots/plot_full_a1.py` | Define `fig6a()` and `fig_s2()`. Assemble the four parts of S2 in one figure. |
 | `examples/boxplots/README.md` | Give installation instructions, commands, expected files, one custom comparison, input schema, interpretation, sample counts and any differences from the manuscript. Link to the data README. |
 
 Use ordinary Python modules grouped by circuit. Give each panel its own short function. Keep paper choices next to the call that uses them. A small command-line entry point in each example selects functions by name. Imports must have no plotting, file-writing or command-line side effects.
@@ -68,14 +68,14 @@ Use Python dictionaries, lists and keyword arguments for the specifications. Avo
 Run from the repository root. With no panel argument, generate all complete panels for that circuit. With a name, generate just that panel. List the accepted names in `--help` and reject unknown names before writing files.
 
 ```sh
-python -m examples.boxplots.cortex
-python -m examples.boxplots.thalamus
-python -m examples.boxplots.full_a1
+python -m examples.boxplots.plot_cortex
+python -m examples.boxplots.plot_thalamus
+python -m examples.boxplots.plot_full_a1
 
-python -m examples.boxplots.cortex fig2e
-python -m examples.boxplots.cortex fig3c
-python -m examples.boxplots.thalamus fig5d
-python -m examples.boxplots.full_a1 fig_s2
+python -m examples.boxplots.plot_cortex fig2e
+python -m examples.boxplots.plot_cortex fig3c
+python -m examples.boxplots.plot_thalamus fig5d
+python -m examples.boxplots.plot_full_a1 fig_s2
 ```
 
 Print the paths of saved files. Use the panel names above as PNG basenames. Run without a display on a headless machine and close completed figures in the command-line scripts. Interactive Python callers should be able to modify the returned figure and axes before showing or saving them.

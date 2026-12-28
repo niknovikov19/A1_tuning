@@ -11,7 +11,7 @@ from analysis.background_tuning.plot_maps import plot_coarse_map, plot_fine_map,
 from analysis.background_tuning.read_rate_grids import COARSE, DEFAULT_GRID_DIR, FINE, read_rate_grids
 from analysis.background_tuning.select_rates import select_rates
 
-from .fit_regions_and_select_rates import fine_map_smoothing_window
+from .fit_regions_and_select_rates import fine_grid_smoothing_window
 
 
 def plot_population_maps(pop_name, filename=None, *, grid_dir=DEFAULT_GRID_DIR):
@@ -31,7 +31,7 @@ def plot_population_maps(pop_name, filename=None, *, grid_dir=DEFAULT_GRID_DIR):
     if pop_name not in targets:
         raise ValueError(f'{group}/{pop_name}: missing firing-rate target in {TARGET_CSV}')
     try:
-        selection = select_rates(fine, region, targets[pop_name], sm_win=fine_map_smoothing_window(pop_name))
+        selection = select_rates(fine, region, targets[pop_name], sm_win=fine_grid_smoothing_window(pop_name))
     except ValueError as error:
         raise ValueError(f'{group}/{pop_name}: {error}') from error
 
@@ -62,7 +62,7 @@ def main():
     try:
         fig, _ = plot_population_maps(args.pop_name, grid_dir=args.grid_dir)
         try:
-            print(save_figure(fig, f'{args.pop_name}.png'))
+            print(save_figure(fig, f'{args.pop_name}_maps.png'))
         finally:
             plt.close(fig)
     except (OSError, ValueError) as error:

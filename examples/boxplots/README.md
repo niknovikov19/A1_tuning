@@ -11,31 +11,31 @@ Tested with Python 3.9, Matplotlib 3.4.3 and NumPy 1.20.3. The examples use Matp
 ## Reproduce the rate panels
 
 ```sh
-python -m examples.boxplots.cortex
-python -m examples.boxplots.thalamus
-python -m examples.boxplots.full_a1
+python -m examples.boxplots.plot_cortex
+python -m examples.boxplots.plot_thalamus
+python -m examples.boxplots.plot_full_a1
 ```
 
 Pass a panel name to generate just that PNG, or `--help` to see the available names.
 
 ```sh
-python -m examples.boxplots.cortex fig2e
-python -m examples.boxplots.cortex fig3c
-python -m examples.boxplots.thalamus fig5d
-python -m examples.boxplots.full_a1 fig_s2
+python -m examples.boxplots.plot_cortex fig2e
+python -m examples.boxplots.plot_cortex fig3c
+python -m examples.boxplots.plot_thalamus fig5d
+python -m examples.boxplots.plot_full_a1 fig_s2
 ```
 
 On a headless machine, use the Agg backend. Set `MPLBACKEND=Agg` in the environment before running the commands (in PowerShell, `$env:MPLBACKEND = 'Agg'`).
 
 | Module | PNG | Displayed populations and rate window |
 | --- | --- | --- |
-| `cortex` | `fig2e.png` | IT5A absolute firing rate, 6–10 s, 14 measured seeds and a 5 Hz target. |
-| `cortex` | `fig3c.png` | Pyramidal + NGF, PV + SOM, and VIP2 + VIP3. Surrogate and recurrent runs, 7–10 s. |
-| `cortex` | `fig4c.png` | Same populations. Frozen and restored E–E runs, 7–10 s. |
-| `thalamus` | `fig5d.png` | Seven thalamic populations. The surrogate baseline uses 7–10 s. The recurrent, individual-correction and median-correction runs use 200–220 s. |
-| `thalamus` | `fig_s1.png` | Seven thalamic populations and seven conditions, 7–10 s. |
-| `full_a1` | `fig6a.png` | Six horizontal groups from the corrected E–E fading run, 15–20 s. |
-| `full_a1` | `fig_s2.png` | Four groups showing E–E fading and correction conditions, 10–15 s. |
+| `plot_cortex` | `fig2e.png` | IT5A absolute firing rate, 6–10 s, 14 measured seeds and a 5 Hz target. |
+| `plot_cortex` | `fig3c.png` | Pyramidal + NGF, PV + SOM, and VIP2 + VIP3. Surrogate and recurrent runs, 7–10 s. |
+| `plot_cortex` | `fig4c.png` | Same populations. Frozen and restored E–E runs, 7–10 s. |
+| `plot_thalamus` | `fig5d.png` | Seven thalamic populations. The surrogate baseline uses 7–10 s. The recurrent, individual-correction and median-correction runs use 200–220 s. |
+| `plot_thalamus` | `fig_s1.png` | Seven thalamic populations and seven conditions, 7–10 s. |
+| `plot_full_a1` | `fig6a.png` | Six horizontal groups from the corrected E–E fading run, 15–20 s. |
+| `plot_full_a1` | `fig_s2.png` | Four groups showing E–E fading and correction conditions, 10–15 s. |
 
 The six error panels use `rate_error = rate - target_rate` in Hz. Each of their boxes contains 15 population means from seeds 1000–1014. Fig. 2E uses the absolute rate in Hz and labels its 14 measured observations. Seed 1003 is represented by `NaN` in the plot input and excluded from the box statistics. The box spans the first and third quartiles, the line marks the median, and the white circle marks the arithmetic mean. Whiskers end at the most extreme observations within 1.5 interquartile ranges of the box. The remaining observations appear as colored points.
 
