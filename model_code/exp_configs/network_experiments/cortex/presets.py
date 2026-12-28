@@ -17,15 +17,15 @@ FADER_PTS = [(0, 0), (3000, 0), (5000, 1), (DURATION, 1)]
 
 PRESETS = {
     'unconnected': {
-        'exp_label': 'ctx_unconn', 'conns_frozen': 'all', 'fader_on': False,
+        'conns_frozen': 'all', 'fader_on': False,
     },
     'recurrent': {
-        'exp_label': 'ctx_ee_1', 'conns_frozen': (), 'fader_on': False,
+        'conns_frozen': (), 'fader_on': False,
     },
     'ee_surrogate': {
-        'exp_label': 'ctx_ee_0', 'conns_frozen': CONNS_EE, 'fader_on': False,
+        'conns_frozen': CONNS_EE, 'fader_on': False,
     },
     'ee_fading': {
-        'exp_label': 'ctx_ee_fade', 'conns_frozen': (), 'fader_on': True,
+        'conns_frozen': (), 'fader_on': True,
     },
 }

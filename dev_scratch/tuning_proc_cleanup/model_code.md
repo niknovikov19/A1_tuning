@@ -1,6 +1,6 @@
 # Experiment code for reviewers
 
-Working plan for the agent preparing A1_tuning. **[Stage 1](#stage-1-implement-experiment-settings) is complete.** The two completed audits provide the source inventory and historical settings. The reviewer should eventually be able to follow an experiment from its settings through surrogate construction, fading and feedback without running a simulation.
+Working plan for the agent preparing A1_tuning. **[Stage 1](#stage-1-implement-experiment-settings) is complete.** **[Stage 1.5](#stage-15--clean-up-experiment-configurations) is complete.** Stage 2 covers the base factory and model integration. The two completed audits provide the source inventory and historical settings. The reviewer should eventually be able to follow an experiment from its settings through surrogate construction, fading and feedback without running a simulation.
 
 ## Completed audit A — Source inventory
 
@@ -101,6 +101,53 @@ python -m model_code.run cortex ee_fading --seed 1000
 
 **Stop here for a Stage 1 request.** Keep network construction, simulation and component transfer for later review.
 
+## Stage 1.5 — Clean up experiment configurations
+
+A reviewer can inspect each cortex or thalamus condition through its preset and its circuit's `apply_exp_cfg`. The shared NetParams operations have separate modules.
+
+### Review checklist for the agent
+
+- [x] Review the cortex and thalamus `exp_cfg.py` files against their callers in `model_code/run.py` and `A1/run_exp.py`. Use the [source table](../../model_code/exp_configs/README.md) to locate originals. Include imports, switches and constants used only by deferred hooks.
+- [x] Review `network_experiments/full_a1/exp_cfg.py` separately. Identify the purpose of runtime overrides, weight changes, recording and exports. Flag unresolved experiment choices.
+- [x] Compare `background_tuning/{coarse_scan,fine_scan}/exp_cfg.py` side by side. Identify shared setup, scan-specific inputs and region handling, and missing scan group settings. Keep both scans and full A1 marked as drafts.
+- [x] Review the shared network and two scan `batch_params.py` files and all three network `presets.py` files. Preserve seed derivation and scan-specific parameter generation. Check that each setting has one owner.
+- [x] Add a decision table here grouped by source file and function or block. Record callers, purpose, proposed action (keep, remove, share or move), exact destination and any unresolved dependency. For moved hooks include inputs, outputs and call order. Ask the user to agree on the layout before cleanup.
+
+### Review results and cleanup decisions
+
+Paths in these tables are relative to `model_code/`. FADE and CTRL refer to the two historical source families in the configuration README.
+
+The settings command calls `apply_exp_cfg` and then `batch_params.py:post_update`. `A1/run_exp.py` calls `modify_net_params` after the factory, `modify_net_params_2` after the subnet builder, and `modify_network` after creating the network and adding inputs. It calls `post_run` during output collection. Its `final` call is commented out.
+
+| Cortex and thalamus source | Caller and purpose | Cleanup decision and destination |
+| --- | --- | --- |
+| `exp_cfg.py:apply_exp_cfg` and `presets.py` | The settings command selects from `PRESETS`. Cortex shares the cortical population order and the same 121 E–E pairs for freezing and splitting. Thalamus distinguishes FADE and CTRL population orders, the short and long clamp formats, feedback, and the fixed correction. | Keep these assignments in each circuit's `exp_cfg.py` and condition values in its `presets.py`. Keep `FADER_PTS` in `cortex/presets.py` with its provenance note. Keep shared assignments and input loading in `network_experiments/apply_settings.py`. |
+| `exp_cfg.py:gen_exp_name_sub` and preset `exp_label` | Local `post_run` builds HPC-style result directories. Historical `A1/hpc_preflight.py` can call the original naming function when it resolves an output directory. | Remove both local naming functions and their now-unused `exp_label` fields. Use the transfer inventory and Condition findings below for the published run names. |
+| `cortex/exp_cfg.py:get_batch_completion_files` | `A1/grid_search_slurm_local.py` expects this hook when checking result JSONs and raster PNGs for HPC batch completion. | Remove the hook from the reviewer config. |
+| `exp_cfg.py:modify_net_params` | The two copies multiply and then add to membrane parameters using `cfg.mech_changes` and resolve each connection's target section from `inputs/target_sec_1.json`. | Move one copy to `apply_net_params.py:apply_net_params(cfg, params)`. It mutates `cellParams` and `connParams` in place. In Stage 2, run it after `create_net_params` and before subnet construction. Preserve first-match section selection and errors for missing rules. |
+| `exp_cfg.py:modify_net_params_2` | Both copies classify recurrent and surrogate branches, then relabel only selected split pairs. The FADE source includes `syn_mech_relabel.py`. | Move one copy and its needed FADE helpers to `conn_fader.py:relabel_split_synapses(params, conns_split)`. It mutates `connParams` and creates independent entries in `synMechParams`, including when a connection has a list of mechanisms. In Stage 2, run it after subnet construction and before network creation. Keep the empty-split guard and leave weights to the subnet builder. |
+| `exp_cfg.py:modify_network` | Both copies group recurrent and frozen connection labels, create complementary playback, bind pointers and attach the fader to `sim`. Cortex reads `FADER_PTS` from its preset. The thalamus copy constructs the same ramp shape with `cfg.duration` but has no active split among its four presets. | Remove the duplicate hooks. Use `FADE/exp_cfg.py:modify_network` as the Stage 2 source. Add `conn_fader.py:wire_fader(sim, conns_split, fader_pts)` after reviewing `ConnFader` and `get_2pop_conns`. It attaches `sim.ee_fader` after inputs are installed and before `runSim`. The runner passes the selected pairs and the cortex schedule explicitly. Review recording with the fader. |
+| `exp_cfg.py:post_run`, `final` and hook-only imports and switches | Historical `post_run` sorts output files and computes rates, CVs and optional voltage statistics. Thalamus moves controller files generated by `A1/run_exp.py`. The duplicate diagnostics use an example cortical pair and are disabled. | Remove these hooks and their unused imports, path aliases, group constants and `REC_TRACES`, `PLOT_RATE_DYNAMICS` and `DIAG` switches from both reviewer configs. The historical rate is population spike count divided by population size and elapsed seconds, with both window endpoints included. `analysis/build_rate_tables.py` and `analysis/background_tuning/build_rate_grids.py` read the archived rates from result JSONs. Use the existing correction export and its provenance for `I_median`. |
+| `network_experiments/batch_params.py` and `run.py` | `get_batch_params` owns the seed range. `post_update` derives simulation, surrogate and per-population background seeds after `apply_exp_cfg` fixes population order. | Keep the module and call order. Remove the `N_SEEDS` imports in the two live configs when removing their naming functions. The batch and the full A1 draft use `N_SEEDS`. The CLI returns before network construction. |
+
+| Draft source and block | Caller and finding | Proposed ownership and open work |
+| --- | --- | --- |
+| `network_experiments/full_a1/exp_cfg.py` settings and runtime overrides | The original runner calls `apply_runtime_overrides` before building the network. The draft validates and expands a runtime payload for population order, split pairs, timing, pulses, clamps, recording and outputs. At seed 1000 the six 15 s CTRL series use a 10–15 s window and lack `runtime_params`. The two 20 s SEEDS series use a 15–20 s window and contain `runtime_params`. | Keep the draft in place. When full A1 enters scope, populate `full_a1/presets.py` from the respective saved families. Keep derivation in `full_a1/exp_cfg.py`. Compare correction sources, schedule and seed membership independently. Resolve whether reviewer code needs a generic workflow override API. |
+| `full_a1/exp_cfg.py:_apply_wmat_multipliers` and the three network hooks | The first hook applies optional per-pair weight scaling after the membrane and section edits. The later hooks relabel and wire fader pairs selected by runtime data. | Keep in the draft for this pass. Reuse `apply_net_params.py` and `conn_fader.py` when full A1 is reviewed. Keep weight scaling in the full A1 draft until representative configured pairs are identified. It runs before subnet construction. |
+| `full_a1/exp_cfg.py` recording, `post_run_parallel`, `post_run`, export helpers, naming and diagnostics | Recording configures soma voltage and optional LFP/CSD. The parallel hook collects per-cell input statistics before data gathering. The output hook organizes files and can export rate, LFP and input statistics to NetCDF. | Keep the draft as the source for separate inspection. Select recording and output fields needed for the figures before choosing destinations. Leave xarray and HPC exports outside the live settings path. |
+| Scan `exp_cfg.py:apply_exp_cfg` and `get_mech_changes` | Both drafts create all-frozen subnets and configure PSP-based background weights, resting clamps, target locations and optional voltage traces. Coarse uses a 3–5 s window and supports optional manual weights and mechanism multipliers. Fine uses a 7–12 s window and loads group-specific regions. | Keep both drafts in place for this pass. When implementing scan settings, use `background_tuning/apply_settings.py` for common assignments and the corresponding `exp_cfg.py` for timing, populations and input choices. The existing shared inputs are in `inputs/`. Fine regions are at `data/background_tuning/fit_regions/regions_<group>.json`. Use their `regions` block when replaying historical scan geometry. |
+| Scan `batch_params.py` | Coarse builds an absolute 20 × 20 rate grid. Its hard-coded 15,000/1,500 Hz limits describe the active TI/TIM/IRE/IREM draft only. Fine turns two indices into rates using each population's region, substitutes 0.001 Hz for exact zero and removes populations with nonpositive rates. It skips the job when none remain. | Keep separate files as owners of coordinate generation. Use the transfer inventory and saved configs to derive explicit populations and coarse bounds for each of the 13 local groups. In fine, preserve filtering and index semantics against the tracked region geometry. |
+| Scan `exp_cfg.py:modify_net_params`, naming, `post_run` and diagnostics | Both hooks apply membrane multipliers without the additive step used in the network experiments, select target sections and create output directories. The remaining hooks name, sort and summarize runs. Both drafts carry unused NumPy and `split_conn_by_sections` imports. | Preserve the draft copies for separate scan review. Reuse the common target-section selection when implementing the scans, preserving multiplier-only behavior. Use the transfer inventory for historical output names. Leave old file management and diagnostics outside the future settings interface. |
+
+### Cleanup and verification
+
+- [x] Reduced the cortex and thalamus configs to the circuit-specific settings. Removed the obsolete HPC naming, result collection and diagnostics hooks. Extracted the shared NetParams edits and split synapse relabeling.
+- [x] Updated the [configuration README](../../model_code/exp_configs/README.md) with the source mapping and integration order.
+- [x] Compared all 120 condition and seed combinations with `078cbcb`. Every field matched for both fresh configs and configs supplied by the caller. Repeated the three panel commands and checked fresh builds immediately after the fading and controller conditions.
+- [x] Compared the extracted operations with the Stage 1 hooks on in-memory NetParams. Checked additive and multiplicative membrane updates, section selection and missing-section errors, empty split handling, recurrent and surrogate labels, and connections with multiple mechanisms.
+
+Stage 2 connects the two extracted operations to the runner. It adds the fader playback and pointer wiring after creating the network and installing inputs.
+
 ## Stage 2 — Review and transfer the remaining model code
 
 Review one component at a time with the user. Before editing each component, record here the source symbols, destinations, blocks to keep, adapt or omit, and the inputs and outputs of any proposed stubs. Check each review box after recording the agreed decisions.
@@ -116,7 +163,7 @@ Review one component at a time with the user. Before editing each component, rec
 
 ### Fader
 
-- [ ] Follow both branches of the same projection through FADE's `syn_mech_relabel.py`, `modify_net_params_2`, `modify_network`, `get_2pop_conns` and `ConnFader`. Decide where the two helper modules or selected functions belong. Trace the complementary signals through `SharedVar` and both `pmod` mechanisms, including `ghk.inc`. Use the [timing evidence](#fig-4c-fade-schedule) to document the schedule's provenance. Resolve how to present or omit the recording of `g` labeled as `pmod`.
+- [ ] Follow both branches of the same projection through FADE's `syn_mech_relabel.py`, `modify_net_params_2`, `modify_network`, `get_2pop_conns` and `ConnFader`. Reuse `relabel_split_synapses` in `model_code/conn_fader.py`. Add `ConnFader` and `wire_fader` in that module after reviewing the dependencies used by `get_2pop_conns`. Trace the complementary signals through `SharedVar` and both `pmod` mechanisms, including `ghk.inc`. Use the [timing evidence](#fig-4c-fade-schedule) to document the schedule's provenance. Resolve how to present or omit the recording of `g` labeled as `pmod`.
 
 ### Controller
 

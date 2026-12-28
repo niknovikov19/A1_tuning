@@ -5,12 +5,12 @@ CTRL_POPS = ('TC', 'HTC', 'TI', 'IRE', 'TCM', 'TIM', 'IREM')
 
 # Keep the source orders for population-dependent background seeds
 FADE_SETTINGS = {
-    'family': 'FADE', 'exp_label': 'thal_unconn',
+    'family': 'FADE',
     'pops': FADE_POPS, 'conns_frozen': 'all',
     'duration': 10000, 't0_calc': 7000,
 }
 CTRL_SETTINGS = {
-    'family': 'CTRL', 'exp_label': 'thal',
+    'family': 'CTRL',
     'pops': CTRL_POPS, 'conns_frozen': (),
     'duration': 220000, 't0_calc': 200000,
 }

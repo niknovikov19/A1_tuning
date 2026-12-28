@@ -14,13 +14,15 @@ python -m model_code.run thalamus individual_correction --seed 1000
 | 4C | cortex | `ee_surrogate`, `ee_fading` |
 | 5D | thalamus | `unconnected`, `recurrent_long`, `individual_correction`, `median_correction` |
 
-Every condition accepts seeds 1000 through 1014. The command prints JSON to standard output. It shows the duration and rate window in milliseconds, selected populations and connection treatments, experiment overrides, assigned seeds, background stimuli, and any clamps and feedback settings. `fpath_frozen_rates` points to the target rate CSV in your checkout. The command uses the Python standard library and returns before NetParams creation. The historical `need_run` field is included as part of the experiment settings. Base model defaults and simulation hooks are part of the pending model code review.
+Every condition accepts seeds 1000 through 1014. The command prints JSON to standard output. It shows the duration and rate window in milliseconds, selected populations and connection treatments, experiment overrides, assigned seeds, background stimuli, and any clamps and feedback settings. `fpath_frozen_rates` points to the target rate CSV in your checkout. The command uses the Python standard library and returns before NetParams creation. The historical `need_run` field is included as part of the experiment settings. Base model defaults and simulation wiring are covered by Stage 2 of the model code plan.
 
 The settings code reads [shared inputs](../../inputs/), the [background input table](../../data/background_tuning/select_rates/background_input_rates_by_population.csv), and, for thalamic median correction, the [median current export](../../data/current_corrections/ibkg_ctrl_1.json). The [CSV builders](../../dev_scratch/tuning_proc_cleanup/finished/rate_tables_and_grids.md#agreed-repository-layout) use archived per-job configs from `data/sim_outputs/`. Those archives are also the reference for the [settings checks](../../dev_scratch/tuning_proc_cleanup/model_code.md#stage-1-verification-results).
 
 ```text
 model_code/
-  run.py
+  run.py                   Experiment settings command
+  apply_net_params.py      Membrane edits and connection target sections
+  conn_fader.py            Synapse relabeling for selected split pairs
   exp_configs/
     background_tuning/
       coarse_scan/           exp_cfg.py, batch_params.py
@@ -33,7 +35,9 @@ model_code/
       full_a1/               exp_cfg.py, presets.py
 ```
 
-The two scan folders and full A1 are historical drafts that still refer to the original simulation environment. Each scan retains its own batch settings. The cortex and thalamus modules keep their simulation hooks for later review. The hook code may refer to helpers in the original repository. The cortex fade schedule is documented from the current FADE source and the [timing evidence](../../dev_scratch/tuning_proc_cleanup/model_code.md#fig-4c-fade-schedule).
+The two scan folders and full A1 are historical drafts that still refer to the original simulation environment. Each scan retains its own batch settings. Cortex and thalamus each expose `apply_exp_cfg` and their condition presets.
+
+During Stage 2 integration, `run.py` will apply `apply_net_params` after the network factory and call `relabel_split_synapses` after subnet construction. Both helpers operate on NetParams in place. Fader playback and pointer wiring follow network and input creation. The cortex fade schedule comes from the current FADE source. [Timing evidence](../../dev_scratch/tuning_proc_cleanup/model_code.md#fig-4c-fade-schedule)
 
 | Local configuration | Source under `A1_OUinp/exp_configs/` |
 | --- | --- |
@@ -44,3 +48,5 @@ The two scan folders and full A1 are historical drafts that still refer to the o
 | [Full A1](network_experiments/full_a1/) | `batch_rxbkg_state1_mech1/net_newsec_var_seed/` for Fig. 6. CTRL for the 15 s supplementary series. |
 
 See the [transfer inventory](../../dev_scratch/tuning_proc_cleanup/finished/hpc_data_transfer.md) for the historical outputs. The scan batch files came from the prior A1_tuning layout. The local `_legacy/` backup contains both original trees.
+
+The shared NetParams edits came from FADE and CTRL `exp_cfg.py:modify_net_params`. Split synapse relabeling came from FADE `exp_cfg.py:modify_net_params_2` and `syn_mech_relabel.py`. See the [Stage 1.5 verification](../../dev_scratch/tuning_proc_cleanup/model_code.md#cleanup-and-verification) for the settings and NetParams comparisons.
