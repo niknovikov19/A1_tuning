@@ -1,6 +1,8 @@
 """Build combined coarse and fine firing-rate grids from saved simulation jobs."""
 
-from analysis.batch_json import field, iter_jobs, number, output_parser, write_csv
+from analysis.batch_json import (
+    TARGET_CSV, field, iter_jobs, number, output_parser, read_targets, target_rates, write_csv,
+)
 
 
 COARSE = 'coarse_scan'
@@ -22,7 +24,7 @@ def coordinates(job, stage):
     return drxe_pos, rxi_pos
 
 
-def build_rows(stage_root, stage):
+def build_rows(stage_root, stage, targets):
     """Build and sort one scan grid by group, numeric job ID and population."""
     groups = sorted(path for path in stage_root.iterdir() if path.is_dir())
     if not groups:
@@ -40,11 +42,9 @@ def build_rows(stage_root, stage):
                 raise ValueError(f'{job.cfg_path}: duplicate job ID {job_id} in {folder.name}')
             job_ids.add(job_id)
 
-            # Keep every population that has a recorded rate
+            # Keep measured target populations at this scan point
             x, y = coordinates(job, stage)
-            rates = field(job.result, 'rates', dict, job.result_path)
-            for pop_name, value in rates.items():
-                rate = number(value, f'rates.{pop_name}', job.result_path, allow_nan=True)
+            for pop_name, rate in target_rates(job, targets):
                 rows.append((folder.name, job_id, pop_name, x, y, rate))
     return sorted(rows, key=lambda row: (row[0], row[1], row[2]))
 
@@ -56,7 +56,8 @@ def main():
     input_root = args.sim_outputs / 'background_tuning'
     output_root = args.output_root / 'background_tuning' / 'rate_grids'
     try:
-        grids = {stage: build_rows(input_root / stage, stage) for stage in HEADERS}
+        targets = read_targets(TARGET_CSV)
+        grids = {stage: build_rows(input_root / stage, stage, targets) for stage in HEADERS}
         for stage, rows in grids.items():
             path = output_root / f'{stage}.csv'
             write_csv(path, HEADERS[stage], rows)

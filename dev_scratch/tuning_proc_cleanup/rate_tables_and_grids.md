@@ -4,12 +4,12 @@ This brief records the implementation decisions for the two permanent Python com
 
 ## Agreed repository layout
 
-The CSV builders follow the repository layout below. All paths are relative to the `A1_tuning` root.
+**Follow the [repository layout and output rules](../../README.md) for every analysis script and example.** All paths are relative to the `A1_tuning` root.
 
 | Directory | Decision |
 | --- | --- |
-| `exp_configs/` | Keep the simulation definitions, shared model specifications and draft presets. Finish the simulation setup in a later step. The CSV builders read each job's saved configuration from `data/sim_outputs/`. |
-| `inputs/` | Keep the [three shared inputs](../../inputs/README.md) in Git. Only the circuit tables need `target_state_1.csv`. The tonic currents and synaptic weights supply the simulations. |
+| `exp_configs/` | Keep the simulation definitions and draft presets. Finish the simulation setup in a later step. The CSV builders read each job's saved configuration from `data/sim_outputs/`. |
+| `inputs/` | Keep the [five shared inputs](../../inputs/README.md) in Git. Both builders select populations by name from `target_state_1.csv`. The simulations also use the mechanism changes, target sections, tonic currents and synaptic weights. |
 | `analysis/` | Move the existing `analysis/background_tuning/` to `_legacy/analysis/background_tuning/`. Keep `analysis/` for reusable processing code. Add the shared reader and both builders at the paths below, recreating `analysis/background_tuning/` for the grid builder. |
 | `examples/` | Move the current `examples/unconnected/` scripts and README together to `_legacy/examples/unconnected/`. Later, rebuild the demos around the combined CSV grids and write generated files to the ignored `demo_outputs/` directory. |
 
@@ -44,7 +44,7 @@ python -m analysis.build_rate_tables
 python -m analysis.background_tuning.build_rate_grids
 ```
 
-Both commands default to `data/sim_outputs/` for input and `data/` for output. Provide `--sim-outputs PATH` for another copy of the extracted tree and `--output-root PATH` to regenerate under a separate directory for comparison. Keep the output paths below relative to that output root. The circuit command uses the tracked `inputs/target_state_1.csv`. Verify the commands with Python 3 and its standard library alone.
+Both commands read `data/sim_outputs/` and write to `demo_outputs/` by default. Mirror the reference paths under the output root. Use `--sim-outputs PATH` or `--output-root PATH` to override either location. Reserve `--output-root data` for intentional reference updates. Both commands use the tracked `inputs/target_state_1.csv`. Verify the commands with Python 3 and its standard library alone.
 
 ### Shared JSON reading
 
@@ -84,11 +84,11 @@ Read `background_tuning/<stage>/<group>/{cfg,results}/` under the JSON root. Com
 
 1. Use the directory name for `group`. Pair files within the group by their full suffix and extract the numeric job ID from its first field. Require each job ID to identify one pair within the group.
 2. In the coarse grid, read `simConfig.rxe` and `simConfig.rxi` and divide by 1,000 to convert Hz to kHz. In the fine grid, write the integer `simConfig.drxe_num` and `simConfig.rxi_num` as `drxe_pos` and `rxi_pos`.
-3. Write a row per population key present in each result's `rates` dictionary, preserving population names, zero rates and undefined rates recorded as `NaN` in the JSON (`nan` in the CSV). Preserve absent population–point combinations as absent rows. The sole measurement column is `rate` in Hz.
+3. Write one row per population present in both the result's `rates` and `inputs/target_state_1.csv`. Apply the same filter as the circuit tables before validating rates. Preserve zero rates and require finite values for selected populations. Preserve absent population–point combinations as absent rows. The sole measurement column is `rate` in Hz.
 4. Require a unique `(group, job_id, pop_name)` key within each CSV. Sort by that key, with numeric `job_id`.
 
 ## Initial verification
 
 - Use the [import inventory and verified counts](hpc_data_transfer.md#completed-transfer) for the first build. Distinguish cortex `unconnected_6s_10s` (Fig. 2E, 6–10 s, 14 seeds, missing 1003) from `unconnected` (Fig. 3C and Table S5, 7–10 s, 15 seeds). Retain the separate three-seed full A1 run.
-- Compare the corresponding rows of the combined grids with the three existing references for [IT5 coarse](../../data/background_tuning/coarse_scan/coarse_it5_rates.csv), [TC/HTC/TCM coarse](../../data/background_tuning/coarse_scan/coarse_tc_htc_tcm_rates.csv) and [IT5A fine](../../data/background_tuning/fine_scan/it5a_grid.csv).
-- From a clean checkout with the unpacked JSON tree, run both commands with a separate `--output-root`. Compare the resulting five files against the reference CSVs by key and value. Record the commands, row counts and any discrepancies. Keep these migration checks out of the reader.
+- The combined grids matched the IT5 and TC/HTC/TCM coarse subsets and the IT5A fine subset during initial verification. The three comparison CSVs are archived locally under `_legacy/saved_results/background_tuning/{coarse_scan,fine_scan}/`.
+- From a clean checkout with the unpacked JSON tree, run both commands without arguments and verify that they write to `demo_outputs/`. Compare the resulting five files against the reference CSVs by key and value. Record the commands, row counts and any discrepancies. Keep these migration checks out of the reader.

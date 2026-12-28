@@ -8,6 +8,7 @@ import sys
 
 dirpath_repo_root = Path(__file__).resolve().parents[3]
 dirpath_self = Path(__file__).resolve().parent
+dirpath_inputs = dirpath_self.parents[2] / 'inputs'
 sys.path.append(str(dirpath_repo_root))
 sys.path.append(str(dirpath_self))
 
@@ -101,7 +102,7 @@ def gen_exp_name_sub(cfg):
 
 
 def get_mech_changes():
-    with open(dirpath_self / 'mech_changes_1.json', 'r') as fid:
+    with open(dirpath_inputs / 'mech_changes_1.json', 'r') as fid:
         mech_changes = json.load(fid)
     return mech_changes    
 
@@ -124,7 +125,7 @@ def apply_exp_cfg(cfg):
     cfg.subnet_params = {
         'pops_active': pops_active,   
         'conns_frozen': 'all',   # all inputs are surrogate, no recurrent connections
-        'fpath_frozen_rates': str(dirpath_self / 'target_state_1.csv'),   # surrogate input
+        'fpath_frozen_rates': str(dirpath_inputs / 'target_state_1.csv'),   # surrogate input
     }
 
     if not SURR_INP_ON:
@@ -149,7 +150,7 @@ def apply_exp_cfg(cfg):
         cfg.includeParamsLabel=True
 
     # Load bkg weights from json
-    fname_ibkg = dirpath_self / f'{WX_JSON_NAME}.json'
+    fname_ibkg = dirpath_inputs / f'{WX_JSON_NAME}.json'
     with open(fname_ibkg, 'r') as fid:
         wx_json = json.load(fid)
     
@@ -178,7 +179,7 @@ def apply_exp_cfg(cfg):
     if USE_IBKG:
         cfg.addIClamp = 1
         fname_ibkg = f'{IBKG_JSON_NAME}.json'
-        with open(dirpath_self / fname_ibkg, 'r') as fid:
+        with open(dirpath_inputs / fname_ibkg, 'r') as fid:
             ibkg = json.load(fid)
         cfg.IClamp = {pop: {'amp': ibkg[pop]}
                       for pop in POPS_USED if pop in ibkg}
@@ -228,7 +229,7 @@ def modify_net_params(cfg, params):
                 #sec['mechs'][v['mech']][v['par']] += v['add']
     
     # Set target sections from json file
-    with open(dirpath_self / 'target_sec_1.json', 'r') as fid:
+    with open(dirpath_inputs / 'target_sec_1.json', 'r') as fid:
         target_sec = json.load(fid)
     for cname, conn in params.connParams.items():
         pop_pre = conn['preConds'].get('pop', None)

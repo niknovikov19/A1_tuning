@@ -1,5 +1,7 @@
 # Reference data
 
+**[REPOSITORY RULE](../README.md) - Keep references in `data/`. Write generated results to `demo_outputs/` by default.**
+
 A clean checkout includes the three [circuit rate tables](rate_tables/) and the two [combined scan grids](background_tuning/rate_grids/).
 
 | CSV | Rows |
@@ -7,32 +9,41 @@ A clean checkout includes the three [circuit rate tables](rate_tables/) and the 
 | [Cortex](rate_tables/cortex.csv) | 2,664 |
 | [Thalamus](rate_tables/thalamus.csv) | 1,050 |
 | [Full A1](rate_tables/full_a1.csv) | 4,644 |
-| [Coarse scan](background_tuning/rate_grids/coarse_scan.csv) | 177,600 |
-| [Fine scan](background_tuning/rate_grids/fine_scan.csv) | 157,690 |
+| [Coarse scan](background_tuning/rate_grids/coarse_scan.csv) | 17,200 |
+| [Fine scan](background_tuning/rate_grids/fine_scan.csv) | 14,289 |
 
-Each scan row records a rate in Hz. The coarse grid's `rxe` and `rxi` coordinates are in kHz. The fine grid's `drxe_pos` and `rxi_pos` are integer positions. A zero is a recorded zero rate. The value `nan` marks a rate recorded as undefined in the source JSON (33 coarse rows and 25 fine rows). Population-point combinations absent from the source have no row.
+Each scan row records a rate in Hz. The coarse grid's `rxe` and `rxi` coordinates are in kHz. The fine grid's `drxe_pos` and `rxi_pos` are integer positions. A zero is a recorded zero rate. Both grids and circuit tables include only populations listed in [the target file](../inputs/target_state_1.csv). This excludes frozen surrogate inputs. Population-point combinations absent from the source have no row.
 
-[Shared simulation inputs](../inputs/) and the [thalamic controller correction export](current_corrections/ibkg_ctrl_1.json) are also checked in. The older coarse and fine CSVs under [background_tuning/](background_tuning/) are comparison subsets. Generated demo files belong in the ignored `demo_outputs/` directory at the repository root.
+[Shared simulation inputs](../inputs/) and the [thalamic controller correction export](current_corrections/ibkg_ctrl_1.json) are also checked in. The [fitted regions](background_tuning/fit_regions/) define the fine scan. The [selected rates](background_tuning/select_rates/) supply background inputs to circuit simulations.
 
 ## Regenerate the CSVs
 
 The release archive should contain the complete `data/sim_outputs/` tree. The Zenodo URL is pending publication. The [transfer inventory](../dev_scratch/tuning_proc_cleanup/hpc_data_transfer.md) records the 10,318 job pairs and how the full dataset was assembled from the HPC transfer archive and earlier local results.
 
-For a local reproduction check, make an archive from the complete source tree, then copy that archive into the clean checkout's `data/_temp/` directory. Run the first command from the repository containing the complete source tree.
+If the complete JSON tree is already in `data/sim_outputs/`, run the two commands below from the repository root. Both builders use only the Python standard library.
+
+```sh
+python -m analysis.build_rate_tables
+python -m analysis.background_tuning.build_rate_grids
+```
+
+Compare the three files in `demo_outputs/rate_tables/` and the two in `demo_outputs/background_tuning/rate_grids/` with the same paths under `data/`. Git ignores the generated copies.
+
+Use `--sim-outputs PATH` for a different extracted JSON tree or `--output-root PATH` for a different destination. **Maintainers only use `--output-root data` to deliberately replace the reference CSVs.**
+
+### Prepare a clean checkout before publication
+
+From the repository containing the complete source tree, create the archive.
 
 ```sh
 tar -cf data/_temp/a1_tuning_assembled_data.tar data/sim_outputs
 ```
 
-Run the remaining commands from the clean checkout's repository root. Both builders use the standard library. The `-S` flag disables Python's site initialization for the check.
+Create `data/_temp/` in the clean checkout and copy the archive there. From the checkout root, extract it and then run the two builders above.
 
 ```sh
 tar -xf data/_temp/a1_tuning_assembled_data.tar
-python -B -S -m analysis.build_rate_tables --output-root data/_temp/rebuilt
-python -B -S -m analysis.background_tuning.build_rate_grids --output-root data/_temp/rebuilt
 ```
-
-The default output root is `data/`. Use `--sim-outputs PATH` to read a different extracted tree. The source JSONs, archive, and comparison outputs are ignored by Git.
 
 ## Verification
 

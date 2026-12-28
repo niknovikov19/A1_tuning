@@ -8,6 +8,7 @@ import sys
 
 dirpath_repo_root = Path(__file__).resolve().parents[3]
 dirpath_self = Path(__file__).resolve().parent
+dirpath_inputs = dirpath_self.parents[1] / 'inputs'
 sys.path.append(str(dirpath_repo_root))
 sys.path.append(str(dirpath_self))
 
@@ -174,7 +175,7 @@ def apply_exp_cfg(cfg):
     cfg.subnet_params = {
         'pops_active': pops_active,   
         'conns_frozen': CONNS_FROZEN,
-        'fpath_frozen_rates': str(dirpath_self / 'target_state_1.csv'),   # surrogate input
+        'fpath_frozen_rates': str(dirpath_inputs / 'target_state_1.csv'),   # surrogate input
         'global_seed': None   # set in batch_params.py
     }
     if EE_FADER_ON:
@@ -228,7 +229,7 @@ def apply_exp_cfg(cfg):
     if USE_IBKG:
         cfg.addIClamp = 1
         fname_ibkg = f'{IBKG_JSON_NAME}.json'
-        with open(dirpath_self / fname_ibkg, 'r') as fid:
+        with open(dirpath_inputs / fname_ibkg, 'r') as fid:
             ibkg = json.load(fid)
         cfg.IClamp = {pop: {'amp': ibkg[pop], 'dur': SIM_DURATION}
                       for pop in POPS_USED if pop in ibkg}
@@ -256,7 +257,7 @@ def apply_exp_cfg(cfg):
                 cfg.IClamp[pop] = ctrl_entry
 
     # Read target rates
-    df = pd.read_csv(dirpath_self / 'target_state_1.csv')
+    df = pd.read_csv(dirpath_inputs / 'target_state_1.csv')
     target_rates = df.set_index('pop_name')['target_rate'].to_dict()
     cfg.target_rates = target_rates
 
@@ -276,7 +277,7 @@ def apply_exp_cfg(cfg):
         cfg.ou_ctrl_params['target_rates'] = target_rates
     
     # Cell mechanisms to modify
-    with open(dirpath_self / 'mech_changes_1.json', 'r') as fid:
+    with open(dirpath_inputs / 'mech_changes_1.json', 'r') as fid:
         cfg.mech_changes = json.load(fid)
 
     if 'plotRaster' in cfg.analysis:
@@ -322,7 +323,7 @@ def modify_net_params(cfg, params):
             sec['mechs'][v['mech']][v['par']] += v['add']
     
     # Set target sections from json file
-    with open(dirpath_self / 'target_sec_1.json', 'r') as fid:
+    with open(dirpath_inputs / 'target_sec_1.json', 'r') as fid:
         target_sec = json.load(fid)
     for cname, conn in params.connParams.items():
         pop_pre = conn['preConds'].get('pop', None)

@@ -10,6 +10,9 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
+TARGET_CSV = Path(__file__).resolve().parents[1] / 'inputs' / 'target_state_1.csv'
+
+
 @dataclass
 class Job:
     """One saved job and its source paths."""
@@ -53,13 +56,41 @@ def field(record, name, expected_type, path):
     return value
 
 
-def number(value, name, path, *, allow_nan=False):
-    """Check a JSON number, optionally preserving an undefined measurement."""
-    if allow_nan and type(value) is float and math.isnan(value):
-        return value
+def number(value, name, path):
+    """Check that a value is a finite JSON number."""
     if type(value) not in (int, float) or not math.isfinite(value):
         raise ValueError(f'{path}: expected a finite number for {name}')
     return value
+
+
+def read_targets(path):
+    """Read finite and uniquely named target rates."""
+    targets = {}
+    with path.open(encoding='utf-8-sig', newline='') as source:
+        reader = csv.DictReader(source)
+        if not {'pop_name', 'target_rate'}.issubset(reader.fieldnames or []):
+            raise ValueError(f'{path}: expected pop_name and target_rate columns')
+        for row in reader:
+            location = f'{path}:{reader.line_num}'
+            pop_name = row['pop_name']
+            if not pop_name or pop_name in targets:
+                raise ValueError(f'{location}: empty or duplicate pop_name {pop_name!r}')
+            try:
+                rate = float(row['target_rate'])
+            except (TypeError, ValueError) as error:
+                raise ValueError(f'{location}: invalid target_rate for {pop_name}') from error
+            targets[pop_name] = number(rate, 'target_rate', location)
+    if not targets:
+        raise ValueError(f'{path}: no target rates found')
+    return targets
+
+
+def target_rates(job, targets):
+    """Yield measured rates for target populations present in this job."""
+    rates = field(job.result, 'rates', dict, job.result_path)
+    for pop_name in targets.keys() & rates.keys():
+        rate = number(rates[pop_name], f'rates.{pop_name}', job.result_path)
+        yield pop_name, rate
 
 
 def iter_jobs(folder):
@@ -88,8 +119,8 @@ def output_parser(description):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--sim-outputs', type=Path, default=Path('data/sim_outputs'),
                         help='root of the extracted JSON tree (default: %(default)s)')
-    parser.add_argument('--output-root', type=Path, default=Path('data'),
-                        help='root for generated CSVs (default: %(default)s)')
+    parser.add_argument('--output-root', type=Path, default=Path('demo_outputs'),
+                        help='root for generated CSVs (default: %(default)s). Use data to replace reference CSVs.')
     return parser
 
 

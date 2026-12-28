@@ -2,7 +2,6 @@
 
 ```text
 exp_configs/
-  common/                         shared mechanism changes and target sections
   background_tuning/
     coarse_scan/                  exp_cfg.py, batch_params.py
     fine_scan/                    exp_cfg.py, batch_params.py
@@ -11,7 +10,7 @@ exp_configs/
   full_a1/                        exp_cfg.py, batch_params.py, presets.py
 ```
 
-The copied `exp_cfg.py` and network `batch_params.py` files are historical drafts. They still depend on the original imports, input paths and experiment selection. The circuit `presets.py` files mark where to define conditions after checking the [source inventory for saved configuration snapshots](../dev_scratch/tuning_proc_cleanup/hpc_data_transfer.md).
+The copied `exp_cfg.py` and network `batch_params.py` files are historical drafts. The experiment definitions read shared files from [inputs/](../inputs/). The drafts still use historical imports, paths to tuning outputs and experiment selection logic. The circuit `presets.py` files mark where to define conditions after checking the [source inventory for saved configuration snapshots](../dev_scratch/tuning_proc_cleanup/hpc_data_transfer.md).
 
 | Draft | Source under `A1_OUinp/exp_configs/` |
 | --- | --- |
