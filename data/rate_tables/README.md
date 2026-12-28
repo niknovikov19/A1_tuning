@@ -1,3 +1,5 @@
-# Rate tables
+# Circuit rate tables
 
-Planned reference CSVs for population firing-rate comparisons. Each row will record one population and seed for a specific run, its rate window, measured rate, target and signed error. See the [build plan](../../dev_scratch/tuning_proc_cleanup/rate_tables_and_grids.md) for the file names, CSV schema and source JSONs.
+The Cortex, Thalamus, and Full A1 CSVs record one row per run, target population and seed when the population's rate was measured. Rows are sorted by run, population name and numeric seed. Each row includes the rate window in seconds, the measured and target rates in Hz, and their signed difference (measured minus target).
+
+See the [data README](../README.md) for rebuild instructions and the [build brief](../../dev_scratch/tuning_proc_cleanup/rate_tables_and_grids.md) for the schema and source fields.

@@ -1,10 +1,10 @@
 # Build the reference rate tables and grids
 
-This is the implementation brief for the next agent working in `A1_tuning`. Add two permanent Python commands and commit the five reference CSVs they generate. Use the existing local JSON collection for the initial build.
+This brief records the implementation decisions for the two permanent Python commands and the five reference CSVs they generate. The initial build uses the complete local JSON collection.
 
 ## Agreed repository layout
 
-The next implementation step starts with a one-time cleanup. Archive the existing code before adding the CSV builders. All paths below are relative to the `A1_tuning` root.
+The CSV builders follow the repository layout below. All paths are relative to the `A1_tuning` root.
 
 | Directory | Decision |
 | --- | --- |
@@ -37,7 +37,7 @@ The [transfer inventory](hpc_data_transfer.md) records the source and destinatio
 
 ## Permanent Python commands
 
-Run from the repository root. The proposed command interface is:
+Run from the repository root. Use the permanent command interface:
 
 ```sh
 python -m analysis.build_rate_tables
@@ -71,7 +71,7 @@ run,seed,pop_name,t_start,t_end,rate,target_rate,rate_error
 2. Pair `cfg_<job>_seed_<seed>.json` and `result_<job>_seed_<seed>.json` within the run. Parse `seed` as an integer and check it against `simConfig.seed_main`.
 3. Take `t_start` and `t_end` from the result's `t_limits_r` in seconds. Check the values against `simConfig.t0_calc` and `simConfig.duration`, converted from milliseconds.
 4. For each target population present in the result's `rates`, write one row with its measured `rate` in Hz. Use the notebook's target-name lookup so frozen surrogate keys do not enter the comparison table. Require unique `pop_name` keys in the target CSV and calculate `rate_error = rate - target_rate` in Hz. Keep zero rates and source precision.
-5. Require a unique `(pop_name, seed, run)` key within each CSV. Sort by `pop_name` alphabetically, `seed` numerically and `run` alphabetically.
+5. Require a unique `(run, pop_name, seed)` key within each CSV. Sort by `run` alphabetically, then `pop_name` alphabetically, then `seed` numerically.
 
 ### Scan grids
 
@@ -84,7 +84,7 @@ Read `background_tuning/<stage>/<group>/{cfg,results}/` under the JSON root. Com
 
 1. Use the directory name for `group`. Pair files within the group by their full suffix and extract the numeric job ID from its first field. Require each job ID to identify one pair within the group.
 2. In the coarse grid, read `simConfig.rxe` and `simConfig.rxi` and divide by 1,000 to convert Hz to kHz. In the fine grid, write the integer `simConfig.drxe_num` and `simConfig.rxi_num` as `drxe_pos` and `rxi_pos`.
-3. Write a row per population key present in each result's `rates` dictionary, preserving population names and zero rates. Preserve absent population–point combinations as absent rows. The sole measurement column is `rate` in Hz.
+3. Write a row per population key present in each result's `rates` dictionary, preserving population names, zero rates and undefined rates recorded as `NaN` in the JSON (`nan` in the CSV). Preserve absent population–point combinations as absent rows. The sole measurement column is `rate` in Hz.
 4. Require a unique `(group, job_id, pop_name)` key within each CSV. Sort by that key, with numeric `job_id`.
 
 ## Initial verification

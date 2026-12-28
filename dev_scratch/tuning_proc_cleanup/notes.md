@@ -29,7 +29,7 @@ Trace the pipeline first. Review the trace and settle the open decisions before 
 - Use Zenodo for the release dataset and preserve the same `data/sim_outputs/` layout inside its archive. Build the release archive from the merged JSON tree.
 - The JSON-to-CSV commands use the Python standard library and repository code. Use `sim_data_analyzer` as a source reference for the shared reader. Existing historical replays are documented with their own dependencies.
 
-The [agreed repository layout](rate_tables_and_grids.md#agreed-repository-layout) records the pending code moves, the files to retain and the later demo work. The repository root `_legacy/` holds retired code and data. Earlier planning notes live in `dev_scratch/tuning_proc_cleanup/_legacy/`.
+The [agreed repository layout](rate_tables_and_grids.md#agreed-repository-layout) records the archived code, the retained files and the later demo work. The repository root `_legacy/` holds retired code and data. Earlier planning notes live in `dev_scratch/tuning_proc_cleanup/_legacy/`.
 
 ## Pipeline trace
 
