@@ -1,6 +1,6 @@
 # Shared inputs
 
-The [experiment configurations](../exp_configs/) share these five inputs. Both CSV builders use `target_state_1.csv` to select populations. The circuit table builder also uses its target rates to calculate signed rate errors.
+The [experiment configurations](../model_code/exp_configs/) share these five inputs. Both CSV builders use `target_state_1.csv` to select populations. The circuit table builder also uses its target rates to calculate signed rate errors.
 
 | Input | Role |
 | --- | --- |

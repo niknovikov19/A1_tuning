@@ -16,7 +16,7 @@ The goal is to let reviewers reproduce the tuning steps from the manuscript loca
 - [ ] Resolve the exact manuscript Fig. 2C artwork settings. [Cross-check](#fig-2c-cross-check)
 - [ ] Revisit thalamic current corrections and Fig. 5E when resumed. [Units and median overlay](finished/boxplot.md#panel-specific-checks)
 - [ ] Resolve the IT5A trace source for Fig. 2D and obtain the spike and trace data for Figs. 6B-C. [Known sources and gaps](finished/hpc_data_transfer.md#available-inputs-and-open-data-sources)
-- [ ] Prepare the [experiment code for reviewers](model_code.md), including the surrogate network builder, fader and rate controller. Document their inputs, outputs and A1 model dependencies. Finish the [simulation presets](../../exp_configs/README.md).
+- [ ] Prepare the [experiment code for reviewers](model_code.md), including the surrogate network builder, fader and rate controller. Document their inputs, outputs and A1 model dependencies. Finish the [simulation presets](../../model_code/exp_configs/README.md).
 - [ ] Publish the merged JSON dataset on Zenodo and add its versioned DOI to the [data README](../../data/README.md).
 - [ ] Verify the reviewer workflow from a clean checkout with the published dataset and compare the documented procedure with the manuscript.
 

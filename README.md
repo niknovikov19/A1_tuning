@@ -10,7 +10,7 @@ Every new script must follow this layout. Mirror each reference file's relative 
 A1_tuning/
 |-- analysis/                       Reusable analysis code and CSV builders
 |-- examples/                       Paper panels and analysis examples
-|-- exp_configs/                    Simulation configurations
+|-- model_code/                     Experiment settings and configuration drafts
 |-- inputs/                         Shared simulation inputs and population targets
 |-- data/
 |   |-- rate_tables/                Tracked reference tables
@@ -51,3 +51,7 @@ For example, compare `demo_outputs/rate_tables/cortex.csv` with `data/rate_table
 ## Reproduce the background-tuning maps and input rates
 
 The Fig. 2 examples and numerical command compute the regions and input rates from the tracked CSV grids. Follow the [background-tuning examples](examples/background_tuning/README.md) for setup, commands and output paths.
+
+## Inspect experiment settings
+
+Use the settings command to see the population selections, input parameters and seeds for Figs. 3C, 4C and 5D. Follow the [experiment configuration guide](model_code/exp_configs/README.md).

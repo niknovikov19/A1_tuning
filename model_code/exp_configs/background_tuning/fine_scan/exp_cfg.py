@@ -6,9 +6,9 @@ import os
 from pathlib import Path
 import sys
 
-dirpath_repo_root = Path(__file__).resolve().parents[3]
+dirpath_repo_root = Path(__file__).resolve().parents[4]
 dirpath_self = Path(__file__).resolve().parent
-dirpath_inputs = dirpath_self.parents[2] / 'inputs'
+dirpath_inputs = dirpath_repo_root / 'inputs'
 sys.path.append(str(dirpath_repo_root))
 sys.path.append(str(dirpath_self))
 
@@ -19,7 +19,7 @@ from analysis.ou_tuning import sim_res_proc_utils as proc
 from analysis.model_utils.split_conn import split_conn_by_sections
 import diagnostics as diag
 
-from batch_params import N_DRXE, N_RXI
+from .batch_params import N_DRXE, N_RXI
 
 
 #EXP_LABEL = 'it2'

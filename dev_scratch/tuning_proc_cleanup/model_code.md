@@ -1,17 +1,17 @@
 # Experiment code for reviewers
 
-Working plan for the agent preparing A1_tuning. **Start with [Stage 1](#stage-1-implement-experiment-settings) for implementation.** The two completed audits provide the source inventory and historical settings. The reviewer should eventually be able to follow an experiment from its settings through surrogate construction, fading and feedback without running a simulation.
+Working plan for the agent preparing A1_tuning. **[Stage 1](#stage-1-implement-experiment-settings) is complete.** The two completed audits provide the source inventory and historical settings. The reviewer should eventually be able to follow an experiment from its settings through surrogate construction, fading and feedback without running a simulation.
 
 ## Completed audit A — Source inventory
 
-Work from the root of A1_tuning. In the table, `A1/` means the sibling checkout `../A1_OUinp/` and `ST/` means `../subnet_tuner/subnet_tuner/`. Destinations are relative to `model_code/`.
+This audit records the draft layout before Stage 1. In the table, `A1/` means the sibling checkout `../A1_OUinp/` and `ST/` means `../subnet_tuner/subnet_tuner/`. Destinations are relative to `model_code/`.
 
 - [x] Check that each source below exists. Append a **Source findings** section to this file. Record missing files and additional dependencies there, with the importing file and symbol. Use relative paths so the next agent can repeat the lookup.
 - [x] For each row, locate the listed definitions and their callers. Record where each experiment supplies the values used by the next step. A short chain of file names and function names is sufficient. Flag code that combines model logic with infrastructure for separate review in Stage 2.
 
 | Source | Proposed destination | What to locate |
 | --- | --- | --- |
-| `exp_configs/` in A1_tuning | `exp_configs/` | Use the grouped layout in Stage 1. Read its [source table](../../exp_configs/README.md) before comparing drafts with original files. |
+| `exp_configs/` in A1_tuning | `exp_configs/` | Use the grouped layout in Stage 1. Read its [source table](../../model_code/exp_configs/README.md) before comparing drafts with original files. |
 | `A1/run_exp.py` | `run.py` | Find the calls to `apply_exp_cfg`, `create_net_params`, `modify_net_params`, `SubnetParamBuilder2.build`, `modify_net_params_2`, network creation, input setup, `modify_network` and `runSim`. Record their order and the conditions guarding each call. |
 | `A1/create_base_cfg.py`, `A1/create_net_params.py` | Same filenames | Identify defaults used by the selected experiments, the modulated synapse definitions and the creation of `NoiseIClampControlled2`. Identify which definitions would disappear if the whole network factory became a stub. |
 | `ST/subnet_desc.py`, `ST/subnet_par_builder_2.py`, `ST/netpar_utils.py`, `ST/utils.py` | `subnet_tuner/` under the same filenames | Follow `SubnetDesc.prepare` and `SubnetParamBuilder2.build` through connection copying and frozen population creation. Check which helpers and imports are actually used. The version used for the original runs is still unknown. |
@@ -26,21 +26,21 @@ Work from the root of A1_tuning. In the table, `A1/` means the sibling checkout 
 
 | Panel | Circuit | Run keys | Draft to inspect |
 | --- | --- | --- | --- |
-| 3C | cortex | `unconnected`, `recurrent` | `exp_configs/cortex/` |
-| 4C | cortex | `ee_surrogate`, `ee_fading` | `exp_configs/cortex/` |
+| 3C | cortex | `unconnected`, `recurrent` | `model_code/exp_configs/network_experiments/cortex/` |
+| 4C | cortex | `ee_surrogate`, `ee_fading` | `model_code/exp_configs/network_experiments/cortex/` |
 | 5D | thalamus | `unconnected` | Short run from the same FADE family as the cortex draft |
-| 5D | thalamus | `recurrent_long`, `individual_correction`, `median_correction` | `exp_configs/thalamus/` |
+| 5D | thalamus | `recurrent_long`, `individual_correction`, `median_correction` | `model_code/exp_configs/network_experiments/thalamus/` |
 
 - [x] Open `data/sim_outputs/<circuit>/<run>/cfg/cfg_00000_seed_1000.json` for each row's run keys. Read `simConfig` as the reference for that job. Compare it with the settings assigned by `exp_cfg.py:apply_exp_cfg` and the seed selection in `batch_params.py`. Follow imported defaults where needed. Use the other seeds to check any setting proposed as constant across the run.
 - [x] For 3C and 4C compare `subnet_params.pops_active`, `conns_frozen`, `conns_split`, `global_seed` and the source of the surrogate rates. Identify one concrete projection whose treatment changes in each comparison. Trace the fade schedule separately through `FADER_PTS` and `modify_network`. A split in the JSON alone cannot establish the playback times.
 - [x] For 5D compare `duration`, `ou_ctrl_params` and `IClamp` across the four runs. Check the controller name, target rates, gains and timing where present. Compare the fixed offsets with `I_median` in `data/current_corrections/ibkg_ctrl_1.json`, accounting for any other clamps already present.
 - [x] Append **Condition findings** to this file. Use one row per run with columns **Panel / run**, **JSON path and relevant values**, **Python file and symbol**, **Agreement or discrepancy**, **Decision needed**. Group long lists by their differences. Mark values found only in current code as unverified for the historical run. If a JSON is missing, record its path and continue with the other runs.
 
-**Known issues in the drafts.** The cortex draft currently selects `thal_irem_ire_fade` and splits IREM to IRE. The thalamus draft selects `a1_ee_full_ictrl_0`. These are examples of stale switches. Derive each condition from its own saved job and matching source family. Leave ambiguous settings open for discussion.
+**Issues in the pre-Stage 1 drafts.** The cortex draft selected `thal_irem_ire_fade` and splits IREM to IRE. The thalamus draft selected `a1_ee_full_ictrl_0`. These are examples of stale switches. Derive each condition from its own saved job and matching source family. Leave ambiguous settings open for discussion.
 
 ## Stage 1. Implement experiment settings
 
-**Ready to implement.** Work in A1_tuning. Use the completed audits above and the findings below as references. Check each box as you finish it. Stop at the end of Stage 1.
+**Implemented in A1_tuning.** See the [verification results](#stage-1-verification-results) below.
 
 - [x] Agree on the configuration layout and shared seed logic.
 - [x] Agree on the execution boundary. Build settings for one circuit, run key and seed. Stop before `create_net_params(cfg)`. The original `need_run=0` gate comes too late.
@@ -61,6 +61,7 @@ model_code/
                 exp_cfg.py
                 batch_params.py
         network_experiments/
+            apply_settings.py
             batch_params.py
             cortex/
                 presets.py
@@ -75,12 +76,12 @@ model_code/
 
 ### Implementation checklist
 
-- [ ] Move the existing `exp_configs/` drafts and their README into the tree above. Preserve both scan-specific batch files. Update relative paths, imports, the source mapping and links in active documentation, including this plan. Keep full A1 and both scans as drafts.
-- [ ] Consolidate the three equivalent network batch files into `network_experiments/batch_params.py`. Update all three network imports of `N_SEEDS`. Reuse `get_batch_params()` for seeds 1000–1014 and the existing `post_update(cfg)` formulas in [Common settings](#common-settings-checked-across-seeds). Apply the selected `seed_main` and derive all seeds after building the ordered background inputs. The agent may combine these operations in `apply_batch_params(cfg, seed)`.
-- [ ] Populate the cortex and thalamus `presets.py` files with the eight circuit/run combinations in [Condition findings](#condition-findings). Map each to its original FADE or CTRL settings. Preserve the cortical E–E pair selection, the two thalamic population orders and the short versus long clamp formats.
-- [ ] Adapt each circuit's `exp_cfg.py:apply_exp_cfg` to apply a selected preset to the supplied configuration. Reuse the historical setting assignments. Read shared inputs from `inputs/`, background parameters from [the combined table](../../data/background_tuning/select_rates/background_input_rates_by_population.csv) and fixed offsets from [the correction export](../../data/current_corrections/ibkg_ctrl_1.json). Isolate simulation-only imports and preserve deferred hooks for review. Keep saved jobs out of the configuration path.
-- [ ] Implement the settings portion of `model_code/run.py` following `A1/run_exp.py`. Resolve the circuit and run key, apply experiment settings, then apply the selected seed. Make the result available to the verification code. For this stage print the resulting fields to the console. Keep imports and execution independent of BatchTools, NetPyNE, NEURON, HPC files and network construction.
-- [ ] Document the available keys, seeds and partial output in the configuration README. From the A1_tuning root, exercise the command below and at least one condition from each of the other two panels.
+- [x] Move the existing `exp_configs/` drafts and their README into the tree above. Preserve both scan-specific batch files. Update relative paths, imports, the source mapping and links in active documentation, including this plan. Keep full A1 and both scans as drafts.
+- [x] Consolidate the three equivalent network batch files into `network_experiments/batch_params.py`. Update all three network imports of `N_SEEDS`. Reuse `get_batch_params()` for seeds 1000–1014 and the existing `post_update(cfg)` formulas in [Common settings](#common-settings-checked-across-seeds). Apply the selected `seed_main` and derive all seeds after building the ordered background inputs. The agent may combine these operations in `apply_batch_params(cfg, seed)`.
+- [x] Populate the cortex and thalamus `presets.py` files with the eight circuit/run combinations in [Condition findings](#condition-findings). Map each to its original FADE or CTRL settings. Preserve the cortical E–E pair selection, the two thalamic population orders and the short versus long clamp formats.
+- [x] Adapt each circuit's `exp_cfg.py:apply_exp_cfg` to apply a selected preset to the supplied configuration. Reuse the historical setting assignments. Read shared inputs from `inputs/`, background parameters from [the combined table](../../data/background_tuning/select_rates/background_input_rates_by_population.csv) and fixed offsets from [the correction export](../../data/current_corrections/ibkg_ctrl_1.json). Isolate simulation-only imports and preserve deferred hooks for review. Keep saved jobs out of the configuration path.
+- [x] Implement the settings portion of `model_code/run.py` following `A1/run_exp.py`. Resolve the circuit and run key, apply experiment settings, then apply the selected seed. Make the result available to the verification code. For this stage print the resulting fields to the console. Keep imports and execution independent of BatchTools, NetPyNE, NEURON, HPC files and network construction.
+- [x] Document the available keys, seeds and partial output in the configuration README. From the A1_tuning root, exercise the command below and at least one condition from each of the other two panels.
 
 ```sh
 python -m model_code.run cortex ee_fading --seed 1000
@@ -88,8 +89,15 @@ python -m model_code.run cortex ee_fading --seed 1000
 
 ### One-time verification by the implementing agent
 
-- [ ] Build each of the 8 × 15 configurations through the same settings code as the command. Match each by circuit, run key and seed to `simConfig` in `data/sim_outputs/<circuit>/<run>/cfg/`. Use the saved JSONs only as references. Compare duration, analysis window, active population order, frozen and split pairs, gains, target rates, all derived seeds, background parameters, clamps, fader flags and feedback settings wherever assigned by the experiment or batch code. Compare file-backed values independently of historical absolute paths.
-- [ ] Record the number checked, matching cases, missing references, discrepancies and fields deferred to the base factory here. Verify that switching conditions does not carry over settings. Report unresolved discrepancies to the user. Leave the full configuration comparison for Stage 2.
+- [x] Build each of the 8 × 15 configurations through the same settings code as the command. Match each by circuit, run key and seed to `simConfig` in `data/sim_outputs/<circuit>/<run>/cfg/`. Use the saved JSONs only as references. Compare duration, analysis window, active population order, frozen and split pairs, gains, target rates, all derived seeds, background parameters, clamps, fader flags and feedback settings wherever assigned by the experiment or batch code. Compare file-backed values independently of historical absolute paths.
+- [x] Record the number checked, matching cases, missing references, discrepancies and fields deferred to the base factory here. Verify that switching conditions does not carry over settings. Report unresolved discrepancies to the user. Leave the full configuration comparison for Stage 2.
+
+### Stage 1 verification results
+
+- Built 120 configurations through the command's settings code. All 15 seeds per run matched the assigned fields in the historical `simConfig` snapshots for all eight runs. No references were missing and no discrepancies were found within this scope.
+- Checked duration and rate window, population order, frozen and split pairs, gains, target rates, background rate/weight/section/noise, resting and correction clamps, fader flags, feedback settings, and the main, stimulus, connection, subnet and background seeds. Verified the target CSV contents against both source families separately from the saved absolute paths.
+- Ran the CLI for cortex `recurrent` (Fig. 3C), cortex `ee_fading` (Fig. 4C) and thalamus `individual_correction` (Fig. 5D). All three printed the same JSON as the settings builder. Verified that fresh builds after switching conditions do not inherit split pairs, clamps or feedback settings from earlier builds.
+- Deferred base defaults include `dt`, `addConn`, cell and location seeds, base analysis options, and inherited label, caching and OU defaults where the experiment sets no override. The supplied-config path was checked separately for the raster population override and preservation of cell and location seeds. Runtime connection construction, the exact historical fade playback and controller wiring remain outside the snapshot comparison.
 
 **Stop here for a Stage 1 request.** Keep network construction, simulation and component transfer for later review.
 
@@ -122,11 +130,11 @@ Review one component at a time with the user. Before editing each component, rec
 
 ## Source findings
 
-All paths in the source inventory in audit A exist. `A1/` and `ST/` have the meanings defined above. To locate the original experiment directories under `A1/exp_configs/batch_rxbkg_state1_mech1/`, use `FADE = net_newsec_ee_fade_var_seed` and `CTRL = net_newsec_ctrl_var_seed`. These prefixes are also used in the transfer inventory.
+These findings describe the sources and drafts at the time of the audits, before Stage 1. `A1/` and `ST/` have the meanings defined above. To locate the original experiment directories under `A1/exp_configs/batch_rxbkg_state1_mech1/`, use `FADE = net_newsec_ee_fade_var_seed` and `CTRL = net_newsec_ctrl_var_seed`. These prefixes are also used in the transfer inventory.
 
 | Component | Checked source and call chain | Dependencies and points to review |
 | --- | --- | --- |
-| Config drafts | The five `exp_cfg.py` copies match the corresponding sources in the [source table](../../exp_configs/README.md) apart from draft comments and path setup. The three network `batch_params.py` copies add draft comments. The cortex and thalamus `presets.py` files are TODOs. Both drafts apply settings in `apply_exp_cfg`, then apply seed-derived values in `batch_params.py:post_update`. | Both drafts import `get_2pop_conns` from `A1/analysis/model_utils/net_utils.py`, `sim_res_proc_utils` from `A1/analysis/ou_tuning/`, and `A1/diagnostics.py`. They require NumPy, pandas, Matplotlib and NEURON. The two batch source directories each contain `syn_mech_relabel.py` and `rx_bkg_mid_sm_ctx21_thal41.csv`, which are absent beside the drafts. The [combined background table](../../data/background_tuning/select_rates/background_input_rates_by_population.csv) is byte-identical to both source CSVs. The original CTRL directory contains `ibkg_ctrl_1.json`. Its A1_tuning copy is in `data/current_corrections/`, while the draft looks beside `exp_cfg.py`. The four common inputs used by these hooks are already in A1_tuning `inputs/`: target rates, resting currents, mechanism changes and target sections. |
+| Config drafts | The five `exp_cfg.py` copies match the corresponding sources in the [source table](../../model_code/exp_configs/README.md) apart from draft comments and path setup. The three network `batch_params.py` copies add draft comments. The cortex and thalamus `presets.py` files are TODOs. Both drafts apply settings in `apply_exp_cfg`, then apply seed-derived values in `batch_params.py:post_update`. | Both drafts import `get_2pop_conns` from `A1/analysis/model_utils/net_utils.py`, `sim_res_proc_utils` from `A1/analysis/ou_tuning/`, and `A1/diagnostics.py`. They require NumPy, pandas, Matplotlib and NEURON. The two batch source directories each contain `syn_mech_relabel.py` and `rx_bkg_mid_sm_ctx21_thal41.csv`, which are absent beside the drafts. The [combined background table](../../data/background_tuning/select_rates/background_input_rates_by_population.csv) is byte-identical to both source CSVs. The original CTRL directory contains `ibkg_ctrl_1.json`. Its A1_tuning copy is in `data/current_corrections/`, while the draft looks beside `exp_cfg.py`. The four common inputs used by these hooks are already in A1_tuning `inputs/`: target rates, resting currents, mechanism changes and target sections. |
 | Runner | `A1/run_exp.py` loads the experiment with `A1/load_module.py:load_module`, calls `create_base_cfg` and `apply_exp_cfg` (passing `--par` if given), calls `cfg.update`, then calls `batch_mod.post_update` in batch mode if defined. Next it calls `create_net_params`, optional `modify_net_params`, the subnet builder when `subnet_build_flag` is true, then optional `modify_net_params_2`. | Both NetParams hooks are called only if defined. The drafts' first hook applies membrane edits and target sections. Their second hook returns immediately if `EE_FADER_ON` is false. The current runner mixes this sequence with BatchTools communication, import-time CLI handling, workflow overrides and outputs (`workflow_utils.py:make_job_record`), and HPC request validation (`hpc_preflight.py:read_tracked_request/resolve_result_subdir` and `hpc_job.py:validate_result_destination`). |
 | Network and run | After saving configuration and NetParams, `run_exp.py` checks `cfg.need_run` (default true). It initializes NetPyNE, creates pops and cells, sets GID metadata, connects cells, adds stims, calls `collect_cell_gids.py:_collect_cell_gids` and sets up recording. If `add_ou_current` is set, it chooses `add_noise_iclamp_ctrl` when `ou_ctrl_params` exists and `add_noise_iclamp` otherwise. A separate `add_ou_conductance` guard calls `add_noise_gclamp`. Then it calls optional `modify_network` and `sim.runSim`. | `need_run=0` still builds and saves NetParams. The runner uses NetPyNE/BatchTools, plus MPI through NEURON/NetPyNE. The recording, output and post-run hooks need review alongside the scientific sequence. |
 | Base configuration and network factory | `A1/create_base_cfg.py:create_base_cfg` loads `A1/data/cfg_base.json` and `A1/conn/conn.pkl`. Base defaults include `dt=0.05` ms, 5,000 ms duration, stim/conn seeds of 1, `wmult=1`, `EEGain=1`, `addIClamp=0`, and `addConn=addSubConn=1`. The cortex and thalamus draft hooks override duration, the batch seeds, `wmult=0.25`, `EEGain=0.5`, `addSubConn=0` and the resting clamps. | `A1/create_net_params.py:create_net_params` loads cell rules, `cells/cellDensity.pkl` and `conn/conn.pkl`, and reads `data/inputResistances.json` for OU scaling. Inspect its `SYN_MECH`/`SYN_MECH_NMDA` definitions (including the GABA label mappings), nested `setupIClamp` (single entries and lists), `NoiseOUParams` and `NoiseOU_source_*/NoiseOU_target_*` blocks before deciding what a factory stub would need to show. These define real connections or inputs and would disappear with the factory. |
@@ -137,7 +145,7 @@ All paths in the source inventory in audit A exist. `A1/` and `ST/` have the mea
 
 ## Condition findings
 
-The run keys below come from `plot_cortex.py:fig3c/fig4c` and `plot_thalamus.py:fig5d`. JSON paths are relative to the A1_tuning root. The historical directory in each row is under the corresponding `FADE` or `CTRL` results root defined in the [transfer inventory](finished/hpc_data_transfer.md). `FADE/exp_cfg.py` and `CTRL/exp_cfg.py` refer to the source files under `A1/exp_configs/batch_rxbkg_state1_mech1/` identified above.
+The comparisons below record the pre-Stage 1 drafts alongside the saved jobs. The run keys come from `plot_cortex.py:fig3c/fig4c` and `plot_thalamus.py:fig5d`. JSON paths are relative to the A1_tuning root. The historical directory in each row is under the corresponding `FADE` or `CTRL` results root defined in the [transfer inventory](finished/hpc_data_transfer.md). `FADE/exp_cfg.py` and `CTRL/exp_cfg.py` refer to the source files under `A1/exp_configs/batch_rxbkg_state1_mech1/` identified above.
 
 | Panel / run | JSON path and relevant values | Python file and symbol | Agreement or discrepancy | Decision needed |
 | --- | --- | --- | --- | --- |

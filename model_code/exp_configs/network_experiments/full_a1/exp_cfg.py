@@ -7,9 +7,9 @@ from copy import deepcopy
 from pathlib import Path
 import sys
 
-dirpath_repo_root = Path(__file__).resolve().parents[3]
+dirpath_repo_root = Path(__file__).resolve().parents[4]
 dirpath_self = Path(__file__).resolve().parent
-dirpath_inputs = dirpath_self.parents[1] / 'inputs'
+dirpath_inputs = dirpath_repo_root / 'inputs'
 sys.path.append(str(dirpath_repo_root))
 sys.path.append(str(dirpath_self))
 
@@ -21,7 +21,7 @@ import pandas as pd
 from analysis.model_utils.net_utils import get_2pop_conns
 from analysis.ou_tuning import sim_res_proc_utils as proc
 from analysis.ou_tuning.netpyne_res_parse_utils import prepare_sim_result
-from batch_params import N_SEEDS
+from ..batch_params import N_SEEDS
 from conn_fader import ConnFader
 import diagnostics as diag
 from external.sim_data_analyzer.xr_adapters import get_lfp_xr, get_net_rate_dynamics_xr

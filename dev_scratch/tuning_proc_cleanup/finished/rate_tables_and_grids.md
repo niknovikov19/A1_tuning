@@ -10,7 +10,7 @@ This brief records the implementation decisions for the two permanent Python com
 
 | Directory | Decision |
 | --- | --- |
-| `exp_configs/` | Keep the simulation definitions and draft presets. Finish the simulation setup in a later step. The CSV builders read each job's saved configuration from `data/sim_outputs/`. |
+| `model_code/exp_configs/` | Keep the simulation definitions and draft presets. Finish the simulation setup in a later step. The CSV builders read each job's saved configuration from `data/sim_outputs/`. |
 | `inputs/` | Keep the [five shared inputs](../../../inputs/README.md) in Git. Both builders select populations by name from `target_state_1.csv`. The simulations also use the mechanism changes, target sections, tonic currents and synaptic weights. |
 | `analysis/` | Move the existing `analysis/background_tuning/` to `_legacy/analysis/background_tuning/`. Keep `analysis/` for reusable processing code. Add the shared reader and both builders at the paths below, recreating `analysis/background_tuning/` for the grid builder. |
 | `examples/` | Move the current `examples/unconnected/` scripts and README together to `_legacy/examples/unconnected/`. Later, rebuild the demos around the combined CSV grids and write generated files to the ignored `demo_outputs/` directory. |
