@@ -18,7 +18,7 @@ Each scan row records a rate in Hz. The coarse grid's `rxe` and `rxi` coordinate
 
 ## Regenerate the CSVs
 
-The release archive should contain the complete `data/sim_outputs/` tree. The Zenodo URL is pending publication. The [transfer inventory](../dev_scratch/tuning_proc_cleanup/hpc_data_transfer.md) records the 10,318 job pairs and how the full dataset was assembled from the HPC transfer archive and earlier local results.
+The release archive should contain the complete `data/sim_outputs/` tree. The Zenodo URL is pending publication. The [transfer inventory](../dev_scratch/tuning_proc_cleanup/finished/hpc_data_transfer.md) records the 10,318 job pairs and how the full dataset was assembled from the HPC transfer archive and earlier local results.
 
 If the complete JSON tree is already in `data/sim_outputs/`, run the two commands below from the repository root. Both builders use only the Python standard library.
 
@@ -47,4 +47,4 @@ tar -xf data/_temp/a1_tuning_assembled_data.tar
 
 ## Verification
 
-Python 3.8.10 regenerated all five CSVs from an unpacked copy of the complete dataset. Comparing parsed CSVs found identical headers, row order, and values. The IT5 and thalamic relay coarse subsets and the IT5A fine subset matched the historical rate and coordinate values after accounting for coarse coordinate units. The [build brief](../dev_scratch/tuning_proc_cleanup/rate_tables_and_grids.md) records the schemas and source fields.
+Python 3.8.10 regenerated all five CSVs from an unpacked copy of the complete dataset. Comparing parsed CSVs found identical headers, row order, and values. The IT5 and thalamic relay coarse subsets and the IT5A fine subset matched the historical rate and coordinate values after accounting for coarse coordinate units. The [build brief](../dev_scratch/tuning_proc_cleanup/finished/rate_tables_and_grids.md) records the schemas and source fields.

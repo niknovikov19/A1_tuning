@@ -1,5 +1,7 @@
 # HPC data transfer to A1_tuning
 
+Transfer complete. The release and outstanding figure sources are tracked separately. [Project checklist](../notes.md)
+
 This inventory records the completed transfer of JSON files from the original runs and the sources of the full local dataset. Archive paths start with `data/sim_outputs/` and match the local layout. The script checks completeness and packs the files as stored.
 
 | HPC root | Relative path when run from `A1_OUinp` | Path from the earlier inventory |
@@ -108,17 +110,17 @@ The archive at `/ddn/niknovikov19/repo/A1_OUinp/a1_tuning_hpc_data.tar.gz` was d
 
 The transfer archive contains 20,348 JSON files. The merged tree contains 20,636, including the 288 earlier results listed above. Use the merged tree to build the CSVs.
 
-Build the reviewer dataset from the merged tree and retain the `data/sim_outputs/` paths inside the release archive. The [data and reproduction notes](notes.md#data-and-reproduction) specify Zenodo for distribution. Once published, add the versioned URL or DOI to the [data README](../../data/README.md).
+Build the reviewer dataset from the merged tree and retain the `data/sim_outputs/` paths inside the release archive. The [data and reproduction notes](../notes.md#data-and-reproduction) specify Zenodo for distribution. Once published, add the versioned URL or DOI to the [data README](../../../data/README.md).
 
 ## Available inputs and open data sources
 
-- The example maps, fitted regions and selected background rates are in [`data/background_tuning/`](../../data/background_tuning/). Target rates are in [`inputs/`](../../inputs/), and current corrections for Fig. 5E are in [`data/current_corrections/`](../../data/current_corrections/).
+- The example maps, fitted regions and selected background rates are in [`data/background_tuning/`](../../../data/background_tuning/). Target rates are in [`inputs/`](../../../inputs/), and current corrections for Fig. 5E are in [`data/current_corrections/`](../../../data/current_corrections/).
 - The source for Figs. 6B–C is `SEEDS/exp_a1_ee_fade_nseed_3_t_15.0_20.0_ictrl_wmult_0.25_ee_0.5/pkl/data_00000_seed_1000.pkl` (78.6 MB). The directories checked contained no compact spike export or numerical IT3 trace. The PKL remains on HPC.
 - The source and seed for the original IT5A trace in Fig. 2D are still open. The original study has a PNG for the conductance panel. A numerical source file has yet to be located.
 
 ## How the HPC archive was built
 
-On HPC, copy [`collect_hpc_data.py`](collect_hpc_data.py) to the root of the `A1_OUinp` checkout and run it there with Python 3. The first command checks paths, file counts and total size. By default, the script creates `a1_tuning_hpc_data.tar.gz` in the working directory. The second command shows how to specify another output path.
+On HPC, copy [`collect_hpc_data.py`](../collect_hpc_data.py) to the root of the `A1_OUinp` checkout and run it there with Python 3. The first command checks paths, file counts and total size. By default, the script creates `a1_tuning_hpc_data.tar.gz` in the working directory. The second command shows how to specify another output path.
 
 ```bash
 python3 collect_hpc_data.py --check

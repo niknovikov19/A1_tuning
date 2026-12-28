@@ -1,11 +1,13 @@
 ﻿# Boxplots for the A1 tuning study
 
+All seven firing-rate panels are complete. Fig. 5E belongs to the deferred correction task. [Project checklist](../notes.md)
+
 ## Rate-boxplot implementation status
 
 - [x] Located the manuscript artwork for all six rate panels and the historical plotting notebooks. Checked that the reference rate tables contain the planned runs and windows.
 - [x] Shared rate plotting code and Fig. 3C. Rendered 3C and verified the three-run exploration example with nine boxes and three target markers.
 - [x] Implemented and rendered Figs. 4C, 5D, S1, 6A and S2. Compared all six rate panels with the manuscript artwork.
-- [x] Wrote the [reviewer README](../../examples/boxplots/README.md). Verified the CSV-only CLI, an explicit custom table and validation errors.
+- [x] Wrote the [reviewer README](../../../examples/boxplots/README.md). Verified the CSV-only CLI, an explicit custom table and validation errors.
 - [x] Verified all 400 boxes against the selected rate rows, including seeds, windows, quartiles, medians, means, whiskers and outliers.
 - [x] Ran both CSV builders without plotting packages. All five regenerated CSVs matched the tracked files byte for byte.
 - [x] Rendered Fig. 2E with `NaN` for seed 1003 and verified the box statistics from the 14 measured rates.
@@ -21,7 +23,7 @@ Support two workflows with the same plotting functions.
 1. **Reproduce a paper panel.** A reviewer runs one command from the repository root and gets the selected panel or all panels for one circuit. The script supplies the manuscript choices.
 2. **Explore the data.** A reviewer supplies a table, ordered runs, ordered populations and a quantity. Sensible defaults produce a useful plot without copying a paper script. A compatible user CSV should work too.
 
-Follow the [repository layout](../../README.md). **READ REFERENCE DATA FROM `data/`. WRITE GENERATED FIGURES TO `demo_outputs/boxplots/` BY DEFAULT.** A rerun may replace the corresponding generated images. Leave tracked inputs untouched. Keep the plotting code independent of JSON extraction, HPC paths and simulation software.
+Follow the [repository layout](../../../README.md). **READ REFERENCE DATA FROM `data/`. WRITE GENERATED FIGURES TO `demo_outputs/boxplots/` BY DEFAULT.** A rerun may replace the corresponding generated images. Leave tracked inputs untouched. Keep the plotting code independent of JSON extraction, HPC paths and simulation software.
 
 This phase covers the rate distribution panels. Background tuning maps, fitting, contour selection, schematics, spike rasters and time series are separate tasks.
 
@@ -80,15 +82,15 @@ Print the paths of saved files. Use the panel names above as PNG basenames. Run 
 
 ## Existing inputs
 
-Use the [reference data](../../data/README.md) directly. Reviewers who want to start from raw simulations can first follow the [CSV build instructions](rate_tables_and_grids.md). The resulting tables under `demo_outputs/rate_tables/` can be passed by explicit path to the same plotting function. Generating a plot never requires rebuilding a table.
+Use the [reference data](../../../data/README.md) directly. Reviewers who want to start from raw simulations can first follow the [CSV build instructions](rate_tables_and_grids.md). The resulting tables under `demo_outputs/rate_tables/` can be passed by explicit path to the same plotting function. Generating a plot never requires rebuilding a table.
 
 | File | Contents |
 | --- | --- |
-| [cortex.csv](../../data/rate_tables/cortex.csv) | 2,664 rows, 36 cortical populations, five runs |
-| [thalamus.csv](../../data/rate_tables/thalamus.csv) | 1,050 rows, seven thalamic populations, ten runs |
-| [full_a1.csv](../../data/rate_tables/full_a1.csv) | 4,644 rows, 43 populations, eight runs |
-| [ibkg_ctrl_1.json](../../data/current_corrections/ibkg_ctrl_1.json) | Per-trial locked controller outputs, physical current corrections, median currents and metadata |
-| [target_state_1.csv](../../inputs/target_state_1.csv) | Population names and target rates used by the builders. The rate tables already contain the targets and signed errors. |
+| [cortex.csv](../../../data/rate_tables/cortex.csv) | 2,664 rows, 36 cortical populations, five runs |
+| [thalamus.csv](../../../data/rate_tables/thalamus.csv) | 1,050 rows, seven thalamic populations, ten runs |
+| [full_a1.csv](../../../data/rate_tables/full_a1.csv) | 4,644 rows, 43 populations, eight runs |
+| [ibkg_ctrl_1.json](../../../data/current_corrections/ibkg_ctrl_1.json) | Per-trial locked controller outputs, physical current corrections, median currents and metadata |
+| [target_state_1.csv](../../../inputs/target_state_1.csv) | Population names and target rates used by the builders. The rate tables already contain the targets and signed errors. |
 
 The reference CSV header is `run,seed,pop_name,t_start,t_end,rate,target_rate,rate_error`. Each row represents one population mean for one trial. Times are seconds. Rate columns are in Hz. The key is `(run, pop_name, seed)`. Files are sorted by run, population name and numeric seed. The display order comes from the plotting call.
 

@@ -10,7 +10,7 @@ exp_configs/
   full_a1/                        exp_cfg.py, batch_params.py, presets.py
 ```
 
-The copied `exp_cfg.py` and network `batch_params.py` files are historical drafts. The experiment definitions read shared files from [inputs/](../inputs/). The drafts still use historical imports, paths to tuning outputs and experiment selection logic. The circuit `presets.py` files mark where to define conditions after checking the [source inventory for saved configuration snapshots](../dev_scratch/tuning_proc_cleanup/hpc_data_transfer.md).
+The copied `exp_cfg.py` and network `batch_params.py` files are historical drafts. The experiment definitions read shared files from [inputs/](../inputs/). The drafts still use historical imports, paths to tuning outputs and experiment selection logic. The circuit `presets.py` files mark where to define conditions after checking the [source inventory for saved configuration snapshots](../dev_scratch/tuning_proc_cleanup/finished/hpc_data_transfer.md).
 
 | Draft | Source under `A1_OUinp/exp_configs/` |
 | --- | --- |
@@ -22,4 +22,4 @@ The copied `exp_cfg.py` and network `batch_params.py` files are historical draft
 
 The two scan `batch_params.py` files came from the prior A1_tuning layout. The local `_legacy/` backup contains both original trees.
 
-Keep these drafts for the later simulation setup. The [CSV builders](../dev_scratch/tuning_proc_cleanup/rate_tables_and_grids.md#agreed-repository-layout) read saved per-job configurations directly from `data/sim_outputs/`.
+Keep these drafts for the later simulation setup. The [CSV builders](../dev_scratch/tuning_proc_cleanup/finished/rate_tables_and_grids.md#agreed-repository-layout) read saved per-job configurations directly from `data/sim_outputs/`.

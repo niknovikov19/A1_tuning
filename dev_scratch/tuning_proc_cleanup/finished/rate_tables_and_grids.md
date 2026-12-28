@@ -1,15 +1,17 @@
 # Build the reference rate tables and grids
 
+Both builders are complete. All five regenerated CSVs matched the references. [Project checklist](../notes.md)
+
 This brief records the implementation decisions for the two permanent Python commands and the five reference CSVs they generate. The initial build uses the complete local JSON collection.
 
 ## Agreed repository layout
 
-**Follow the [repository layout and output rules](../../README.md) for every analysis script and example.** All paths are relative to the `A1_tuning` root.
+**Follow the [repository layout and output rules](../../../README.md) for every analysis script and example.** All paths are relative to the `A1_tuning` root.
 
 | Directory | Decision |
 | --- | --- |
 | `exp_configs/` | Keep the simulation definitions and draft presets. Finish the simulation setup in a later step. The CSV builders read each job's saved configuration from `data/sim_outputs/`. |
-| `inputs/` | Keep the [five shared inputs](../../inputs/README.md) in Git. Both builders select populations by name from `target_state_1.csv`. The simulations also use the mechanism changes, target sections, tonic currents and synaptic weights. |
+| `inputs/` | Keep the [five shared inputs](../../../inputs/README.md) in Git. Both builders select populations by name from `target_state_1.csv`. The simulations also use the mechanism changes, target sections, tonic currents and synaptic weights. |
 | `analysis/` | Move the existing `analysis/background_tuning/` to `_legacy/analysis/background_tuning/`. Keep `analysis/` for reusable processing code. Add the shared reader and both builders at the paths below, recreating `analysis/background_tuning/` for the grid builder. |
 | `examples/` | Move the current `examples/unconnected/` scripts and README together to `_legacy/examples/unconnected/`. Later, rebuild the demos around the combined CSV grids and write generated files to the ignored `demo_outputs/` directory. |
 
@@ -24,15 +26,15 @@ Retire `archive.py` with its historical HPC path mapping. The shared `analysis/b
 | Use the reference CSVs | A clean checkout supplies all five CSVs. Read them directly for downstream analysis. |
 | Rebuild the same CSVs | Save the release archive in `data/_temp/` and extract it from the repository root so it populates `data/sim_outputs/`. Run the two checked-in commands below. Both paths use the same CSV schemas. |
 
-These paths follow the [project decisions](notes.md#data-and-reproduction). The release dataset goes on Zenodo. A versioned dataset URL or DOI still needs to be recorded when the archive is published. From a clean checkout, test the unpack-and-rebuild path with a local copy of the assembled dataset. Document the actual Python version and commands needed to reproduce that check in [data/README.md](../../data/README.md).
+These paths follow the [project decisions](../notes.md#data-and-reproduction). The release dataset goes on Zenodo. A versioned dataset URL or DOI still needs to be recorded when the archive is published. From a clean checkout, test the unpack-and-rebuild path with a local copy of the assembled dataset. Document the actual Python version and commands needed to reproduce that check in [data/README.md](../../../data/README.md).
 
 ## Inputs available to the implementing agent
 
-Use the merged tree at `A1_tuning/data/sim_outputs/`. The [.gitignore](../../.gitignore) already excludes this tree and the staging directory `data/_temp/`. Keep the five CSVs and [the shared targets](../../inputs/target_state_1.csv) in Git.
+Use the merged tree at `A1_tuning/data/sim_outputs/`. The [.gitignore](../../../.gitignore) already excludes this tree and the staging directory `data/_temp/`. Keep the five CSVs and [the shared targets](../../../inputs/target_state_1.csv) in Git.
 
 The [transfer inventory](hpc_data_transfer.md) records the source and destination of every scan group and seeded run. It also records the [earlier result sources](hpc_data_transfer.md#earlier-local-results) and the [completed transfer](hpc_data_transfer.md#completed-transfer). In brief:
 
-- `data/_temp/a1_tuning_hpc_data.tar.gz` is the archive already built on HPC by [collect_hpc_data.py](collect_hpc_data.py), downloaded and unpacked. Its 20,348 JSONs supplied both files for the scan jobs and three added seeded runs, plus the configurations for the 20 runs whose results were already local.
+- `data/_temp/a1_tuning_hpc_data.tar.gz` is the archive already built on HPC by [collect_hpc_data.py](../collect_hpc_data.py), downloaded and unpacked. Its 20,348 JSONs supplied both files for the scan jobs and three added seeded runs, plus the configurations for the 20 runs whose results were already local.
 - The merged tree adds the 288 result JSONs from those 20 runs. The complete input is 20,636 JSONs in 10,318 cfg/result pairs. This tree is the source for the Zenodo dataset, with the same `data/sim_outputs/` paths inside the release archive. The HPC transfer archive is a record of the import step.
 
 ## Permanent Python commands
@@ -48,16 +50,16 @@ Both commands read `data/sim_outputs/` and write to `demo_outputs/` by default. 
 
 ### Shared JSON reading
 
-Create a small shared reader in `analysis/batch_json.py` and use it from both commands. Keep it in the repository. Read one cfg/result pair at a time using `pathlib` and `json`. Use the filename contract already implemented by [`job_files()` in the archive builder](collect_hpc_data.py). Index files in `cfg/` and `results/` by the full suffix after their respective prefixes. Check for matching sets and report missing counterparts or invalid records with paths. Expose `simConfig` and the result dictionary to the caller. Keep the archive's historic file counts and path mappings in the inventory.
+Create a small shared reader in `analysis/batch_json.py` and use it from both commands. Keep it in the repository. Read one cfg/result pair at a time using `pathlib` and `json`. Use the filename contract already implemented by [`job_files()` in the archive builder](../collect_hpc_data.py). Index files in `cfg/` and `results/` by the full suffix after their respective prefixes. Check for matching sets and report missing counterparts or invalid records with paths. Expose `simConfig` and the result dictionary to the caller. Keep the archive's historic file counts and path mappings in the inventory.
 
-Use [`sim_data_analyzer/batch_xr.py`](../../../sim_data_analyzer/batch_xr.py) as a development reference. `load_job_json()` shows UTF-8 decoding and single-file resolution. The first loop in `extract_batch_params_to_xr()` shows how to read values from `simConfig` while keeping their job identity. The [IT5A replay](../../../A1_OUinp/dev_scratch/tuning_proc_cleanup/fig2c_replay/replay.py) shows how to select a result by exact suffix. Adapt just the file-reading logic needed by the shared reader. The runtime uses ordinary dictionaries and CSV via the standard library.
+Use [`sim_data_analyzer/batch_xr.py`](../../../../sim_data_analyzer/batch_xr.py) as a development reference. `load_job_json()` shows UTF-8 decoding and single-file resolution. The first loop in `extract_batch_params_to_xr()` shows how to read values from `simConfig` while keeping their job identity. The [IT5A replay](../../../../A1_OUinp/dev_scratch/tuning_proc_cleanup/fig2c_replay/replay.py) shows how to select a result by exact suffix. Adapt just the file-reading logic needed by the shared reader. The runtime uses ordinary dictionaries and CSV via the standard library.
 
 Use these historical implementations to check field selection and units. Notebook cell indices are zero-based.
 
 | Historical source | What to inspect |
 | --- | --- |
-| [Cortex and full A1 notebook](../../../A1_OUinp/exp_configs/batch_rxbkg_state1_mech1/net_newsec_ee_fade_var_seed/compare_rates.ipynb) and [thalamus notebook](../../../A1_OUinp/exp_configs/batch_rxbkg_state1_mech1/net_newsec_ctrl_var_seed/compare_ctrl_res.ipynb), cells 1–2 | Load target-population names, then read rates for each available population and trial. |
-| [Coarse notebook](../../../A1_OUinp/exp_configs/batch_rxbkg_unconn_state1_mech1/proc_batch.ipynb), cells 3 and 6, and [fine notebook](../../../A1_OUinp/exp_configs/batch_rxbkg_unconn_state1_mech1/select_rx_points.ipynb), cells 5–6 | Join parameter coordinates to result rates via job IDs. See the original [`batch_utils.py`](../../../A1_OUinp/analysis/ou_tuning/batch_utils.py) for the join. |
+| [Cortex and full A1 notebook](../../../../A1_OUinp/exp_configs/batch_rxbkg_state1_mech1/net_newsec_ee_fade_var_seed/compare_rates.ipynb) and [thalamus notebook](../../../../A1_OUinp/exp_configs/batch_rxbkg_state1_mech1/net_newsec_ctrl_var_seed/compare_ctrl_res.ipynb), cells 1–2 | Load target-population names, then read rates for each available population and trial. |
+| [Coarse notebook](../../../../A1_OUinp/exp_configs/batch_rxbkg_unconn_state1_mech1/proc_batch.ipynb), cells 3 and 6, and [fine notebook](../../../../A1_OUinp/exp_configs/batch_rxbkg_unconn_state1_mech1/select_rx_points.ipynb), cells 5–6 | Join parameter coordinates to result rates via job IDs. See the original [`batch_utils.py`](../../../../A1_OUinp/analysis/ou_tuning/batch_utils.py) for the join. |
 
 ### Circuit tables
 

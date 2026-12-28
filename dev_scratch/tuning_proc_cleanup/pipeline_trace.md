@@ -1,8 +1,8 @@
 # A1 baseline tuning pipeline
 
-[Nov 13 manuscript](../../doc/paper/Bkg_paper_Nov13_1.docx) · [Figure data map](../paper_figure_data_oct19/figure_data_map.md) · [Supplementary runs](../paper_figure_data_oct19/supplementary_simulations.md)
+[Nov 13 manuscript](../../../A1_OUinp/doc/paper/Bkg_paper_Nov13_1.docx) · [Figure data map](../../../A1_OUinp/dev_scratch/paper_figure_data_oct19/figure_data_map.md) · [Supplementary runs](../../../A1_OUinp/dev_scratch/paper_figure_data_oct19/supplementary_simulations.md)
 
-**Rectangles** are actions. Rounded rectangles and parallelograms are files, data, model settings, or figures. Paths are relative to the repo. **Config** starts at `exp_configs/`. **HPC** starts at `exp_results_hpc/`.
+**Rectangles** are actions. Rounded rectangles and parallelograms are files, data, model settings, or figures. Historical paths refer to the A1_OUinp checkout. See the [project checklist](notes.md) for current work. **Config** starts at `exp_configs/`. **HPC** starts at `exp_results_hpc/`.
 
 ## 1. Search for background rates
 
@@ -104,11 +104,13 @@ flowchart TD
 | Files | Repo-relative location |
 | --- | --- |
 | Experiment configs and plotting notebooks | **`exp_configs/batch_rxbkg_state1_mech1/`** → `net_newsec_ee_fade_var_seed/`, `net_newsec_ctrl_var_seed/`, `net_newsec_var_seed/` |
-| Subcircuit and full A1 results | **`exp_results_hpc/batch_rxbkg_state1_mech1/`** → same family directories. The [figure data map](../paper_figure_data_oct19/figure_data_map.md) lists exact run names and job files. |
-| Cached thalamic comparisons | **`dev_scratch/thal_frz/analysis/collected/`**. See the [supplementary run inventory](../paper_figure_data_oct19/supplementary_simulations.md) for Fig. S1 and the Fig. S2 cohorts. |
+| Subcircuit and full A1 results | **`exp_results_hpc/batch_rxbkg_state1_mech1/`** → same family directories. The [figure data map](../../../A1_OUinp/dev_scratch/paper_figure_data_oct19/figure_data_map.md) lists exact run names and job files. |
+| Cached thalamic comparisons | **`dev_scratch/thal_frz/analysis/collected/`**. See the [supplementary run inventory](../../../A1_OUinp/dev_scratch/paper_figure_data_oct19/supplementary_simulations.md) for Fig. S1 and the Fig. S2 cohorts. |
 
-## Open provenance checks
+## Historical provenance checks
+
+These questions were recorded during the original trace. The [transfer inventory](finished/hpc_data_transfer.md) and [rate panels](finished/boxplot.md) document subsequent checks, including the saved configurations and Fig. 2E.
 
 - IT5A rate and CV fields were checked in the HPC summaries `result_00000_rxe_1_rxi_1.json` and `result_00014_drxe_14_rxi_0.json`. Still to check: saved job configs, the exact cortical region fit, and Fig. 2D–E inputs. The manuscript's coarse-scan subsection says 3–5 s. Its Methods summary shows `35 s`.
 - Find the original CSV merge step, the exact Fig. S1 and S5–S6 plotting sources, and the historical `subnet_tuner` revision.
-- Upstream calibration references are in [doc/tuning.md](../../doc/tuning.md). Historical exports still need tracing if included in the package.
+- Upstream calibration references are in [doc/tuning.md](../../../A1_OUinp/doc/tuning.md). Historical exports still need tracing if included in the package.

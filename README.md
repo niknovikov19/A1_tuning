@@ -39,3 +39,7 @@ python -m analysis.background_tuning.build_rate_grids
 ```
 
 For example, compare `demo_outputs/rate_tables/cortex.csv` with `data/rate_tables/cortex.csv`. The other four files follow the same rule.
+
+## Reproduce the background-tuning maps and input rates
+
+The Fig. 2 examples and numerical command compute the regions and input rates from the tracked CSV grids. Follow the [background-tuning examples](examples/background_tuning/README.md) for setup, commands and output paths.

@@ -1,48 +1,35 @@
-# A1 tuning pipeline cleanup
+# A1 tuning cleanup
 
-## Goal
+**Status:** The [background-tuning reviewer workflow](../../examples/background_tuning/README.md) is implemented. The [verification record](background_tuning.md#verification-results) covers figures and all 43 selections. The original [Fig. 2C export](#fig-2c-cross-check) remains open.
 
-Isolate and clean up the tuning pipeline used in `doc/paper/Bkg_paper_Nov13_1.docx` for the eLife submission. The A1 model itself has already been cleaned up in a separate repository.
+The goal is to let reviewers reproduce the tuning steps from the manuscript locally with precomputed data. Full simulations require HPC. Keep simulation management outside this repository.
 
-## Initial scope
+## Project checklist
 
-- Identify the main tuning steps and algorithms described in the manuscript and trace them to the code used for the paper.
-- Pull those steps into a clean pipeline with documentation and small runnable examples for individual tuning steps. Include the minimal precomputed data needed to run the examples.
-- Focus this first pass on the main steps and algorithms. Keep open questions, findings, and decisions in this file as the work progresses.
-- Include only the code that implements the tuning procedure described in the paper. Simulation management and results organization are outside scope.
-- Full simulations require HPC. Reviewers should be able to explore individual tuning steps locally using precomputed data.
-- Isolate and document paper-specific simulation components, including the surrogate network builder, fader, and rate controller. Runnable examples for those components can come later.
+- [x] Map the experiments, code and data flow in the [pipeline trace](pipeline_trace.md).
+- [x] Merge HPC and local results into 10,318 configuration/result pairs. [Transfer inventory](finished/hpc_data_transfer.md)
+- [x] Establish the [repository layout](../../README.md) and verify the three rate tables and two scan grids. [CSV specifications](finished/rate_tables_and_grids.md)
+- [x] Implement and verify firing-rate boxplots for 2E, 3C, 4C, 5D, 6A, S1 and S2. [Completed brief](finished/boxplot.md) and [reviewer examples](../../examples/boxplots/README.md)
+- [x] **Fig. 2B.** Fit the coarse region and reproduce the IT5A map with the computed overlay. [Coarse scan](background_tuning.md#coarse-scan-and-fig-2b)
+- [x] **Fig. 2C.** Reproduce the IT5A fine map, contour and selected point using the simulation target. [Fine scan](background_tuning.md#fine-scan-and-fig-2c)
+- [x] Reproduce the fitted regions and selected input rates for all 43 populations. [Verification](background_tuning.md#verification-results)
+- [ ] Resolve the exact manuscript Fig. 2C artwork settings. [Cross-check](#fig-2c-cross-check)
+- [ ] Revisit thalamic current corrections and Fig. 5E when resumed. [Units and median overlay](finished/boxplot.md#panel-specific-checks)
+- [ ] Resolve the IT5A trace source for Fig. 2D and obtain the spike and trace data for Figs. 6B-C. [Known sources and gaps](finished/hpc_data_transfer.md#available-inputs-and-open-data-sources)
+- [ ] Isolate the surrogate network builder, fader and rate controller. Document their inputs, outputs and A1 model dependencies. Finish the [simulation presets](../../exp_configs/README.md).
+- [ ] Publish the merged JSON dataset on Zenodo and add its versioned DOI to the [data README](../../data/README.md).
+- [ ] Verify the reviewer workflow from a clean checkout with the published dataset and compare the documented procedure with the manuscript.
 
-## Plan
-
-Trace the pipeline first. Review the trace and settle the open decisions before extracting code.
-
-1. Map the tuning steps in the manuscript to the code, experiment configurations, and data used in the paper. Use `dev_scratch/paper_figure_data_oct19/` to trace results to experiment configurations.
-2. Extract and document the core tuning algorithms and paper-specific simulation components. Define the inputs and outputs for each tuning step and identify its dependencies on the separate A1 model.
-3. Prepare small examples reviewers can run locally using precomputed data. Document how to run them and interpret the outputs.
-4. Verify the examples and check that the documented procedure matches the manuscript and the experiments used for the paper.
+Update this checklist when a stage changes. Keep active plans here and move completed briefs into `finished/`. Keep the pipeline trace available for looking up historical scripts and checking unresolved sources.
 
 ## Data and reproduction
 
-- Reviewers can use the committed reference CSVs directly. They can also obtain the release JSON dataset and rebuild the same CSVs with the two repository commands specified in the [rate table and grid plan](rate_tables_and_grids.md).
-- Keep per-job configurations and results in the ignored `data/sim_outputs/` tree, by circuit and run for seeded experiments and by stage and group for scans. Keep the downloaded transfer archive in the ignored `data/_temp/` directory. The [transfer inventory](hpc_data_transfer.md) records the HPC sources, earlier local results, and completed merge.
+- Reviewers can use the committed reference CSVs directly. With the merged JSON dataset they can also rebuild the same CSVs with the two repository commands specified in the [rate table and grid plan](finished/rate_tables_and_grids.md).
+- Keep per-job configurations and results in the ignored `data/sim_outputs/` tree, by circuit and run for seeded experiments and by stage and group for scans. Keep the downloaded transfer archive in the ignored `data/_temp/` directory. The [transfer inventory](finished/hpc_data_transfer.md) records the HPC sources, earlier local results, and completed merge.
 - Use Zenodo for the release dataset and preserve the same `data/sim_outputs/` layout inside its archive. Build the release archive from the merged JSON tree.
 - The JSON-to-CSV commands use the Python standard library and repository code. Use `sim_data_analyzer` as a source reference for the shared reader. Existing historical replays are documented with their own dependencies.
 
-The [agreed repository layout](rate_tables_and_grids.md#agreed-repository-layout) records the archived code, the retained files and the later demo work. The repository root `_legacy/` holds retired code and data. Earlier planning notes live in `dev_scratch/tuning_proc_cleanup/_legacy/`.
-
-## Pipeline trace
-
-- See the [working pipeline trace](pipeline_trace.md) for the sequence, data flow, and evidence to verify on the HPC mount.
-- Document the sequence of tuning steps and the data passed between them. Include a Mermaid flowchart that shows the main paths and branches.
-- For each experiment, record the scripts and configurations that define the run, the inputs and outputs, where the results are stored, and their file formats.
-- Identify the scripts that collect or aggregate the results and show how the resulting data feeds later tuning steps, analyses, or paper figures.
-- Trace simulation management and results handling where needed to explain the data flow. Keep those tools outside the code extraction scope.
-- Use the read-only mount at `exp_results_hpc/` to verify output paths and formats where local results are missing. Follow known experiment paths and read only the files needed for each check. Avoid recursive listings, broad searches, and bulk reads on the mount.
-
-## Findings
-
-- `dev_scratch/paper_figure_data_oct19/` links results reported in the paper to their experiment configurations. Use it to trace paper results back to the runs that produced them.
+The [agreed repository layout](finished/rate_tables_and_grids.md#agreed-repository-layout) records the archived code, the retained files and the later demo work. The repository root `_legacy/` holds retired code and data. Earlier planning notes live in `dev_scratch/tuning_proc_cleanup/_legacy/`.
 
 ### Fig. 2C cross-check
 
