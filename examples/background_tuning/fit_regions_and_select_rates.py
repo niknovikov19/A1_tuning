@@ -13,12 +13,12 @@ from analysis.background_tuning.select_rates import select_rates
 from analysis.plot_style import THAL_POPS
 
 
-def smoothing_window(pop_name):
+def fine_map_smoothing_window(pop_name):
     """Return the study's fine-map Gaussian window for this population. """
     return 41 if pop_name in THAL_POPS else 21
 
 
-def reproduce(grid_dir=DEFAULT_GRID_DIR):
+def fit_regions_and_select_rates(grid_dir=DEFAULT_GRID_DIR):
     """Compute all regions and sorted selection rows in memory. """
     coarse = read_rate_grids(COARSE, grid_dir)
     fine = read_rate_grids(FINE, grid_dir)
@@ -48,7 +48,7 @@ def reproduce(grid_dir=DEFAULT_GRID_DIR):
                 raise ValueError(f'{group}/{pop}: missing population in fit settings')
             target = targets[pop]
             try:
-                result = select_rates(fine[group][pop], regions[pop], target, sm_win=smoothing_window(pop))
+                result = select_rates(fine[group][pop], regions[pop], target, sm_win=fine_map_smoothing_window(pop))
             except ValueError as error:
                 raise ValueError(f'{group}/{pop}: {error}') from error
             rows.append((group, pop, target, round(result.rxe), round(result.rxi)))
@@ -62,7 +62,7 @@ def main():
                         help='directory containing coarse_scan.csv and fine_scan.csv')
     args = parser.parse_args()
     try:
-        fits, rows = reproduce(args.grid_dir)
+        fits, rows = fit_regions_and_select_rates(args.grid_dir)
         fit_dir = OUTPUT_DIR / 'fit_regions'
         fit_dir.mkdir(parents=True, exist_ok=True)
         for group, fit in fits.items():

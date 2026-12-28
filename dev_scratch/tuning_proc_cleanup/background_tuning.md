@@ -15,10 +15,11 @@ Paths below are relative to the repository root. Create the following files. Kee
 | `analysis/background_tuning/select_rates.py` | Reconstruct coordinates, smooth rates, extract the target contour, select a vertex and convert it to physical background rates. |
 | `analysis/background_tuning/plot_maps.py` | Draw a coarse map with its fitted region or a fine map with its computed contour and point. Accept an optional Matplotlib axis and return `(fig, ax)`. |
 | `examples/background_tuning/fig2.py` | Define `fig2b()`, `fig2c()` and the paper-panel CLI. Keep the IT5A choice, panel layout, labels, limits, colors and filenames here. |
-| `examples/background_tuning/reproduce.py` | Run the same calculations across the scan groups and write the numerical results listed below. Keep group and study-specific smoothing choices available to both examples. |
+| `examples/background_tuning/fit_regions_and_select_rates.py` | Run the same calculations across the scan groups and write the numerical results listed below. Keep group and study-specific smoothing choices available to both examples. |
+| `examples/background_tuning/plot_population_maps.py` | Draw both maps for one population with the fitted region, target contour and selected point. |
 | `examples/background_tuning/README.md` | Explain installation, input paths, commands, expected outputs, units, interpretation, one worked Python example for another population and the Fig. 2C caveat. Link to the [data instructions](../../data/README.md). |
 
-Follow the [boxplot pattern](finished/boxplot.md#files-and-responsibilities). Use ordinary importable modules. Imports perform no I/O, plotting or argument parsing. Keep scientific calculations in `analysis/`. Both example modules call them. Use NumPy, SciPy and Matplotlib for this work and document the tested versions. Keep the existing standard-library JSON builders independently runnable. The examples must run without Jupyter, xarray, sim_data_analyzer, simulation packages, HPC access or an archive checkout.
+Follow the [boxplot pattern](finished/boxplot.md#files-and-responsibilities). Use ordinary importable modules. Imports perform no I/O, plotting or argument parsing. Keep scientific calculations in `analysis/`. All three example modules call them. Use NumPy, SciPy and Matplotlib for this work and document the tested versions. Keep the existing standard-library JSON builders independently runnable. The examples must run without Jupyter, xarray, sim_data_analyzer, simulation packages, HPC access or an archive checkout.
 
 ## Inputs already in Git
 
@@ -39,21 +40,22 @@ Implement these entry points. Run them from the repository root. All output path
 
 | Command | Files written |
 | --- | --- |
-| `python -m examples.background_tuning.fig2 fig2b` | `fig2b.png` |
-| `python -m examples.background_tuning.fig2 fig2c` | `fig2c.png`. Fit IT5A from the coarse grid in memory first. |
+| `python -m examples.background_tuning.fig2 fig2b` | `fig2/fig2b.png` |
+| `python -m examples.background_tuning.fig2 fig2c` | `fig2/fig2c.png`. Fit IT5A from the coarse grid in memory first. |
 | `python -m examples.background_tuning.fig2` | Both PNGs, sharing the IT5A fit. |
-| `python -m examples.background_tuning.reproduce` | `fit_regions/regions_<group>.json` for each group and `select_rates/selected_rates.csv` for the 43 populations. |
+| `python -m examples.background_tuning.plot_population_maps TC` | `pop_figs/TC.png` |
+| `python -m examples.background_tuning.fit_regions_and_select_rates` | `fit_regions/regions_<group>.json` for each group and `select_rates/selected_rates.csv` for the 43 populations. |
 
 Each command must work with an empty output directory. Create needed directories, print saved paths, support `--help`, reject unknown panels before writing and close CLI figures on headless runs. A rerun may replace its own generated files.
 
-Follow the [boxplot saving convention](../../examples/boxplots/README.md). Resolve the output directory from the repository root. The figure CLI saves PNGs automatically. In Python, both the map functions and the panel functions default to `filename=None` and return `(fig, ax)` in memory. With `filename='my_map.png'`, save to `demo_outputs/background_tuning/my_map.png` and still return the figure and axes. Accept only a PNG basename. The numerical functions return their results in memory. The `reproduce` CLI writes the JSON and CSV files listed above.
+Follow the [boxplot saving convention](../../examples/boxplots/README.md). Resolve the output directory from the repository root. The plotting commands save PNGs automatically. Python plotting functions return the figure and axes in memory by default. Pass a PNG basename as `filename` to save paper panels under `fig2/` and population maps under `pop_figs/`. The numerical functions return their results in memory. The `fit_regions_and_select_rates` CLI writes the JSON and CSV files listed above.
 
-Both CLIs accept `--grid-dir PATH` in place of the default `data/background_tuning/rate_grids/`. Keep targets and fit settings at their tracked paths. The optional JSON workflow uses the [existing builder](../../analysis/background_tuning/build_rate_grids.py) and the same example code.
+All three CLIs accept `--grid-dir PATH` in place of the default `data/background_tuning/rate_grids/`. Keep targets and fit settings at their tracked paths. The optional JSON workflow uses the [existing builder](../../analysis/background_tuning/build_rate_grids.py) and the same example code.
 
 ```sh
 python -m analysis.background_tuning.build_rate_grids
 python -m examples.background_tuning.fig2 --grid-dir demo_outputs/background_tuning/rate_grids
-python -m examples.background_tuning.reproduce --grid-dir demo_outputs/background_tuning/rate_grids
+python -m examples.background_tuning.fit_regions_and_select_rates --grid-dir demo_outputs/background_tuning/rate_grids
 ```
 
 Write group JSONs with `params` and newly computed `regions` keyed by population, matching the [IT5 format](../../data/background_tuning/fit_regions/regions_it5.json). Write the rate-only CSV with header `group,pop_name,target_rate,rxe,rxi`, sorted by group and population. Use Hz and round the two selected inputs to integer Hz. Retain full precision in the Python result. The historical model-input CSV also contains CV, weights and sections, which are outside this calculation. Report the group and population on a failed fit or selection. Compute all rows successfully before publishing the complete table.

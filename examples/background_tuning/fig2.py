@@ -11,7 +11,7 @@ from analysis.background_tuning.plot_maps import plot_coarse_map, plot_fine_map,
 from analysis.background_tuning.read_rate_grids import COARSE, DEFAULT_GRID_DIR, FINE, read_rate_grids
 from analysis.background_tuning.select_rates import select_rates
 
-from .reproduce import smoothing_window
+from .fit_regions_and_select_rates import fine_map_smoothing_window
 
 
 GROUP = 'it5'
@@ -19,7 +19,7 @@ POP = 'IT5A'
 EDGE_COLORS = ('deepskyblue', 'red', 'limegreen')
 
 
-def _fit_it5a(grid_dir):
+def _fit_it5a_region(grid_dir):
     """Load and fit only the IT5A coarse scan. """
     grids = read_rate_grids(COARSE, grid_dir, group=GROUP, pop_name=POP)[GROUP]
     fit = fit_regions(GROUP, grids, read_fit_params(GROUP), pop_name=POP)
@@ -48,7 +48,7 @@ def _draw_fig2c(grid_dir, region, ax=None):
     grids = read_rate_grids(FINE, grid_dir, group=GROUP, pop_name=POP)[GROUP]
     targets = read_targets(TARGET_CSV)
     try:
-        selection = select_rates(grids[POP], region, targets[POP], sm_win=smoothing_window(POP))
+        selection = select_rates(grids[POP], region, targets[POP], sm_win=fine_map_smoothing_window(POP))
     except (KeyError, ValueError) as error:
         raise ValueError(f'{GROUP}/{POP}: {error}') from error
     fig, ax = plot_fine_map(selection, ax=ax, point_color=EDGE_COLORS[1])
@@ -89,19 +89,19 @@ def _draw_fig2c(grid_dir, region, ax=None):
 
 def fig2b(filename=None, *, grid_dir=DEFAULT_GRID_DIR, ax=None):
     """Return the IT5A coarse panel, optionally saving it as a PNG. """
-    grid, region = _fit_it5a(grid_dir)
+    grid, region = _fit_it5a_region(grid_dir)
     fig, ax = _draw_fig2b(grid, region, ax)
     if filename is not None:
-        save_figure(fig, filename)
+        save_figure(fig, filename, subdir='fig2')
     return fig, ax
 
 
 def fig2c(filename=None, *, grid_dir=DEFAULT_GRID_DIR, ax=None):
     """Return the IT5A fine panel, optionally saving it as a PNG. """
-    _, region = _fit_it5a(grid_dir)
+    _, region = _fit_it5a_region(grid_dir)
     fig, ax = _draw_fig2c(grid_dir, region, ax)
     if filename is not None:
-        save_figure(fig, filename)
+        save_figure(fig, filename, subdir='fig2')
     return fig, ax
 
 
@@ -113,14 +113,14 @@ def main():
                         help='directory containing coarse_scan.csv and fine_scan.csv')
     args = parser.parse_args()
     try:
-        grid, region = _fit_it5a(args.grid_dir)
+        grid, region = _fit_it5a_region(args.grid_dir)
         for panel in (args.panel,) if args.panel else ('fig2b', 'fig2c'):
             if panel == 'fig2b':
                 fig, _ = _draw_fig2b(grid, region)
             else:
                 fig, _ = _draw_fig2c(args.grid_dir, region)
             try:
-                print(save_figure(fig, f'{panel}.png'))
+                print(save_figure(fig, f'{panel}.png', subdir='fig2'))
             finally:
                 plt.close(fig)
     except (OSError, ValueError) as error:

@@ -12,17 +12,19 @@ Tested with Python 3.9.7, NumPy 1.20.3, SciPy 1.7.1 and Matplotlib 3.4.3. On a h
 
 ```sh
 python -m examples.background_tuning.fig2
-python -m examples.background_tuning.reproduce
+python -m examples.background_tuning.fit_regions_and_select_rates
 ```
 
 Pass `fig2b` or `fig2c` to the first command to produce a single panel. Each command prints its saved paths. A rerun can replace the generated files under `demo_outputs/background_tuning/`.
 
 | Output relative to that directory | Contents |
 | --- | --- |
-| `fig2b.png` | IT5A coarse firing-rate map and its fitted fine-scan region |
-| `fig2c.png` | IT5A smoothed fine map, 5 Hz target contour and chosen vertex |
+| `fig2/fig2b.png` | IT5A coarse firing-rate map and its fitted fine-scan region |
+| `fig2/fig2c.png` | IT5A smoothed fine map, 5 Hz target contour and chosen vertex |
 | `fit_regions/regions_<group>.json` | Fit settings and newly computed geometries for 13 scan groups |
 | `select_rates/selected_rates.csv` | `group,pop_name,target_rate,rxe,rxi`, sorted by group and population for all 43 populations |
+
+In Python, `fig2b()` and `fig2c()` return the figure and axes. Pass a PNG basename as `filename` to save under `demo_outputs/background_tuning/fig2/`.
 
 The commands read `data/background_tuning/rate_grids/coarse_scan.csv` and `fine_scan.csv`. The group JSONs in `data/background_tuning/fit_regions/` supply the fit settings from their `params` blocks. The shared [target file](../../inputs/target_state_1.csv) supplies the firing-rate targets. The examples compute the fitted geometries and selected rates from these inputs.
 
@@ -37,37 +39,28 @@ With the paired JSONs extracted under `data/sim_outputs/`, run the same examples
 ```sh
 python -m analysis.background_tuning.build_rate_grids
 python -m examples.background_tuning.fig2 --grid-dir demo_outputs/background_tuning/rate_grids
-python -m examples.background_tuning.reproduce --grid-dir demo_outputs/background_tuning/rate_grids
+python -m examples.background_tuning.fit_regions_and_select_rates --grid-dir demo_outputs/background_tuning/rate_grids
 ```
 
-## Inspect another population in Python
+## Plot both maps for any scanned population
 
-This example fits IT5B and draws both maps on caller-supplied axes. The selector takes the target and smoothing window explicitly, keeps the coordinates and selection in Hz, and returns the full-precision input pair.
+Pass a population name exactly as it appears in the scan CSVs. This creates `demo_outputs/background_tuning/pop_figs/TC.png` and prints its path.
+
+```sh
+python -m examples.background_tuning.plot_population_maps TC
+```
+
+The left panel shows the coarse firing-rate map and fitted search region. The right panel shows the smoothed fine map, the target firing-rate contour and the selected input point. The command finds the population's group in `coarse_scan.csv`, uses that group's fit settings and takes the target from `inputs/target_state_1.csv`. It uses the same fine-map smoothing as the numerical reproduction, with a window of 21 for cortex and 41 for thalamus. The `pop_name` column of the coarse CSV lists the available names.
+
+For grids rebuilt from JSON, add `--grid-dir demo_outputs/background_tuning/rate_grids`.
 
 ```python
 from matplotlib import pyplot as plt
 
-from analysis.batch_json import TARGET_CSV, read_targets
-from analysis.background_tuning.fit_regions import fit_regions, read_fit_params
-from analysis.background_tuning.plot_maps import plot_coarse_map, plot_fine_map
-from analysis.background_tuning.read_rate_grids import DEFAULT_GRID_DIR, read_rate_grids
-from analysis.background_tuning.select_rates import select_rates
+from examples.background_tuning.plot_population_maps import plot_population_maps
 
-grid_dir = DEFAULT_GRID_DIR
-group, pop = 'it5', 'IT5B'
-coarse = read_rate_grids('coarse_scan', grid_dir, group=group, pop_name=pop)[group]
-fine = read_rate_grids('fine_scan', grid_dir, group=group, pop_name=pop)[group][pop]
-fit = fit_regions(group, coarse, read_fit_params(group), pop_name=pop)
-region = fit['regions'][pop]
-target = read_targets(TARGET_CSV)[pop]
-selection = select_rates(fine, region, target, sm_win=21)
-
-print(region)
-print(selection.rxe, selection.rxi)
-fig, (ax_coarse, ax_fine) = plt.subplots(1, 2, figsize=(9, 4), constrained_layout=True)
-plot_coarse_map(coarse[pop], region, ax=ax_coarse)
-plot_fine_map(selection, ax=ax_fine)
+fig, (ax_coarse, ax_fine) = plot_population_maps('IT5B')
 plt.show()
 ```
 
-Use `sm_win=41` for the study's thalamic populations. For a rebuilt grid, set `grid_dir` to its directory. The map functions and `fig2b()` / `fig2c()` return `(fig, ax)`. Pass a PNG basename such as `filename='my_map.png'` to save under `demo_outputs/background_tuning/`. Omit `filename` to work in memory.
+Pass `filename='IT5B.png'` to save under `demo_outputs/background_tuning/pop_figs/` or `grid_dir=...` to use another directory containing the paired CSVs. For custom targets or smoothing, call [`select_rates()`](../../analysis/background_tuning/select_rates.py) and the [map functions](../../analysis/background_tuning/plot_maps.py) directly.
