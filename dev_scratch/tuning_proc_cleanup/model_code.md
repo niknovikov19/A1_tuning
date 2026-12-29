@@ -224,7 +224,7 @@ In the transferred revision the split value `0.5` triggers rule duplication. Bot
 
 **Review results at A1 `2ca418a` and A1_tuning `869e864`**
 
-The review covered source code. Stage 2B implementation and verification are pending.
+The pre-implementation review covered source code. Executed checks are recorded below.
 
 - The active FADE draft selected IREM → IRE. The A1_tuning cortex `ee_fading` preset selected 121 E–E pairs, enabled `includeParamsLabel` and set `cache_efficient=0`. The saved JSON established the split. The [schedule evidence](#fig-4c-fade-schedule) came from FADE and the manuscript.
 - A1 `create_net_params.py:wireCortex` generated layer-specific rules for nonzero probabilities. In A1_tuning, `run.py:build_subnet` passed a separate description to the builder. `SubnetDesc.prepare` converted its pair keys to tuples while the configuration retained strings such as `'IT2, IT3'`. For a split, `_copy_conns` kept both branches at full weight with the original receptor fractions. The value 0.5 selected the split. Historical weight scaling remains unverified.
@@ -235,11 +235,11 @@ The review covered source code. Stage 2B implementation and verification are pen
 
 Paths below are relative to `model_code/`. Tick each box after completing the corresponding edit.
 
-- [ ] Extend `conn_fader.py`. Transfer the group, signal, playback and pointer methods of `ConnFader` from `A1/conn_fader.py`. Adapt FADE `exp_cfg.py:modify_network` into `wire_fader(sim, conns_split, fader_pts)`. Keep the existing `relabel_split_synapses` as the pre-network hook.
-- [ ] In the same file, adapt `A1/analysis/model_utils/net_utils.py:get_2pop_conns` for single-pair lookups. Reuse `get_conn_pops_presyn` and `get_conn_pops_postsyn` from `subnet_builder.netpar_utils`. Pass a parameter mapping as in `run.py:build_subnet`. The cortical rules specify `pop` explicitly. Leave the original `sim.netpar_full` fallback for `cellType` outside this transfer.
-- [ ] Omit `setup_recording`, `_get_local_recs`, `gather_recs`, `plot_recs`, their call sites, the sample synapse stored as `mod['syn']` and the Matplotlib import. Preserve the references needed for playback.
-- [ ] Create `create_net_params.py`. Extract the modulated synapse definitions from `A1/create_net_params.py:271–286` into a function accepting `cfg` and `netParams`. Leave the base configuration and full network factory for Stage 3.
-- [ ] Copy `SharedVar.mod`, `MyExp2SynBBModulated.mod`, `MyExp2SynNMDABBModulated.mod` and `ghk.inc` verbatim from `A1/mod/` into `mod/`.
+- [x] Extend `conn_fader.py`. Transfer the group, signal, playback and pointer methods of `ConnFader` from `A1/conn_fader.py`. Adapt FADE `exp_cfg.py:modify_network` into `wire_fader(sim, conns_split, fader_pts)`. Keep the existing `relabel_split_synapses` as the pre-network hook.
+- [x] In the same file, adapt `A1/analysis/model_utils/net_utils.py:get_2pop_conns` for single-pair lookups. Reuse `get_conn_pops_presyn` and `get_conn_pops_postsyn` from `subnet_builder.netpar_utils`. Pass a parameter mapping as in `run.py:build_subnet`. The cortical rules specify `pop` explicitly. Leave the original `sim.netpar_full` fallback for `cellType` outside this transfer.
+- [x] Omit `setup_recording`, `_get_local_recs`, `gather_recs`, `plot_recs`, their call sites, the sample synapse stored as `mod['syn']` and the Matplotlib import. Preserve the references needed for playback.
+- [x] Create `create_net_params.py`. Extract the modulated synapse definitions from `A1/create_net_params.py:271–286` into a function accepting `cfg` and `netParams`. Leave the base configuration and full network factory for Stage 3.
+- [x] Copy `SharedVar.mod`, `MyExp2SynBBModulated.mod`, `MyExp2SynNMDABBModulated.mod` and `ghk.inc` verbatim from `A1/mod/` into `mod/`.
 
 **Required behavior of the Stage 2B code**
 
@@ -256,10 +256,17 @@ Paths below are relative to `model_code/`. Tick each box after completing the co
 
 **Agent verification after implementation**
 
-- [ ] Check the cortex `ee_fading` preset and the empty-split path. Compare both label groups with the table above. Check that relabeling preserves weights and receptor fractions.
-- [ ] Generate both signals from `cortex/presets.py:FADER_PTS`. Expect recurrent/surrogate multipliers of 0/1 at 0 and 3000 ms, 0.5/0.5 at 4000 ms and 1/0 from 5000 ms onward. At dt = 0.05 ms check the last sample at 9999.95 ms and the separate schedule endpoint at 10000 ms.
-- [ ] Trace both receptor labels through the factory, playback, `SharedVar.mod` assignment `z_shared = z` and pointer binding. Compare the MOD equations with these source expressions for enabled modulation, where m = max(pmod, 0). AMPA uses g = min((B − A) × m, gmax). NMDA uses g = min((B2 − A2) × m, sNMDAmax) × mgblock(v). Only the multipliers must sum to one. Spike histories, saturation and voltage affect the conductances.
-- [ ] Record commands, results and discrepancies under **Verification results** here. Distinguish source inspection from executed checks.
+- [x] Check the cortex `ee_fading` preset and the empty-split path. Compare both label groups with the table above. Check that relabeling preserves weights and receptor fractions.
+- [x] Generate both signals from `cortex/presets.py:FADER_PTS`. Expect recurrent/surrogate multipliers of 0/1 at 0 and 3000 ms, 0.5/0.5 at 4000 ms and 1/0 from 5000 ms onward. At dt = 0.05 ms check the last sample at 9999.95 ms and the separate schedule endpoint at 10000 ms.
+- [x] Trace both receptor labels through the factory, playback, `SharedVar.mod` assignment `z_shared = z` and pointer binding. Compare the MOD equations with these source expressions for enabled modulation, where m = max(pmod, 0). AMPA uses g = min((B − A) × m, gmax). NMDA uses g = min((B2 − A2) × m, sNMDAmax) × mgblock(v). Only the multipliers must sum to one. Spike histories, saturation and voltage affect the conductances.
+- [x] Record commands, results and discrepancies under **Verification results** here. Distinguish source inspection from executed checks.
+
+**Verification results**
+
+- Ran inline checks with `python -B -` in the `netpyne_batch` environment (Python 3.10, NumPy 1.26.4). Built the cortex `ee_fading` settings for seed 1000 and passed an in-memory NetParams dictionary to `build_subnet`. Two IT2-to-IT3 rules at different layers produced four branch rules. Relabeling kept their original weights and receptor fractions, left a PV2-to-IT3 rule alone and returned immediately for empty splits. The factory provided all eight receptor definitions. It copies the two GABAB parameter dictionaries before replacing their mechanism names, so the supplied configuration retains its original values.
+- The same command checked all 200,000 multiplier samples and the separate endpoint at 10000 ms. At 0, 3000, 4000, 5000 and 9999.95 ms, the recurrent/surrogate values were 0/1, 0/1, 0.5/0.5, 1/0 and 1/0. Imports, relabeling, empty splits and signal generation ran without loading NEURON.
+- Compared all four mechanism files byte for byte with `A1/mod/`. Read both MOD equations and confirmed the clipping and magnesium block in the specified expressions. Compiled the three mechanisms in a temporary directory with `C:/nrn/bin/mknrndll.bat <temp-dir>`. NEURON 8.1 warned about thread safety for `POINTER` and reported `celsius` as undefined while translating NMDA. The DLL built and loaded.
+- Ran an inline `python -B - <path-to-nrnmech.dll>` check with one real NEURON section and event-driven synapses. `wire_fader` assigned both layers to `ee_pos` and `ee_neg`, retained the playback vectors, initialized `pmod0` and left the unrelated synapse unwired. At 100, 4000 and 5100 ms, each AMPA and NMDA synapse read the expected `SharedVar.z_shared` through `pmod`. Measured conductance matched the equations at all three times. A separate empty local cell list also passed. The full network and multi-rank execution remain unverified.
 
 **Later work outside Stage 2B**
 
