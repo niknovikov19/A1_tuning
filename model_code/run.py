@@ -1,6 +1,7 @@
 """Build and inspect one experiment's settings without creating a network."""
 
 import argparse
+import csv
 import json
 from types import SimpleNamespace
 
@@ -25,6 +26,42 @@ def build_settings(circuit, run_key, seed, cfg=None):
     cfg.seed_main = seed
     post_update(cfg)
     return cfg
+
+
+def build_subnet(cfg, params):
+    """Build surrogate connections from the supplied configuration and NetParams. """
+    if not getattr(cfg, 'subnet_build_flag', False):
+        return params
+
+    from .subnet_builder import SubnetDesc, SubnetParamBuilder2
+
+    # Keep the experiment's split keys available for later synapse relabeling
+    settings = cfg.subnet_params
+    desc = SubnetDesc(
+        pops_active=settings['pops_active'],
+        conns_frozen=settings['conns_frozen'],
+        conns_split=settings.get('conns_split', {}),
+    )
+
+    # Build the surrogate inputs for the populations listed in the target CSV
+    overrides = settings.get('frozen_rates_custom', {})
+    base_seed = settings['global_seed'] if 'global_seed' in settings else cfg.seeds['stim']
+    with open(settings['fpath_frozen_rates'], encoding='utf-8-sig', newline='') as stream:
+        for row in csv.DictReader(stream):
+            pop = row['pop_name']
+            pop_offset = sum(ord(char) for char in pop)
+            rate = overrides[pop] if pop in overrides else float(row['target_rate'])
+            desc.inp_surrogates[pop] = {
+                'type': 'irregular',
+                'rate': rate,
+                'noise': float(row.get('target_cv', 1)),
+                'seed': base_seed + pop_offset,
+            }
+
+    # Preserve the NetParams wrapper when the caller supplies one
+    par_dict = params if isinstance(params, dict) else vars(params)
+    par_sub = SubnetParamBuilder2().build(par_dict, desc)
+    return par_sub if isinstance(params, dict) else type(params)(par_sub)
 
 
 def main():

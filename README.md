@@ -10,7 +10,7 @@ Every new script must follow this layout. Mirror each reference file's relative 
 A1_tuning/
 |-- analysis/                       Reusable analysis code and CSV builders
 |-- examples/                       Paper panels and analysis examples
-|-- model_code/                     Experiment settings and configuration drafts
+|-- model_code/                     Experiment settings, subnet builder and configuration drafts
 |-- inputs/                         Shared simulation inputs and population targets
 |-- data/
 |   |-- rate_tables/                Tracked reference tables
@@ -24,6 +24,7 @@ A1_tuning/
 |-- demo_outputs/                   Default destination for generated results (ignored)
 |   |-- rate_tables/
 |   |-- boxplots/                   Paper panels and custom comparisons
+|   |-- subnet_builder/             Toy surrogate-input examples
 |   `-- background_tuning/
 |       |-- rate_grids/
 |       |-- fit_regions/
@@ -55,3 +56,5 @@ The Fig. 2 examples and numerical command compute the regions and input rates fr
 ## Inspect experiment settings
 
 Use the settings command to see the population selections, input parameters and seeds for Figs. 3C, 4C and 5D. Follow the [experiment configuration guide](model_code/exp_configs/README.md).
+
+See the [subnet builder examples](model_code/subnet_builder/README.md) to inspect surrogate connection rules and generate before and after diagrams.
