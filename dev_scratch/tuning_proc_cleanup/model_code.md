@@ -1,6 +1,6 @@
 # Experiment code for reviewers
 
-Working plan for the agent preparing A1_tuning. **[Stage 1](#stage-1-implement-experiment-settings) is complete.** **[Stage 1.5](#stage-15--clean-up-experiment-configurations) is complete.** **[Stage 2A](#stage-2a--surrogate-inputs-and-subnet-builder) is implemented and tested. Review and cleanup items remain open.** Stages 2B-2D cover the fader, controller and runner. Full model integration is deferred to Stage 3. The two completed audits provide the source inventory and historical settings. The reviewer should eventually be able to follow an experiment from its settings through surrogate construction, fading and feedback without running a simulation.
+Working plan for the agent preparing A1_tuning. **[Stage 1](#stage-1-implement-experiment-settings) is complete.** **[Stage 1.5](#stage-15--clean-up-experiment-configurations) is complete.** **[Stage 2A](#stage-2a--surrogate-inputs-and-subnet-builder) is implemented and tested. Review and cleanup items remain open.** Stages 2B and 2C are complete. Stage 2D is ready for implementation. Full model integration is deferred to Stage 3. The two completed audits provide the source inventory and historical settings. The reviewer should eventually be able to follow an experiment from its settings through surrogate construction, fading and feedback without running a simulation.
 
 ## Completed audit A — Source inventory
 
@@ -345,18 +345,69 @@ In Stage 2D, call both factory helpers before `build_subnet`. After stimulus cre
 
 ### Stage 2D — Show the method in the runner
 
-**Agent review**
+**Scope**
 
-- [ ] Map each guarded call in `A1/run_exp.py` from configuration loading through `runSim` to a transferred function or a full-model operation. List each proposed placeholder with its inputs, outputs and source location. Flag any missing method code before assembly.
+Cover the eight presets in audit B. Give reviewers one Python function to read from settings to feedback trace collection. Keep the existing settings command as the only CLI. Leave full A1 execution, builder cleanup and correction export for separate work.
 
-**Repository deliverables**
+**Completed preparation — source order and current coverage**
 
-- [ ] In `run.py`, show the original order and guards for settings and seed selection, network parameters, `apply_net_params`, `build_subnet`, split relabeling, network creation, input installation including controller wiring, fader attachment and `runSim`. Identify full-model operations and document each placeholder's inputs and outputs. Keep `main()` limited to printing settings JSON.
-- [ ] Write `model_code/README.md` at the repository root. Include settings commands per panel, expected output, links to the toy examples, Python hooks and MOD equations, and a list of operations requiring the full model.
+- [x] Trace the batch path in A1 `run_exp.py` at `2ca418a` and compare it with A1_tuning at `5f45821`. The table records the current source checkout. The exact runner revision used for the saved jobs remains unknown.
 
-**Agent verification**
+| A1 source (run_exp.py unless specified) | What the source did | What A1_tuning already provides |
+| --- | --- | --- |
+| 254–345 | Selected the experiment by name or batch label, loaded the batch module in batch mode, created the base cfg and applied the experiment with optional `--par`. Workflow overrides, job setup and `cfg.update()` preceded the optional batch `post_update`. | `build_settings(circuit, run_key, seed, cfg)` applies the preset, sets the batch axis explicitly and derives seeds. The CLI supplies a temporary settings container. |
+| 348 and create_net_params.py:88–285, 319–720, 991–1182 | The fresh factory built cell and population rules, defined receptors, built connections under model flags, then declared clamps, controlled inputs and background spike sources and targets. | `create_net_params.py` contains three in-place helpers. Cell, population, connection and background NetStim construction still require A1. |
+| 351–400 | Called the first hook if defined, replaced NetParams when subnet construction was enabled and called the second hook if defined. In FADE the second hook checked the fader switch. | Both families share `apply_net_params`. `build_subnet` checks its own flag. Only cortex `ee_fading` supplies nonempty split keys for `relabel_split_synapses`. |
+| 402–435 | The host saved selected artifacts subject to retention flags. Only then did the runner check `need_run` (default true). | The settings set `need_run=1`. Output infrastructure remains in A1. |
+| 437–479 | Initialized NetPyNE, created populations and cells, captured cell and population state, set GID metadata, optionally positioned cochlear cells, connected cells, added stimuli, collected GID ranges and set up recording. | NetPyNE provides the simulation calls. A1 provides metadata and cochlear helpers. |
+| 482–489 | Current input selected controlled or ordinary noise playback by presence of `ou_ctrl_params`. Conductance input had a separate guard. | Only `individual_correction` uses the controlled path. Stage 2C binds existing actuators and returns just `ctrl_dict`. Ordinary noise and conductance playback are unused across these presets. |
+| 502–529 | Called optional `modify_network`, ran the simulation, gathered data and gathered controller traces when controllers existed. | `wire_fader` retains playback on `sim.ee_fader`. `gather_ctrl_data` collects the recorded z samples. |
 
-- [ ] Compare the assembled call order with the review table. Import the settings modules and run every documented settings command. Check the JSON against the selected preset and seed and verify execution stops before the network factory.
+All method hooks for these presets are present. The missing background NetStim block converts configured rates, weights, sections and seeds into model stimulus rules. It is separate from both the builder's frozen sources and the controller's current actuators.
+
+**One-time tasks for the implementing agent**
+
+- [ ] Compare the table with the two current checkouts. Check the signatures in `run.py`, `create_net_params.py`, `apply_net_params.py`, `conn_fader.py`, `background_stim_new.py` and `rate_ctrl.py`. If a method hook is missing or a preset requires an uncovered branch, record the discrepancy here and ask the user before adding code for it.
+- [ ] Capture stdout for the eight settings commands at seed 1000 before editing. Use temporary files or memory outside tracked content.
+- [ ] Add the assembly function and the full-model placeholders below to `model_code/run.py`. Reuse the existing modules. Keep simulator and method imports local to the assembly path where needed to preserve the standard-library CLI.
+- [ ] Create `model_code/README.md` using the checklist below. Update this plan as checks pass.
+
+**Required behavior of run.py**
+
+Keep `main()` and its JSON output unchanged. Define `run_experiment(circuit, run_key, seed)` separately for source inspection. Leave it disconnected from the CLI. Use explicit calls in this order.
+
+1. Obtain a fresh cfg from the base placeholder and pass it to `build_settings`. Use the returned cfg. The explicit seed already replaces the batch update for these presets.
+2. Obtain the initial NetParams from the cell and population placeholder. Call `add_modulated_synapses(cfg, params)`, then the connection placeholder. Call `add_iclamp_stimuli(cfg, params)` and `add_controlled_ou_stimuli(cfg, params)` with their existing internal guards. Under `cfg.add_bkg_spike_input`, call the background spike placeholder. All eight presets disable OU replacement.
+3. Call `apply_net_params(cfg, params)` in place. Assign `params = build_subnet(cfg, params)`. Read `conns_split` from `cfg.subnet_params` with an empty mapping fallback. For nonempty splits call `relabel_split_synapses(params, conns_split)`. Keep the original string keys for both fader calls.
+4. Return early if `getattr(cfg, 'need_run', True)` is false. Otherwise call `sim.initialize(simConfig=cfg, netParams=params)`, `sim.net.createPops()`, `sim.net.createCells()`, the metadata placeholder, `sim.net.connectCells()`, `sim.net.addStims()`, the GID range placeholder and `sim.setupRecording()` in order.
+5. Initialize `ctrl_dict = None`. When `sim.cfg.add_ou_current` is enabled and `ou_ctrl_params` exists, assign `ctrl_dict = add_noise_iclamp_ctrl(sim)`. Keep this reference alive through the run. For nonempty splits call `wire_fader(sim, conns_split, FADER_PTS)` with the schedule from `exp_configs/network_experiments/cortex/presets.py`.
+6. Show `sim.runSim()` followed by `sim.gatherData()`. If `ctrl_dict is not None`, return `gather_ctrl_data(sim, ctrl_dict)` on every rank. End here. Leave BatchTools, workflow overrides, HPC checks, saving, plotting and metrics in A1.
+
+**Full-model placeholders to define in run.py**
+
+Each function must raise `NotImplementedError` naming the missing A1 operation. Document the intended inputs and result or side effect in its docstring or adjacent comment. Use real NetPyNE method names for the simulation calls above. Keep the first placeholder reachable before importing NetPyNE so a direct call explains the limitation even without simulator packages.
+
+| Placeholder | Intended contract | A1 source |
+| --- | --- | --- |
+| `create_base_cfg()` | Return a fresh model cfg with inherited defaults, including receptor and simulation settings. | create_base_cfg.py:create_base_cfg |
+| `create_cell_and_pop_params(cfg)` | Return a fresh NetParams with model dimensions, cell rules and populations. | create_net_params.py:88–270 |
+| `add_model_connections(cfg, params)` | Populate connection rules in place under the model wiring flags. | create_net_params.py:319–720 and subsequent wiring blocks |
+| `add_background_spikes(cfg, params)` | Convert `bkg_spike_inputs` into excitatory and inhibitory NetStim sources and targets in place. | create_net_params.py:1145–1182 |
+| `prepare_cell_metadata(sim, cfg, params)` | Set allCells, allPops and per-population GID metadata. Apply cochlear positioning only under `cfg.cochlearThalInput`. | run_exp.py:445–461, setdminID and setCochCellLocationsX |
+| `collect_cell_gids(sim)` | Set `sim._pop_gid_range` after stimuli exist. | run_exp.py:471–472 and collect_cell_gids.py:_collect_cell_gids |
+
+**Required content of model_code/README.md**
+
+- [ ] Give one copyable repository-root command per audit B condition, grouped by panel. Use `python -m model_code.run <circuit> <run_key> --seed 1000`. State the range 1000–1014, explain the JSON fields and derived seeds, and identify the first missing full-model operation in `run_experiment`.
+- [ ] Link to the experiment settings, the local builder README and a toy example's before/after diagrams. Trace IT2 → IT3 through the four cortex presets, relabeling, playback and the three fader MOD files. Identify the source of the 3–5 s ramp and the uncertainty about historical split weights.
+- [ ] Trace TC through the four thalamus presets. Link the clamp helpers, controller wiring, both MOD files and trace gatherer. Explain the baseline, feedback, fixed median clamp, zero noise, lock time and injected current sign using Stage 2C. Link the existing correction JSON.
+- [ ] List the full-model operations above and the need for NetPyNE, NEURON and compiled mechanisms for simulation. Use repository-relative links throughout.
+
+**One-time verification by the implementing agent**
+
+- [ ] Run all eight documented commands from the repository root with `python -S` as an additional dependency check. Compare parsed JSON with the pre-edit output and selected preset. Check seed_main 1000, stim 1000, conn 2000 and subnet global_seed 3000. Confirm imports and CLI execution stop before the first placeholder.
+- [ ] Call the assembly function directly and check its first explicit error. In a temporary check substitute call recorders for missing operations, simulator calls and runtime hooks. Compare order and arguments with the table for all eight presets. Verify that the returned subnet reaches initialization, only ee_fading invokes both fader hooks, and only individual_correction attaches and gathers controllers. Check the median condition retains two clamps per population.
+- [ ] Exercise `need_run=0` with a temporary settings override. Expect parameter preparation through relabeling and zero simulator calls. Check README links. Record commands, outcomes and limitations here, distinguishing recorded calls from actual simulation. Stop before Stage 3.
 
 ## Stage 3 — Full model integration (deferred)
 
