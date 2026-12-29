@@ -275,18 +275,65 @@ Paths below are relative to `model_code/`. Tick each box after completing the co
 
 ### Stage 2C — Controller
 
-**Agent review**
+**Agent review (completed)**
 
-- [ ] Trace TC through all four Fig. 5D conditions. Record which clamps and controllers each condition enables and compare their parameters with the [verified currents](#fig-5d-controller-and-fixed-currents). List the functions required for feedback. Identify optional recording, plotting and legacy controller functions by name and propose which to omit.
+- [x] Compared the four thalamus presets with the saved Fig. 5D configurations and the [verified currents](#fig-5d-controller-and-fixed-currents).
+- [x] Traced TC from stimulus definitions to the two MOD files. Identified the feedback dependencies, diagnostics and legacy paths below.
 
-**Repository deliverables**
+**Review results at A1 `2ca418a` and A1_tuning `2a5c5a4`**
 
-- [ ] Transfer `make_rate_controller` and its required helpers from `A1/rate_ctrl.py` into `rate_ctrl.py`. Preserve population spike collection across ranks, normalization and delay. Transfer `add_noise_iclamp_ctrl` and its dependencies from `A1/background_stim_new.py` into `background_stim_new.py` to play cell-specific noise and bind `pctrl` to the population controller's `z`.
-- [ ] Add the controlled actuator and clamp definitions used by those conditions from `A1/create_net_params.py` to `create_net_params.py`. Copy `RateController2.mod` and `NoiseIClampControlled2.mod` from `A1/mod/` into `mod/`.
+An inline `python -B -` check compared `run.py:build_settings('thalamus', run_key, 1000)` with `simConfig` in each repository-root `data/sim_outputs/thalamus/<run_key>/cfg/cfg_00000_seed_1000.json`. Durations, stimulus seeds and complete IClamp dictionaries matched. The feedback condition also matched on OU inputs, controller parameters, OU time constant and cache setting. The last column describes the expected wiring from source inspection. This review ran no simulations.
 
-**Agent verification**
+| Run key | Duration (ms) | TC IClamps in order (nA) | Additional TC wiring |
+| --- | ---: | --- | --- |
+| `unconnected` | 10000 | 4, duration omitted (factory default 1000000 ms) | None |
+| `recurrent_long` | 220000 | 4 for the full run | None |
+| `individual_correction` | 220000 | 4 for the full run | RateController2 targeting 8 Hz and one NoiseIClampControlled2 per TC cell |
+| `median_correction` | 220000 | 4 then -0.23506264738553814, both active for the full run | None |
 
-- [ ] Match Python constructors and parameters to both MOD files. Trace spike weight, rate estimation, feedback onset, lock time and the conversion from `z` through `pctrl` to injected current. Compare the resulting path for each TC condition with the review table.
+- `exp_configs/network_experiments/thalamus/exp_cfg.py` loaded the fixed offsets from `I_median`. Only individual correction set `add_ou_current=1` and supplied `ou_ctrl_params`. For the other three presets the standalone settings omitted the flag and the saved jobs set it to zero. The standalone settings also omitted the full model's `allpops` and `dt`. The saved jobs used dt = 0.05 ms.
+- `A1/create_net_params.py:991-1015,1049-1140` built ordinary clamps and converted OU percentages to current using 70 divided by the input resistance. All seven configured means and standard deviations were zero. `A1/run_exp.py:482-488` selected controlled playback after stimulus creation. `make_controlled_iclamps` had no role in that path.
+- `A1/rate_ctrl.py:make_rate_controller` always called `record_ctrl_traces`. The runner gathered and saved controller data to `*_ctrl.pkl` even with plotting disabled. The feedback loop consumed the live `z` pointer. The saved traces served downstream analysis.
+
+- The original Python code generated and played OU noise. In Fig. 5D, `sigma0` and `sigma_gain` were both zero, so the noise term vanished for every value of `z`. The separate background spike inputs remained active.
+- `CTRL/compare_ctrl_res.ipynb` read the last saved sample `zvec[-1]` per population and job. It computed `I_per_job = mu0 + mu_gain*z_final` and took the median across 15 seeds. The export used no other controller traces.
+
+**Approved scope**
+
+- [x] Keep both MOD files verbatim. Remove OU noise generation and playback from the Python transfer. Keep the controlled current and the existing background spike inputs.
+- [x] Retain recording and MPI collection of `z` for correction extraction. Omit the legacy controller, other recorded variables, debugging and plotting. Keep the internal feedback states and equations in the MOD files.
+
+**Repository deliverables for the implementing agent**
+
+Start these edits when the user requests Stage 2C implementation. Paths are relative to `model_code/`. Tick each box after the edit.
+
+- [ ] Extend `create_net_params.py` with `add_iclamp_stimuli(cfg, netParams)` and `add_controlled_ou_stimuli(cfg, netParams)`. Extract the two source blocks cited above. Limit the OU factory to the seven zero-baseline inputs supplied by the preset. Defer general resistance conversion and `data/inputResistances.json` to Stage 3.
+- [ ] Create `rate_ctrl.py` from `A1/rate_ctrl.py`. Transfer `make_rate_controller`, `_get_local_cells`, `_get_all_gids`, `empty_ctrl_dict`, `ctrl_cfg_value`, `apply_ctrl_params`, `get_controller_spec` and the RateController2 parameter mapping. Omit the legacy RateController entry.
+- [ ] In the same file adapt `record_ctrl_traces`, `_decimate`, `_get_ctrl_for_gather` and `gather_ctrl_data` to record and gather only `zvec`. Replace the source's `tvec` availability check with a check for a nonempty `zvec`. Omit the generic trace registry, Matplotlib, `plot_save_ctrl_traces` and diagnostic prints.
+- [ ] Create `background_stim_new.py` from `A1/background_stim_new.py:add_noise_iclamp_ctrl`. Keep controller creation and pointer binding. Import `make_rate_controller` via a relative import. Omit `generate_ou_signal`, noise vectors, `Vector.play`, `make_controlled_iclamps`, uncontrolled inputs, debug blocks and examples. Preserve the settings, existing correction JSON and Stage 2B fader playback.
+- [ ] Copy `RateController2.mod` and `NoiseIClampControlled2.mod` verbatim from `A1/mod/` to `mod/`. Leave runner assembly for Stage 2D.
+
+**Required behavior of the Stage 2C code**
+
+- Both factory functions must populate the supplied NetParams before subnet construction. The ordinary clamp function must honor `addIClamp`, accept one dictionary or a list per population and preserve order, sequential IClamp labels and source defaults (delay 0, duration 1000000 ms, soma at 0.5). Each entry must produce its own source and target.
+- The OU function must return immediately unless `add_ou_current` is enabled and `ou_ctrl_params` exists. Before adding any controlled sources, reject nonzero `ou_mean`, `ou_std` or `sigma_gain` with a clear error. These settings would require resistance conversion or noise playback. For supported inputs set `mu0=sigma0=noise=0`. The function must iterate over `cfg.ou_pop_inputs`, populate `NoiseOUParams` with mean and sigma, and create `NoiseOU_source_<pop>` and `NoiseOU_target_<pop>` with the source gains, zero initial noise and `ou_sec` defaulting to soma at 0.5.
+- `make_rate_controller(sim, pop_name)` must gather population GIDs with `sim.pc.py_allgather` on every rank before returning an empty controller record on ranks without local cells. Each participating rank with local cells must create one controller at the first local population soma (0.5). Connect every global population GID via `gid_connect` with weight 1/N and delay 1 ms, where N counts global population cells. Retain `ctrl_mech`, `ctrl_name`, `netcon_list` and `r0`.
+- Require `controller_mod='RateController2'`. Map `tau_rate_ctrl, taum_ctrl, tauu_ctrl, target_rates[pop_name], ks_ctrl, ku_ctrl, epsm_ctrl, z0, t0, tlock` to `tau, taum, tauu, r0, ks, ku, epsm, z0, t0, tlock` respectively. Read values from the configuration.
+- `add_noise_iclamp_ctrl(sim)` must create controllers in network population order for entries in `NoiseOUParams`. For each existing local NoiseOU stimulus, bind the population controller's `_ref_z` to `pctrl` and leave `noise` at zero. Return only `ctrl_dict`, keyed by population, retaining controllers, NetCons and recording vectors. Import NEURON only inside runtime functions.
+- Record `ctrl._ref_z` with `h.Vector().record` on each rank hosting the population. Store the vector as `zvec` and use `None` on empty ranks. After the run, `gather_ctrl_data(sim, ctrl_dict)` must send plain Python data via `sim.pc.py_allgather`. Preserve the original sampling stride (indices 0, 500, 1000, ...). Return one record per population with `ctrl_name`, `r0` and the first available nonempty `zvec` as a list. Keep missing traces as `None` if all ranks lack samples. Replicated controllers observe the same global spikes, so never concatenate their traces.
+
+**Agent verification after implementation**
+
+- [ ] Build all four settings at seed 1000. Inspect the generated sources and targets before and after `build_subnet` using a minimal in-memory network. Check the table above, 7/7/7/14 ordinary clamps respectively, seven controlled sources only for individual correction and both simultaneous median-condition currents against the export. Verify imports and factory checks without NEURON.
+- [ ] Compare both MOD copies byte for byte. Check all seven targets and the mapped parameters against the [verified values](#fig-5d-controller-and-fixed-currents). Exercise the empty-local-rank case and a mixed local/remote GID list with a test double. Check collective order, weights, delays and retained references.
+- [ ] In a temporary directory compile the mechanisms and exercise a small NEURON example with a known spike input. Supply dt explicitly. Use shorter onset and lock times only in the test fixture and record them. Check the rate increment `1000/(N*tau)` and exponential decay. Inspect the MOD branches at the boundaries. Expect `z=z0` before t0, `z=s+u` from t0 through tlock, then frozen `s` alone while the rate estimator continues.
+- [ ] Verify that nonzero baselines or sigma gain raise an error. Check pointer binding on two cells of one population without noise playback. Confirm `noise=0`, `pctrl=z` and outward current `i=-0.005*z` nA for the TC preset. The equivalent injected correction is `+0.005*z` nA. The MOD assignment `ctrl=10*pctrl` has no role in this calculation.
+- [ ] Check that the recorded vector follows `z`. Test gathering with an empty first rank, duplicate populated ranks and an all-empty population. Compare the returned list with the source stride and check that `0.005*zvec[-1]` recovers the held injected correction when the last saved sample falls after lock. Use the fixture for this check. Leave regeneration of the 15-seed export outside Stage 2C.
+- [ ] Add **Verification results** here with commands, outcomes and discrepancies. Distinguish source inspection, simulated ranks and actual NEURON execution. Report any unavailable checks. Stop before Stage 2D.
+
+**Stage 2D handoff**
+
+In Stage 2D, call both factory helpers before `build_subnet`. After stimulus creation, use the same controlled-current guard for `add_noise_iclamp_ctrl` and retain `ctrl_dict` through `runSim`. Show the subsequent `gather_ctrl_data` call on all ranks and the rank-zero `*_ctrl.pkl` save location from `A1/run_exp.py:527-563`. Keep the settings command independent of NEURON and file output.
 
 ### Stage 2D — Show the method in the runner
 
