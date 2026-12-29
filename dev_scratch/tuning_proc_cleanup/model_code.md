@@ -1,6 +1,6 @@
 # Experiment code for reviewers
 
-Working plan for the agent preparing A1_tuning. **[Stage 1](#stage-1-implement-experiment-settings) is complete.** **[Stage 1.5](#stage-15--clean-up-experiment-configurations) is complete.** **[Stage 2A](#stage-2a--surrogate-inputs-and-subnet-builder) is implemented and tested. Review and cleanup items remain open.** Stages 2B and 2C are complete. Stage 2D is ready for implementation. Full model integration is deferred to Stage 3. The two completed audits provide the source inventory and historical settings. The reviewer should eventually be able to follow an experiment from its settings through surrogate construction, fading and feedback without running a simulation.
+Working plan for the agent preparing A1_tuning. **[Stage 1](#stage-1-implement-experiment-settings) is complete.** **[Stage 1.5](#stage-15--clean-up-experiment-configurations) is complete.** **[Stage 2A](#stage-2a--surrogate-inputs-and-subnet-builder) is implemented and tested. Review and cleanup items remain open.** Stages 2B and 2C are complete. Stage 2D is implemented and verified through the settings CLI and runner call-order checks. Full model integration is deferred to Stage 3. The two completed audits provide the source inventory and historical settings. The reviewer should eventually be able to follow an experiment from its settings through surrogate construction, fading and feedback without running a simulation.
 
 ## Completed audit A — Source inventory
 
@@ -367,10 +367,10 @@ All method hooks for these presets are present. The missing background NetStim b
 
 **One-time tasks for the implementing agent**
 
-- [ ] Compare the table with the two current checkouts. Check the signatures in `run.py`, `create_net_params.py`, `apply_net_params.py`, `conn_fader.py`, `background_stim_new.py` and `rate_ctrl.py`. If a method hook is missing or a preset requires an uncovered branch, record the discrepancy here and ask the user before adding code for it.
-- [ ] Capture stdout for the eight settings commands at seed 1000 before editing. Use temporary files or memory outside tracked content.
-- [ ] Add the assembly function and the full-model placeholders below to `model_code/run.py`. Reuse the existing modules. Keep simulator and method imports local to the assembly path where needed to preserve the standard-library CLI.
-- [ ] Create `model_code/README.md` using the checklist below. Update this plan as checks pass.
+- [x] Compare the table with the two current checkouts. Check the signatures in `run.py`, `create_net_params.py`, `apply_net_params.py`, `conn_fader.py`, `background_stim_new.py` and `rate_ctrl.py`. If a method hook is missing or a preset requires an uncovered branch, record the discrepancy here and ask the user before adding code for it.
+- [x] Capture stdout for the eight settings commands at seed 1000 before editing. Use temporary files or memory outside tracked content.
+- [x] Add the assembly function and the full-model placeholders below to `model_code/run.py`. Reuse the existing modules. Keep simulator and method imports local to the assembly path where needed to preserve the standard-library CLI.
+- [x] Create `model_code/README.md` using the checklist below. Update this plan as checks pass.
 
 **Required behavior of run.py**
 
@@ -398,16 +398,23 @@ Each function must raise `NotImplementedError` naming the missing A1 operation. 
 
 **Required content of model_code/README.md**
 
-- [ ] Give one copyable repository-root command per audit B condition, grouped by panel. Use `python -m model_code.run <circuit> <run_key> --seed 1000`. State the range 1000–1014, explain the JSON fields and derived seeds, and identify the first missing full-model operation in `run_experiment`.
-- [ ] Link to the experiment settings, the local builder README and a toy example's before/after diagrams. Trace IT2 → IT3 through the four cortex presets, relabeling, playback and the three fader MOD files. Identify the source of the 3–5 s ramp and the uncertainty about historical split weights.
-- [ ] Trace TC through the four thalamus presets. Link the clamp helpers, controller wiring, both MOD files and trace gatherer. Explain the baseline, feedback, fixed median clamp, zero noise, lock time and injected current sign using Stage 2C. Link the existing correction JSON.
-- [ ] List the full-model operations above and the need for NetPyNE, NEURON and compiled mechanisms for simulation. Use repository-relative links throughout.
+- [x] Give one copyable repository-root command per audit B condition, grouped by panel. Use `python -m model_code.run <circuit> <run_key> --seed 1000`. State the range 1000–1014, explain the JSON fields and derived seeds, and identify the first missing full-model operation in `run_experiment`.
+- [x] Link to the experiment settings, the local builder README and a toy example's before/after diagrams. Trace IT2 → IT3 through the four cortex presets, relabeling, playback and the three fader MOD files. Identify the source of the 3–5 s ramp and the uncertainty about historical split weights.
+- [x] Trace TC through the four thalamus presets. Link the clamp helpers, controller wiring, both MOD files and trace gatherer. Explain the baseline, feedback, fixed median clamp, zero noise, lock time and injected current sign using Stage 2C. Link the existing correction JSON.
+- [x] List the full-model operations above and the need for NetPyNE, NEURON and compiled mechanisms for simulation. Use repository-relative links throughout.
 
 **One-time verification by the implementing agent**
 
-- [ ] Run all eight documented commands from the repository root with `python -S` as an additional dependency check. Compare parsed JSON with the pre-edit output and selected preset. Check seed_main 1000, stim 1000, conn 2000 and subnet global_seed 3000. Confirm imports and CLI execution stop before the first placeholder.
-- [ ] Call the assembly function directly and check its first explicit error. In a temporary check substitute call recorders for missing operations, simulator calls and runtime hooks. Compare order and arguments with the table for all eight presets. Verify that the returned subnet reaches initialization, only ee_fading invokes both fader hooks, and only individual_correction attaches and gathers controllers. Check the median condition retains two clamps per population.
-- [ ] Exercise `need_run=0` with a temporary settings override. Expect parameter preparation through relabeling and zero simulator calls. Check README links. Record commands, outcomes and limitations here, distinguishing recorded calls from actual simulation. Stop before Stage 3.
+- [x] Run all eight documented commands from the repository root with `python -S` as an additional dependency check. Compare parsed JSON with the pre-edit output and selected preset. Check seed_main 1000, stim 1000, conn 2000 and subnet global_seed 3000. Confirm imports and CLI execution stop before the first placeholder.
+- [x] Call the assembly function directly and check its first explicit error. In a temporary check substitute call recorders for missing operations, simulator calls and runtime hooks. Compare order and arguments with the table for all eight presets. Verify that the returned subnet reaches initialization, only ee_fading invokes both fader hooks, and only individual_correction attaches and gathers controllers. Check the median condition retains two clamps per population.
+- [x] Exercise `need_run=0` with a temporary settings override. Expect parameter preparation through relabeling and zero simulator calls. Check README links. Record commands, outcomes and limitations here, distinguishing recorded calls from actual simulation. Stop before Stage 3.
+
+**Verification results**
+
+- Compared A1 at `2ca418a` and A1_tuning at `91574e5` with the source-order table. All eight presets use background NetStim inputs with OU replacement disabled. The fader and controller signatures matched the plan. No additional method hooks or branches were required.
+- Captured stdout for the eight seed-1000 settings commands before editing. Ran the documented commands after editing as `python -B -S -m model_code.run <circuit> <run_key> --seed 1000`. All eight outputs matched the captured bytes and the expected presets. Checked main, stimulus, connection and subnet seeds (1000, 1000, 2000 and 3000) and the ordered background seeds. Directly calling `run_experiment` raised the base-config `NotImplementedError` before importing NetPyNE, NEURON or NumPy.
+- An inline `python -B -` check in the `netpyne_batch` environment recorded calls on all eight presets. It used the real settings and clamp factories, test doubles for the missing model operations and runtime hooks, and a simulated NetPyNE interface. The returned subnet reached initialization and metadata setup. Only `ee_fading` relabeled and wired the fader, with the same split keys in both calls and the configured schedule. Only `individual_correction` attached and gathered controllers, passing the original controller record to the gather call and returning its result. The median preset created two simultaneous clamps per population with the exported correction as the second current.
+- With `need_run=0` on the fading preset, the recorded sequence ended at relabeling and worked with NetPyNE unavailable. All 25 links in the runner guide and the configuration guide backlink resolved. These checks exercised settings, stimulus preparation and call order. Simulation, MPI execution and correction export remain outside Stage 2D.
 
 ## Stage 3 — Full model integration (deferred)
 

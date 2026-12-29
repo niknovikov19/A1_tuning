@@ -64,6 +64,100 @@ def build_subnet(cfg, params):
     return par_sub if isinstance(params, dict) else type(params)(par_sub)
 
 
+def create_base_cfg():
+    """Return a fresh A1 configuration with receptor and simulation defaults. """
+    raise NotImplementedError('A1 base configuration factory (create_base_cfg)')
+
+
+def create_cell_and_pop_params(cfg):
+    """Return fresh NetParams with model dimensions, cell rules and populations. """
+    raise NotImplementedError('A1 NetParams dimensions, cell rules and population creation')
+
+
+def add_model_connections(cfg, params):
+    """Populate connection rules in params under the A1 wiring flags. """
+    raise NotImplementedError('A1 connection rule construction')
+
+
+def add_background_spikes(cfg, params):
+    """Add excitatory and inhibitory NetStim sources and targets from bkg_spike_inputs. """
+    raise NotImplementedError('A1 background NetStim source and target construction')
+
+
+def prepare_cell_metadata(sim, cfg, params):
+    """Set allCells, allPops and GID metadata, and position cochlear cells if enabled. """
+    raise NotImplementedError('A1 cell and population metadata and optional cochlear positioning')
+
+
+def collect_cell_gids(sim):
+    """Set sim._pop_gid_range across ranks after stimuli have been created. """
+    raise NotImplementedError('A1 per-population GID range collection')
+
+
+def run_experiment(circuit, run_key, seed):
+    """Show the experiment sequence from a fresh A1 config to optional feedback traces. """
+    cfg = create_base_cfg()
+    cfg = build_settings(circuit, run_key, seed, cfg)
+
+    from .apply_net_params import apply_net_params
+    from .create_net_params import (
+        add_controlled_ou_stimuli,
+        add_iclamp_stimuli,
+        add_modulated_synapses,
+    )
+
+    # Prepare the original connection and stimulus rules before replacing inputs
+    params = create_cell_and_pop_params(cfg)
+    add_modulated_synapses(cfg, params)
+    add_model_connections(cfg, params)
+    add_iclamp_stimuli(cfg, params)
+    add_controlled_ou_stimuli(cfg, params)
+    if cfg.add_bkg_spike_input:
+        add_background_spikes(cfg, params)
+
+    # Apply experiment edits and relabel the two branches of each split connection
+    apply_net_params(cfg, params)
+    params = build_subnet(cfg, params)
+    conns_split = getattr(cfg, 'subnet_params', {}).get('conns_split', {})
+    if conns_split:
+        from .conn_fader import relabel_split_synapses, wire_fader
+        from .exp_configs.network_experiments.cortex.presets import FADER_PTS
+
+        relabel_split_synapses(params, conns_split)
+
+    if not getattr(cfg, 'need_run', True):
+        return
+
+    from netpyne import sim
+
+    # Instantiate the cells, connections and stimuli before wiring runtime hooks
+    sim.initialize(simConfig=cfg, netParams=params)
+    sim.net.createPops()
+    sim.net.createCells()
+    prepare_cell_metadata(sim, cfg, params)
+    sim.net.connectCells()
+    sim.net.addStims()
+    collect_cell_gids(sim)
+    sim.setupRecording()
+
+    # Bind the controller and fader where their presets enable them
+    ctrl_dict = None
+    if getattr(sim.cfg, 'add_ou_current', False) and hasattr(sim.cfg, 'ou_ctrl_params'):
+        from .background_stim_new import add_noise_iclamp_ctrl
+
+        ctrl_dict = add_noise_iclamp_ctrl(sim)
+    if conns_split:
+        wire_fader(sim, conns_split, FADER_PTS)
+
+    # Collect feedback traces on every rank when the controller is present
+    sim.runSim()
+    sim.gatherData()
+    if ctrl_dict is not None:
+        from .rate_ctrl import gather_ctrl_data
+
+        return gather_ctrl_data(sim, ctrl_dict)
+
+
 def main():
     """Print one experiment's settings as JSON. """
     parser = argparse.ArgumentParser(description=__doc__)
