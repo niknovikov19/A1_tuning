@@ -14,11 +14,15 @@ The goal is to let reviewers reproduce the tuning steps from the manuscript loca
 - [x] **Fig. 2C.** Reproduce the IT5A fine map, contour and selected point using the simulation target. [Fine scan](background_tuning.md#fine-scan-and-fig-2c)
 - [x] Reproduce the fitted regions and selected input rates for all 43 populations. [Verification](background_tuning.md#verification-results)
 - [ ] Resolve the exact manuscript Fig. 2C artwork settings. [Cross-check](#fig-2c-cross-check)
-- [ ] Revisit thalamic current corrections and Fig. 5E when resumed. [Units and median overlay](finished/boxplot.md#panel-specific-checks)
+- [x] Reproduce Fig. 5E from the verified correction export. [Panel and checks](current_corrections.md#fig-5e)
+- [ ] Regenerate the correction export from the raw controller files and reproduce supplementary controller traces S5–S6. Both trace figures match seed 1000. [Data audit and remaining checks](current_corrections.md)
+- [ ] Reproduce the supplementary population firing-rate traces (S3–S4 in [pipeline_trace.md](pipeline_trace.md)). Check the illustrative three-seed A1 run, seed 1000, alongside Figs. 6B–C. Verify the populations, time window, binning, smoothing and normalization before extracting rates from spikes. See the [source inventory](finished/hpc_data_transfer.md#available-inputs-and-open-data-sources).
 - [ ] Resolve the IT5A trace source for Fig. 2D and obtain the spike and trace data for Figs. 6B-C. [Known sources and gaps](finished/hpc_data_transfer.md#available-inputs-and-open-data-sources)
 - [ ] Prepare the [experiment code for reviewers](model_code.md), including the surrogate network builder, fader and rate controller. Document their inputs, outputs and A1 model dependencies. Finish the [simulation presets](../../model_code/exp_configs/README.md).
 - [ ] Publish the merged JSON dataset on Zenodo and add its versioned DOI to the [data README](../../data/README.md).
 - [ ] Verify the reviewer workflow from a clean checkout with the published dataset and compare the documented procedure with the manuscript.
+
+Figure numbers follow the captions in `Bkg_paper_Nov13_1.docx`. S3 covers thalamic and excitatory cortical firing rates, S4 inhibitory firing rates, S5 excitatory thalamic controllers and S6 inhibitory thalamic controllers. The October simulation inventory used S1–S6 as task IDs.
 
 Update this checklist when a stage changes. Keep active plans here and move completed briefs into `finished/`. Keep the pipeline trace available for looking up historical scripts and checking unresolved sources.
 

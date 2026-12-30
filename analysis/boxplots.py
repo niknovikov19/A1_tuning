@@ -1,15 +1,17 @@
-"""Draw firing-rate boxplots from the reference or user-supplied CSV tables."""
+"""Draw firing-rate and thalamic correction boxplots."""
 
 import argparse
 import csv
 import math
 from pathlib import Path
+from statistics import median
 
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
-from analysis.plot_style import AXIS_LABEL_SIZE, COLORS, TICK_LABEL_SIZE, box_style
+from analysis.batch_json import field, number, read_object
+from analysis.plot_style import AXIS_LABEL_SIZE, COLORS, GREEN, RED, TICK_LABEL_SIZE, box_style
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -189,6 +191,42 @@ def plot_rates(
         ax.legend(handles=handles)
     if filename is not None:
         save_figure(fig, filename)
+    return fig, ax
+
+
+def plot_corrections(path, populations, *, expected_count=None):
+    """Plot per-trial controller output and population medians in Hz. """
+    path = Path(path)
+    populations = list(populations)
+    if not populations or len(populations) != len(set(populations)):
+        raise ValueError('populations must contain at least one name and no duplicates')
+
+    # Validate the saved values before drawing the plot
+    payload = read_object(path)
+    z_per_job = field(payload, 'z_per_job', dict, path)
+    samples = []
+    for pop in populations:
+        values = field(z_per_job, pop, list, path)
+        if not values or (expected_count is not None and len(values) != expected_count):
+            raise ValueError(f'{path}: unexpected number of corrections for {pop}: {len(values)}')
+        samples.append([number(value, f'z_per_job.{pop}', path) for value in values])
+
+    # Draw the individual corrections and overlay medians in the same units
+    fig, ax = plt.subplots(figsize=(9, 3.4), constrained_layout=True)
+    positions = range(len(populations))
+    ax.axhline(0, color='0.65', linestyle='--', linewidth=1, zorder=0)
+    style = box_style(GREEN, 0.45)
+    ax.boxplot(samples, positions=positions, widths=0.25, manage_ticks=False,
+               showfliers=False, **style)
+    for pos, values in zip(positions, samples):
+        ax.scatter([pos] * len(values), values, color=GREEN, alpha=0.65, s=17, zorder=2)
+        ax.hlines(median(values), pos - 0.25, pos + 0.25, color=RED, linewidth=2, zorder=4)
+
+    ax.set_xticks(positions)
+    ax.set_xticklabels(populations, rotation=90)
+    ax.set_xlim(-0.5, len(populations) - 0.5)
+    ax.set_ylabel('Controller output z (Hz)', fontsize=AXIS_LABEL_SIZE)
+    ax.tick_params(labelsize=TICK_LABEL_SIZE)
     return fig, ax
 
 

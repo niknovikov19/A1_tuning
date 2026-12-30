@@ -1,6 +1,6 @@
-"""Reproduce the thalamic firing-rate error panels."""
+"""Reproduce the thalamic firing-rate error and correction panels."""
 
-from analysis.boxplots import plot_rates, run_panels, save_figure
+from analysis.boxplots import ROOT, plot_corrections, plot_rates, run_panels, save_figure
 from analysis.plot_style import (
     BLUE, BROWN, GREEN, ORANGE, PAPER_SEEDS, PINK, PURPLE, RED, THAL_POPS,
 )
@@ -39,6 +39,32 @@ def fig5d(filename=None):
     return fig, ax
 
 
+def fig5e(filename=None):
+    """Reproduce the learned thalamic corrections and their medians. """
+    path = ROOT / 'data' / 'current_corrections' / 'ibkg_ctrl_1.json'
+    fig, ax = plot_corrections(path, THAL_POPS, expected_count=len(PAPER_SEEDS))
+
+    # Match the manuscript axis and callouts on the controller-output scale
+    ax.set_ylim(-89, 43)
+    ax.set_yticks(range(-80, 41, 20))
+    ax.tick_params(axis='y', labelleft=False)
+    ax.set_ylabel('Correction')
+    arrow = dict(arrowstyle='-|>', color='black', linewidth=0.8)
+    ax.annotate(
+        'Median\ncorrection', xy=(0.25, 0.43), xytext=(0.33, 0.43),
+        xycoords='axes fraction', va='center', color=RED, fontweight='bold',
+        arrowprops=arrow,
+    )
+    ax.annotate(
+        'Per-trial\ncorrections', xy=(0.24, 0.29), xytext=(0.33, 0.15),
+        xycoords='axes fraction', va='center', color=GREEN, fontweight='bold',
+        arrowprops=arrow,
+    )
+    if filename is not None:
+        save_figure(fig, filename)
+    return fig, ax
+
+
 def fig_s1(filename=None):
     """Reproduce the seven-way isolated-thalamus fading comparison. """
     runs = {
@@ -70,4 +96,4 @@ def fig_s1(filename=None):
 
 
 if __name__ == '__main__':
-    run_panels({'fig5d': fig5d, 'fig_s1': fig_s1}, __doc__)
+    run_panels({'fig5d': fig5d, 'fig5e': fig5e, 'fig_s1': fig_s1}, __doc__)
