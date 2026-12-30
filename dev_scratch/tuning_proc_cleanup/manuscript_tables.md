@@ -8,15 +8,15 @@ A preliminary comparison matched all 21 current statistics in S4, all 215 pairs 
 
 ## Instructions for the implementing agent
 
-- [ ] Read [the example index](../../examples/README.md), [the data guide](../../data/README.md) and the four manuscript tables. Check that the input files below are tracked. Use the DOCX only for one-time verification. If a required source is missing, a mapping is ambiguous or a numerical discrepancy remains, record the affected table, population, column, expected and observed values below. Stop and ask the user before changing the specification or data.
-- [ ] Create `analysis/manuscript_tables.py` for the shared CSV writer and calculations. Keep the selection of runs, row order, filenames and command dispatch in `examples/tables/build_tables.py`. Follow the existing examples' module invocation and repository-relative paths. Use the Python standard library. See `analysis/boxplots.py` for the existing window and seed checks and `analysis/background_tuning/fit_regions.py` for high-level indexing. Avoid importing plotting dependencies or refactoring the figure code.
-- [ ] Implement each table according to the contracts below. Mark its checkbox only after checking the generated CSV against the manuscript. Keep any temporary comparison script under ignored `data/_temp/` or run it inline. Never copy manuscript result values into the implementation.
-- [ ] Write `examples/tables/README.md` in English. Include commands, input and output paths, units, row counts, the mapping from manuscript headings to CSV columns, run IDs, windows, seeds and SD conventions. Link it from `examples/README.md` in a separate tables section. Keep the PNG instructions specific to figures. Explain that the tracked data suffice for all four tables.
-- [ ] Complete the acceptance checks below, record evidence here and update [first_release.md](first_release.md) and [notes.md](notes.md). Leave the brief at this path for the release checks. Stop before Stage 4. Do not change other tables, regenerate reference data, run simulations, commit or publish.
+- [x] Read [the example index](../../examples/README.md), [the data guide](../../data/README.md) and the four manuscript tables. Check that the input files below are tracked. Use the DOCX only for one-time verification. If a required source is missing, a mapping is ambiguous or a numerical discrepancy remains, record the affected table, population, column, expected and observed values below. Stop and ask the user before changing the specification or data.
+- [x] Create `analysis/manuscript_tables.py` for the shared CSV writer and calculations. Keep the selection of runs, row order, filenames and command dispatch in `examples/tables/build_tables.py`. Follow the existing examples' module invocation and repository-relative paths. Use the Python standard library. See `analysis/boxplots.py` for the existing window and seed checks and `analysis/background_tuning/fit_regions.py` for high-level indexing. Avoid importing plotting dependencies or refactoring the figure code.
+- [x] Implement each table according to the contracts below. Mark its checkbox only after checking the generated CSV against the manuscript. Keep any temporary comparison script under ignored `data/_temp/` or run it inline. Never copy manuscript result values into the implementation.
+- [x] Write `examples/tables/README.md` in English. Include commands, input and output paths, units, row counts, the mapping from manuscript headings to CSV columns, run IDs, windows, seeds and SD conventions. Link it from `examples/README.md` in a separate tables section. Keep the PNG instructions specific to figures. Explain that the tracked data suffice for all four tables.
+- [x] Complete the acceptance checks below, record evidence here and update [first_release.md](first_release.md) and [notes.md](notes.md). Leave the brief at this path for the release checks. Stop before Stage 4. Do not change other tables, regenerate reference data, run simulations, commit or publish.
 
 ## Required behavior of the permanent code
 
-- [ ] Support these commands from the repository root. With no selector generate S4 through S7 in order. Accept one optional selector from the four shown below. Provide `--help`. Reject unknown selectors. A single-table invocation must read only its own inputs and write only its own file.
+- [x] Support these commands from the repository root. With no selector generate S4 through S7 in order. Accept one optional selector from the four shown below. Provide `--help`. Reject unknown selectors. A single-table invocation must read only its own inputs and write only its own file.
 
 ```sh
 python -m examples.tables.build_tables
@@ -26,12 +26,12 @@ python -m examples.tables.build_tables s6
 python -m examples.tables.build_tables s7
 ```
 
-- [ ] Provide one function per table (`table_s4()` through `table_s7()`) in the example module. Share one rate-error calculation for S5 and S6. Create `demo_outputs/tables/` on demand, replace the corresponding CSVs on rerun and print each written path. Use UTF-8, comma separators, a single header, decimal points and one row per population. Keep all values numeric except population names. Use the explicit row orders below. Keep generated CSVs out of Git.
-- [ ] Validate inputs before writing each file. Reject missing populations, duplicate observations, inconsistent dimensions and nonfinite selected values. Report the source and affected key. Do not silently omit observations or substitute zeros. Read only tracked inputs. The commands must work without the manuscript, sibling repositories, archives, PKLs, simulation software or network access.
+- [x] Provide one function per table (`table_s4()` through `table_s7()`) in the example module. Share one rate-error calculation for S5 and S6. Create `demo_outputs/tables/` on demand, replace the corresponding CSVs on rerun and print each written path. Use UTF-8, comma separators, a single header, decimal points and one row per population. Keep all values numeric except population names. Use the explicit row orders below. Keep generated CSVs out of Git.
+- [x] Validate inputs before writing each file. Reject missing populations, duplicate observations, inconsistent dimensions and nonfinite selected values. Report the source and affected key. Do not silently omit observations or substitute zeros. Read only tracked inputs. The commands must work without the manuscript, sibling repositories, archives, PKLs, simulation software or network access.
 
 ### Table S4 — Thalamic current corrections
 
-- [ ] Write `table_s4.csv` with columns `pop_name,median_nA,mean_nA,sd_nA`. Use these seven rows in order.
+- [x] Write `table_s4.csv` with columns `pop_name,median_nA,mean_nA,sd_nA`. Use these seven rows in order.
 
 ```text
 TC HTC TCM TI TIM IRE IREM
@@ -41,7 +41,7 @@ Read `data/current_corrections/ibkg_ctrl_1.json`. For each population use all 15
 
 ### Tables S5 and S6 — Signed firing-rate errors
 
-- [ ] Write `table_s5.csv` for 36 cortical populations in this order.
+- [x] Write `table_s5.csv` for 36 cortical populations in this order.
 
 ```text
 IT2 IT3 ITP4 ITS4 IT5A CT5A IT5B CT5B PT5B IT6 CT6
@@ -49,7 +49,7 @@ PV2 PV3 PV4 PV5A PV5B PV6 SOM2 SOM3 SOM4 SOM5A SOM5B SOM6
 VIP2 VIP3 VIP4 VIP5A VIP5B VIP6 NGF1 NGF2 NGF3 NGF4 NGF5A NGF5B NGF6
 ```
 
-- [ ] Write `table_s6.csv` for seven thalamic populations in this order. S4 uses a different order.
+- [x] Write `table_s6.csv` for seven thalamic populations in this order. S4 uses a different order.
 
 ```text
 TC HTC TI IRE TCM TIM IREM
@@ -75,7 +75,7 @@ Calculate the arithmetic mean and **sample** SD (`statistics.stdev`, divisor 14)
 
 ### Table S7 — Background search regions
 
-- [ ] Write `table_s7.csv` with 43 rows in this order.
+- [x] Write `table_s7.csv` with 43 rows in this order.
 
 ```text
 CT5A CT5B CT6 IT2 IT3 ITP4 ITS4 IT5A IT5B IT6
@@ -99,11 +99,23 @@ For a scalar high level use it for the whole group. For a list, pair it with `pa
 
 ## One-time acceptance checks for the agent
 
-- [ ] Run all five commands and check help and an invalid selector. Verify that each individual command reproduces the corresponding file byte for byte and leaves unrelated outputs untouched. Repeat the combined command in a clean temporary copy with only the required repository code and tracked inputs. Confirm that no tracked data changed.
-- [ ] Compare the generated files to the DOCX tables captioned S4–S7. For a temporary standard-library check, read `word/document.xml` with `zipfile` and `xml.etree.ElementTree`, concatenate text runs within each cell and verify headers before comparing. The current document uses one-based table positions 4–7. Skip one header row for S4 and S7 and three for S5 and S6. Check exact population order, counts and column meanings.
-- [ ] Check all 21 S4 statistics at four decimals. For S5 and S6 check 43 targets and split all 215 mean ± SD cells into 430 numeric comparisons at two decimals. For S7 compare all 430 numeric entries after unit conversion. Ignore trailing zeros and signed zero. Record every difference before considering any change. Do not alter inputs or calculations to force agreement.
-- [ ] Record the Python version, commands, output paths, row counts, comparison totals, discrepancies and clean-copy result below. Confirm that temporary checks and generated CSVs are absent from the proposed Git changes.
+- [x] Run all five commands and check help and an invalid selector. Verify that each individual command reproduces the corresponding file byte for byte and leaves unrelated outputs untouched. Repeat the combined command in a clean temporary copy with only the required repository code and tracked inputs. Confirm that no tracked data changed.
+- [x] Compare the generated files to the DOCX tables captioned S4–S7. For a temporary standard-library check, read `word/document.xml` with `zipfile` and `xml.etree.ElementTree`, concatenate text runs within each cell and verify headers before comparing. The current document uses one-based table positions 4–7. Skip one header row for S4 and S7 and three for S5 and S6. Check exact population order, counts and column meanings.
+- [x] Check all 21 S4 statistics at four decimals. For S5 and S6 check 43 targets and split all 215 mean ± SD cells into 430 numeric comparisons at two decimals. For S7 compare all 430 numeric entries after unit conversion. Ignore trailing zeros and signed zero. Record every difference before considering any change. Do not alter inputs or calculations to force agreement.
+- [x] Record the Python version, commands, output paths, row counts, comparison totals, discrepancies and clean-copy result below. Confirm that temporary checks and generated CSVs are absent from the proposed Git changes.
 
 ## Verification record
 
-Pending implementation.
+Verified with Python 3.8.10. Ran `python -m examples.tables.build_tables` and the four individual selectors (`s4`, `s5`, `s6`, `s7`). The outputs are in `demo_outputs/tables/`.
+
+| File | Population rows | Numeric comparisons against the manuscript |
+| --- | ---: | ---: |
+| `table_s4.csv` | 7 | 21 current statistics |
+| `table_s5.csv` | 36 | 36 targets and 360 error statistics |
+| `table_s6.csv` | 7 | 7 targets and 70 error statistics |
+| `table_s7.csv` | 43 | 430 region parameters |
+| Total | 93 | 924 |
+
+The population order, column mapping and all 924 numeric values match `Bkg_paper_Nov13_1.docx`. The four CSVs also match byte for byte between the repository and a clean temporary copy containing only the required code and tracked inputs. Each selector reproduced its CSV without touching the other outputs and ran in isolation with only its inputs and the standard library. Help and rejection of an invalid selector were verified. Temporary copies confirmed that a nonfinite current, a duplicate seed and an incomplete coarse grid each fail before replacing the affected CSV. Tracked data are unchanged. The CSVs are ignored by Git and verification scripts ran inline.
+
+Stage 3A is complete.

@@ -31,7 +31,7 @@ Follow [the detailed SpikeData plan](spike_data.md) for the source files, PKL st
 
 Follow [the table implementation plan](manuscript_tables.md). Record the detailed results there. Stop before Stage 4 when assigned only the tables.
 
-- [ ] Implement and verify Tables S4–S7 against the manuscript, document the commands and test them from a clean copy.
+- [x] Implement and verify Tables S4–S7 against the manuscript, document the commands and test them from a clean copy. [Verification record](manuscript_tables.md#verification-record)
 
 ## Stage 4 — Prepare the first public version
 

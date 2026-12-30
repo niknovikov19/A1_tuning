@@ -24,3 +24,7 @@ Omit the panel name to generate all panels in that module. PNG paths below are r
 | S6 | [`controller_traces.plot_thalamus`](controller_traces/plot_thalamus.py) | `figS6()` | `controller_traces/figS6.png` |
 
 See [background tuning](background_tuning/README.md) for dependencies, the 5 Hz contour used in Fig. 2C, and maps for any scanned population. See [boxplots](boxplots/README.md) for dependencies, rate windows, and custom comparisons. See [controller traces](controller_traces/README.md) for the seed-1000 inputs and the controller signals plotted in S5 and S6.
+
+## Supplementary tables
+
+Run `python -m examples.tables.build_tables` from the repository root to generate Tables S4–S7 in `demo_outputs/tables/`. The tracked data suffice for all four tables. See the [table guide](tables/README.md) for individual commands, sources and units.

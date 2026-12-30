@@ -1,6 +1,6 @@
 # A1 tuning cleanup
 
-**Next steps** The [SpikeData migration](spike_data.md) is complete for all five panels. Implement [Tables S4–S7](manuscript_tables.md) before Stage 4 of the [first release plan](first_release.md). The [original Fig. 2C export](#fig-2c-cross-check) remains open.
+**Next steps** The [SpikeData migration](spike_data.md) is complete for all five panels. [Tables S4–S7](manuscript_tables.md) have been verified against the manuscript. The next stage is [release preparation](first_release.md#stage-4--prepare-the-first-public-version). The [original Fig. 2C export](#fig-2c-cross-check) remains open.
 
 The goal is to let reviewers reproduce the tuning steps from the manuscript locally with precomputed data. Full simulations require HPC. Keep simulation management outside this repository.
 
@@ -21,7 +21,7 @@ The goal is to let reviewers reproduce the tuning steps from the manuscript loca
 - [x] Transfer the three analyzer modules and export both recordings to NPZ. [Stage 1](spike_data.md#stage-1-local-analyzer-and-two-npz-exports)
 - [x] Migrate the shared rate calculation and verify 6B, 6C, S3 and S4. [Stage 2](spike_data.md#stage-2-shared-calculation-and-full-a1-panels)
 - [x] Redraw 2D from the selected seed, verify all five panels and retire the spike CSVs. [Stage 3](spike_data.md#stage-3-it5a-and-completion-of-the-migration)
-- [ ] Generate and verify supplementary Tables S4–S7 from tracked inputs. [Stage 3A](manuscript_tables.md)
+- [x] Generate and verify supplementary Tables S4–S7 from tracked inputs. [Stage 3A](manuscript_tables.md)
 - [ ] Prepare reviewer documentation, a public snapshot and a tested dataset archive. [Stage 4](first_release.md#stage-4--prepare-the-first-public-version)
 - [ ] Prepare the [experiment code for reviewers](model_code.md), including the surrogate network builder, fader and rate controller. Document their inputs, outputs and A1 model dependencies. Finish the [simulation presets](../../model_code/exp_configs/README.md).
 - [ ] Publish the merged JSON dataset on Zenodo and add its versioned DOI to the [data README](../../data/README.md).
