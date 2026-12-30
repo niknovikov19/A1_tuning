@@ -1,6 +1,6 @@
 # A1 tuning cleanup
 
-**Next steps** — Follow the [first release plan](first_release.md) for Figs. 6B–C, S3–S4 and 2D, reviewer documentation, the release archive and clean-checkout verification. Stages 1 and 2 are complete. Start with Stage 3 for Fig. 2D. The [original Fig. 2C export](#fig-2c-cross-check) remains open.
+**Next steps** Follow the [SpikeData migration plan](spike_data.md) for the five spike panels, then the [first release plan](first_release.md) for Stage 4. The [original Fig. 2C export](#fig-2c-cross-check) remains open.
 
 The goal is to let reviewers reproduce the tuning steps from the manuscript locally with precomputed data. Full simulations require HPC. Keep simulation management outside this repository.
 
@@ -18,9 +18,9 @@ The goal is to let reviewers reproduce the tuning steps from the manuscript loca
 - [x] Reproduce supplementary controller traces S5–S6 from the verified seed-1000 recording. [Data audit](current_corrections.md#figs-s5-and-s6) and [reviewer example](../../examples/controller_traces/README.md)
 - [ ] Prepare raw S5–S6 controller data for reviewers and add a reproducible CSV converter. [Deferred work](current_corrections.md#deferred-work-for-s5-and-s6)
 - [ ] Independently regenerate the Fig. 5E correction export from all 15 raw controller recordings. [Remaining checks](current_corrections.md#fig-5e)
-- [x] Verify and export the shared full A1 recording for 6B–C and S3–S4. [Stage 1](first_release.md#stage-1--identify-and-extract-the-full-a1-recording)
-- [x] Reproduce the 6B raster, 6C IT3 rates and S3–S4 population rates. [Stage 2](first_release.md#stage-2--reproduce-6b-6c-s3-and-s4)
-- [ ] Identify the original IT5A recording and reproduce Fig. 2D. [Stage 3](first_release.md#stage-3--resolve-and-reproduce-fig-2d)
+- [ ] Transfer the three analyzer modules and export both recordings to NPZ. [Stage 1](spike_data.md#stage-1-local-analyzer-and-two-npz-exports)
+- [ ] Migrate the shared rate calculation and verify 6B, 6C, S3 and S4. [Stage 2](spike_data.md#stage-2-shared-calculation-and-full-a1-panels)
+- [ ] Redraw 2D from the selected seed, verify all five panels and retire the spike CSVs. [Stage 3](spike_data.md#stage-3-it5a-and-completion-of-the-migration)
 - [ ] Prepare reviewer documentation, a public snapshot and a tested dataset archive. [Stage 4](first_release.md#stage-4--prepare-the-first-public-version)
 - [ ] Prepare the [experiment code for reviewers](model_code.md), including the surrogate network builder, fader and rate controller. Document their inputs, outputs and A1 model dependencies. Finish the [simulation presets](../../model_code/exp_configs/README.md).
 - [ ] Publish the merged JSON dataset on Zenodo and add its versioned DOI to the [data README](../../data/README.md).
