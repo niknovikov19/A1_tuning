@@ -1,4 +1,4 @@
-"""Population orders, colors and visual defaults for A1 boxplots."""
+"""Population orders, colors and visual defaults for A1 figures."""
 
 from matplotlib.colors import to_rgba
 
@@ -19,6 +19,20 @@ VIP_POPS = ('VIP2', 'VIP3', 'VIP4', 'VIP5A', 'VIP5B', 'VIP6')
 NGF_POPS = ('NGF1', 'NGF2', 'NGF3', 'NGF4', 'NGF5A', 'NGF5B', 'NGF6')
 THAL_POPS = ('TC', 'HTC', 'TI', 'IRE', 'TCM', 'TIM', 'IREM')
 PAPER_SEEDS = range(1000, 1015)
+
+FULL_A1_POP_COLORS = {
+    pop: color
+    for populations, color in (
+        (('IT2', 'IT3', 'ITP4', 'IT5A', 'IT5B', 'IT6', 'TC', 'TCM'), '#69aad5'),
+        (('ITS4', 'PT5B'), '#8aa64a'),
+        (('CT5A', 'CT5B', 'CT6', 'HTC'), '#4aa570'),
+        (PV_POPS + ('TI', 'TIM'), '#e7590b'),
+        (SOM_POPS, '#ffd600'),
+        (NGF_POPS, '#ff679d'),
+        (VIP_POPS + ('IRE', 'IREM'), '#853c0b'),
+    )
+    for pop in populations
+}
 
 AXIS_LABEL_SIZE = 11
 TICK_LABEL_SIZE = 9

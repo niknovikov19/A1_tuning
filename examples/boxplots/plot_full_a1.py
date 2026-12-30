@@ -4,7 +4,8 @@ from matplotlib import pyplot as plt
 
 from analysis.boxplots import plot_rates, run_panels, save_figure
 from analysis.plot_style import (
-    BLUE, GREEN, NGF_POPS, ORANGE, PAPER_SEEDS, PV_POPS, PYR_POPS, RED, SOM_POPS, THAL_POPS,
+    BLUE, FULL_A1_POP_COLORS, GREEN, NGF_POPS, ORANGE, PAPER_SEEDS, PV_POPS,
+    PYR_POPS, RED, SOM_POPS, THAL_POPS,
     VIP_POPS,
 )
 
@@ -23,17 +24,6 @@ def fig6a(filename=None):
         ((-0.53, 0.88), (0, 0.8)),
         ((-13.2, 33), (0, 25)),
     )
-    colors = (
-        (('IT2', 'IT3', 'ITP4', 'IT5A', 'IT5B', 'IT6', 'TC', 'TCM'), '#69aad5'),
-        (('ITS4', 'PT5B'), '#8aa64a'),
-        (('CT5A', 'CT5B', 'CT6', 'HTC'), '#4aa570'),
-        (PV_POPS + ('TI', 'TIM'), '#e7590b'),
-        (SOM_POPS, '#ffd600'),
-        (NGF_POPS, '#ff679d'),
-        (vip + ('IRE', 'IREM'), '#853c0b'),
-    )
-    pop_colors = {pop: color for populations, color in colors for pop in populations}
-
     # Arrange the independent rate scales in the two columns of the manuscript
     fig = plt.figure(figsize=(5.5, 8), constrained_layout=True)
     grid = fig.add_gridspec(1, 2, wspace=0.12)
@@ -43,7 +33,7 @@ def fig6a(filename=None):
     for ax, populations, (limits, ticks) in zip(axes, groups, scales):
         plot_rates(
             table='full_a1.csv', runs=[run], populations=populations, ax=ax,
-            horizontal=True, pop_colors=pop_colors, legend=False, zero_line=True,
+            horizontal=True, pop_colors=FULL_A1_POP_COLORS, legend=False, zero_line=True,
             box_width=0.7, fill_alpha=0.85, reference_alpha=0.7,
             expected_windows={run: (15, 20)}, expected_seeds=PAPER_SEEDS,
         )
