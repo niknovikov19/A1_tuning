@@ -15,7 +15,9 @@ The goal is to let reviewers reproduce the tuning steps from the manuscript loca
 - [x] Reproduce the fitted regions and selected input rates for all 43 populations. [Verification](background_tuning.md#verification-results)
 - [ ] Resolve the exact manuscript Fig. 2C artwork settings. [Cross-check](#fig-2c-cross-check)
 - [x] Reproduce Fig. 5E from the verified correction export. [Panel and checks](current_corrections.md#fig-5e)
-- [ ] Regenerate the correction export from the raw controller files and reproduce supplementary controller traces S5–S6. Both trace figures match seed 1000. [Data audit and remaining checks](current_corrections.md)
+- [x] Reproduce supplementary controller traces S5–S6 from the verified seed-1000 recording. [Data audit](current_corrections.md#figs-s5-and-s6) and [reviewer example](../../examples/controller_traces/README.md)
+- [ ] Prepare raw S5–S6 controller data for reviewers and add a reproducible CSV converter. [Deferred work](current_corrections.md#deferred-work-for-s5-and-s6)
+- [ ] Independently regenerate the Fig. 5E correction export from all 15 raw controller recordings. [Remaining checks](current_corrections.md#fig-5e)
 - [ ] Reproduce the supplementary population firing-rate traces (S3–S4 in [pipeline_trace.md](pipeline_trace.md)). Check the illustrative three-seed A1 run, seed 1000, alongside Figs. 6B–C. Verify the populations, time window, binning, smoothing and normalization before extracting rates from spikes. See the [source inventory](finished/hpc_data_transfer.md#available-inputs-and-open-data-sources).
 - [ ] Resolve the IT5A trace source for Fig. 2D and obtain the spike and trace data for Figs. 6B-C. [Known sources and gaps](finished/hpc_data_transfer.md#available-inputs-and-open-data-sources)
 - [ ] Prepare the [experiment code for reviewers](model_code.md), including the surrogate network builder, fader and rate controller. Document their inputs, outputs and A1 model dependencies. Finish the [simulation presets](../../model_code/exp_configs/README.md).

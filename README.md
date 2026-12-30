@@ -19,11 +19,13 @@ A1_tuning/
 |   |   |-- fit_regions/            Fitted regions for the fine scan
 |   |   `-- select_rates/           Selected background rates
 |   |-- current_corrections/        Controller correction exports
+|   |-- controller_traces/          Seed-1000 controller trace CSVs
 |   |-- sim_outputs/                Extracted source JSONs (ignored)
 |   `-- _temp/                      Archives and temporary development files (ignored)
 |-- demo_outputs/                   Default destination for generated results (ignored)
 |   |-- rate_tables/
 |   |-- boxplots/                   Paper panels and custom comparisons
+|   |-- controller_traces/          Figs. S5 and S6
 |   |-- subnet_builder/             Toy surrogate-input examples
 |   `-- background_tuning/
 |       |-- rate_grids/

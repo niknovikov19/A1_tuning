@@ -1,0 +1,20 @@
+# Thalamic controller traces
+
+Run from the repository root with Python 3 and Matplotlib (the same setup as the [boxplot examples](../boxplots/README.md)).
+
+```sh
+python -m examples.controller_traces.plot_thalamus
+```
+
+The command writes `figS5.png` (TC, HTC and TCM) and `figS6.png` (TI, IRE, TIM and IREM) to `demo_outputs/controller_traces/`. Append `figS5` or `figS6` to render one figure. Set `MPLBACKEND=Agg` for headless rendering.
+
+The inputs are seven [population CSVs](../../data/controller_traces/seed_1000/) from seed 1000 of the isolated-thalamus controller run. Each contains 8,801 recorded samples from 0 to 220 s at a nominal interval of 25 ms. `time_ms` is the recorded time in milliseconds. The four signal columns are in Hz.
+
+| Column | Recorded signal |
+| --- | --- |
+| `e` | Target firing rate minus the filtered rate |
+| `m` | Slow error estimate |
+| `u` | Fast feedback |
+| `z` | Controller output on the recorded scale |
+
+The plots convert time to seconds and show the recorded values without smoothing. The dashed line at 10 s marks controller onset. The dotted line at 160 s marks lock. The CSVs retain all samples after lock. The plots display only the active portions of `m` and `u`, while `e` and `z` continue to the end. To express `z` as a physical current correction, use `I = 0.005 * z` in nA. Panel A uses the manuscript's vertical range. The earliest error extrema can extend beyond the frame and are preserved in the CSVs. The plotting command needs only the CSVs and Matplotlib.
