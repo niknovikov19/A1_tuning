@@ -7,13 +7,13 @@ from matplotlib import pyplot as plt
 
 from analysis.batch_json import TARGET_CSV, read_targets
 from analysis.plot_style import BLUE, COLORS, FULL_A1_POP_COLORS, NGF_POPS, PV_POPS, SOM_POPS
-from analysis.spike_traces import population_rate, raster_points, read_spikes
+from analysis.sim_data_analyzer.spike_data import SpikeData
+from analysis.spike_traces import population_rates, raster_points
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT / 'data' / 'spikes' / 'full_a1' / 'seed_1000'
+SPIKES_PATH = ROOT / 'data' / 'spikes' / 'full_a1' / 'seed_1000' / 'spikes.npz'
 OUTPUT_DIR = ROOT / 'demo_outputs' / 'spike_traces'
-DURATION_S = 20
 WINDOWS = ((6, 7.5), (13, 14.5))
 FADE_S = (8, 10)
 RASTER_GROUPS = (
@@ -43,7 +43,7 @@ def label_window(ax, window):
 def fig6b(spikes=None):
     """Draw the two spike raster windows from the same cell ordering. """
     if spikes is None:
-        spikes = read_spikes(DATA_DIR)
+        spikes = SpikeData.load(SPIKES_PATH)
     fig, axes = plt.subplots(1, 2, sharey=True, figsize=(8, 5.9))
     fig.subplots_adjust(left=0.06, right=0.92, bottom=0.11, top=0.92, wspace=0.05)
     for ax, window, title in zip(axes, WINDOWS, ('E-E surrogate', 'E-E recurrent')):
@@ -51,13 +51,12 @@ def fig6b(spikes=None):
         for label, pops in RASTER_GROUPS:
             group_start = first_row
             for pop in pops:
-                population = spikes[pop]
-                times, rows = raster_points(population, window)
+                times, rows = raster_points(spikes, pop, window)
                 ax.scatter(
                     times, rows + first_row, s=0.9, color=FULL_A1_POP_COLORS[pop],
                     marker='.', linewidths=0,
                 )
-                first_row += len(population.cell_gids)
+                first_row += spikes.get_pop_size(pop)
             if ax is axes[1] and label != 'L1':
                 center = (group_start + first_row - 1) / 2
                 ax.annotate(
@@ -75,9 +74,10 @@ def fig6b(spikes=None):
 def fig6c(spikes=None):
     """Draw IT3 firing rates in the same windows as the raster. """
     if spikes is None:
-        spikes = read_spikes(DATA_DIR)
+        spikes = SpikeData.load(SPIKES_PATH)
     target = read_targets(TARGET_CSV)['IT3']
-    times, rates = population_rate(spikes['IT3'], DURATION_S)
+    pooled = spikes if spikes.combine_mode else spikes.combine()
+    times, rates = population_rates(pooled, ('IT3',))['IT3']
     fig, axes = plt.subplots(1, 2, sharey=True, figsize=(8, 2))
     fig.subplots_adjust(left=0.06, right=0.92, bottom=0.25, top=0.92, wspace=0.05)
     for ax, window in zip(axes, WINDOWS):
@@ -97,8 +97,11 @@ def fig6c(spikes=None):
 def plot_rate_groups(spikes, groups, height_ratios, *, height):
     """Draw the supplementary rate groups with shared scales within each axis. """
     if spikes is None:
-        spikes = read_spikes(DATA_DIR)
+        spikes = SpikeData.load(SPIKES_PATH)
     targets = read_targets(TARGET_CSV)
+    pooled = spikes if spikes.combine_mode else spikes.combine()
+    pop_names = [pop for pops, _, _, _ in groups for pop in pops]
+    rates_by_pop = population_rates(pooled, pop_names)
     fig, axes = plt.subplots(
         2, 1, sharex=True, figsize=(9, height),
         gridspec_kw=dict(height_ratios=height_ratios),
@@ -109,7 +112,7 @@ def plot_rate_groups(spikes, groups, height_ratios, *, height):
         ax.axvspan(*FADE_S, color='#eae5da', zorder=0)
         y_transform = ax.get_yaxis_transform()
         for i, (pop, offset) in enumerate(zip(pops, offsets)):
-            times, rates = population_rate(spikes[pop], DURATION_S)
+            times, rates = rates_by_pop[pop]
             target = targets[pop]
             color = COLORS[i % len(COLORS)]
             ax.axhline(offset, color=color, linestyle='--', linewidth=0.65, alpha=0.75)
@@ -167,10 +170,11 @@ def main():
     args = parser.parse_args()
     selected = (args.panel,) if args.panel else panels
 
-    spikes = read_spikes(DATA_DIR)
+    spikes = SpikeData.load(SPIKES_PATH)
+    pooled = spikes.combine() if any(name != 'fig6b' for name in selected) else None
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     for name in selected:
-        fig, _ = panels[name](spikes)
+        fig, _ = panels[name](spikes if name == 'fig6b' else pooled)
         path = OUTPUT_DIR / f'{name}.png'
         fig.savefig(path, dpi=180)
         print(path)
