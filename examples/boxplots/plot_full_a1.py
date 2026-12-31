@@ -2,12 +2,13 @@
 
 from matplotlib import pyplot as plt
 
-from src.analysis.boxplots import plot_rates, run_panels, save_figure
-from src.analysis.plot_style import (
-    BLUE, FULL_A1_POP_COLORS, GREEN, NGF_POPS, ORANGE, PAPER_SEEDS, PV_POPS,
+from src.plotting.style import (
+    BLUE, FULL_A1_POP_COLORS, GREEN, NGF_POPS, ORANGE, PV_POPS,
     PYR_POPS, RED, SOM_POPS, THAL_POPS,
     VIP_POPS,
 )
+
+from ._common import PAPER_SEEDS, plot_rates, run_panels, save_figure
 
 
 def fig6a(filename=None):

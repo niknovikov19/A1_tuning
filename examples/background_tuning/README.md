@@ -14,7 +14,7 @@ Tested with Python 3.9.7, NumPy 1.20.3, SciPy 1.7.1 and Matplotlib 3.4.3. On a h
 
 ```sh
 python -m examples.background_tuning.plot_it5a_maps
-python -m examples.background_tuning.fit_regions_and_select_rates
+python -m src.data_preparation.fit_regions_and_select_rates
 ```
 
 Pass `fig2b` or `fig2c` to the first command to produce a single panel. Each command prints its saved paths. A rerun can replace the generated files.
@@ -28,6 +28,8 @@ Pass `fig2b` or `fig2c` to the first command to produce a single panel. Each com
 
 In Python, `fig2b()` and `fig2c()` return the figure and axes. Pass a PNG basename as `filename` to save under `demo_outputs/background_tuning/fig2_bc/`.
 
+Use `--output-root <directory>` with the fitting command to write regenerated background datasets under a different root.
+
 The commands read `data/background_tuning/firing_rate_grids/coarse_scan.csv` and `fine_scan.csv`. The group JSONs in `data/background_tuning/fine_scan_regions/` supply the fit settings from their `params` blocks. The shared [target file](../../data/sim_params/target_state_1.csv) supplies the firing-rate targets. The examples compute the fitted geometries and selected rates from these inputs.
 
 Coarse input axes are in kHz. Fine scan indices run from 0 to 19. The fitted region converts those indices to excitatory offsets and inhibitory inputs in Hz. The fine map displays those axes in kHz and preserves the footprint of missing samples. Both colorbars show simulated firing rates in Hz. The fine panel marks the middle vertex of the ordered target contour. The CSV records the target and physical input rates in Hz, with `rxe` and `rxi` rounded to integer Hz.
@@ -39,9 +41,9 @@ Coarse input axes are in kHz. Fine scan indices run from 0 to 19. The fitted reg
 With the paired JSONs extracted under `data/sim_outputs_raw/`, run the same examples on the rebuilt CSVs.
 
 ```sh
-python -m src.analysis.background_tuning.build_rate_grids
+python -m src.data_preparation.build_rate_grids
 python -m examples.background_tuning.plot_it5a_maps --grid-dir demo_outputs/data/background_tuning/firing_rate_grids
-python -m examples.background_tuning.fit_regions_and_select_rates --grid-dir demo_outputs/data/background_tuning/firing_rate_grids
+python -m src.data_preparation.fit_regions_and_select_rates --grid-dir demo_outputs/data/background_tuning/firing_rate_grids
 ```
 
 ## Plot both maps for any scanned population

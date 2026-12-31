@@ -18,7 +18,6 @@ SOM_POPS = ('SOM2', 'SOM3', 'SOM4', 'SOM5A', 'SOM5B', 'SOM6')
 VIP_POPS = ('VIP2', 'VIP3', 'VIP4', 'VIP5A', 'VIP5B', 'VIP6')
 NGF_POPS = ('NGF1', 'NGF2', 'NGF3', 'NGF4', 'NGF5A', 'NGF5B', 'NGF6')
 THAL_POPS = ('TC', 'HTC', 'TI', 'IRE', 'TCM', 'TIM', 'IREM')
-PAPER_SEEDS = range(1000, 1015)
 
 FULL_A1_POP_COLORS = {
     pop: color

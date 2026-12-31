@@ -144,7 +144,7 @@ Use `exp_connected` and `exp_connected_corrected` for Full A1. Use `firing_rate_
 
 ## Source code
 
-The following trees describe the agreed target layout. The commands below describe the interface after migration. The current checkout still uses `model_code/`, `analysis/` and `examples/` at the repository root.
+The following trees describe the agreed target layout. The commands below describe the interface after migration. The examples remain the figure and table entry points until Stage 4.
 
 ### Target source tree
 
@@ -163,11 +163,14 @@ src/
 ├── analysis/
 │   ├── sim_data_analyzer/
 │   ├── background_tuning/
+│   │   ├── extract_rate_grids.py
 │   │   ├── read_rate_grids.py
 │   │   ├── fit_regions.py
+│   │   ├── fit_regions_and_select_rates.py
 │   │   └── select_rates.py
 │   ├── batch_json.py
 │   ├── firing_rates.py
+│   ├── input_corrections.py
 │   ├── spike_traces.py
 │   ├── controller_traces.py
 │   └── statistics.py
@@ -179,6 +182,7 @@ src/
 │   ├── firing_rate_traces.py
 │   └── controller_traces.py
 ├── data_preparation/
+│   ├── _cli.py
 │   ├── build_rate_tables.py
 │   ├── build_rate_grids.py
 │   └── fit_regions_and_select_rates.py
@@ -386,15 +390,21 @@ The baseline is in the Git-ignored directory `data/_temp/repository_structure_ba
 
 ### Stage 3 — Separate libraries and data preparation
 
-- [ ] Move the executable parts of `src/analysis/build_rate_tables.py`, `src/analysis/background_tuning/build_rate_grids.py` and `examples/background_tuning/fit_regions_and_select_rates.py` into the three target preparation modules. Keep reading, validation, calculations and statistics in `src/analysis/`. Preserve the standard-library-only CSV builders, explicit output overrides and grid directory option.
-- [ ] Split `src/analysis/boxplots.py`, `src/analysis/controller_traces.py` and `src/analysis/background_tuning/plot_maps.py` by responsibility. Move shared drawing and style code to `src/plotting/`. Extract reusable raster and rate trace drawing from the spike examples. Keep the local spike analyzer and existing calculation routines.
-- [ ] Verify the libraries can be imported without running commands or writing results. Check that paper and exploration commands can share the map routines and that output destinations are controlled by their callers.
+- [x] Move the executable parts of `src/analysis/build_rate_tables.py`, `src/analysis/background_tuning/build_rate_grids.py` and `examples/background_tuning/fit_regions_and_select_rates.py` into the three target preparation modules. Keep reading, validation, calculations and statistics in `src/analysis/`. Preserve the standard-library-only CSV builders, explicit output overrides and grid directory option.
+- [x] Split `src/analysis/boxplots.py`, `src/analysis/controller_traces.py` and `src/analysis/background_tuning/plot_maps.py` by responsibility. Move shared drawing and style code to `src/plotting/`. Extract reusable raster and rate trace drawing from the spike examples. Keep the local spike analyzer and existing calculation routines.
+- [x] Verify the libraries can be imported without running commands or writing results. Check that paper and exploration commands can share the map routines and that output destinations are controlled by their callers.
+
+#### Stage 3 results
+
+- Moved all three preparation commands to `src/data_preparation/`. Both JSON-to-CSV commands ran with Python site initialization disabled and explicit input and output roots. The five CSV exports from a sample of paired JSONs matched their reference rows. The fitting command accepted a separate grid directory and output root, reproduced all 13 region JSONs by content and wrote the 43 selected-rate rows.
+- Moved reusable drawing and style code to `src/plotting/`. The examples supply panel choices, prepared inputs and output paths. The IT5A and population-map examples share the same region fitting, rate selection and map drawing functions. Checked exploration for IT5B and TC.
+- Compiled and imported the analysis, plotting, preparation and example modules without generating outputs or opening figures. The 17 panels produced through the existing example functions matched the Stage 0 decoded pixels in the baseline environment. The four table examples matched their baseline CSVs byte for byte.
 
 ### Stage 4 — Assemble release commands
 
 - [ ] Build the figure modules from the current examples. Use IT5A maps for 2B–C, IT5A spikes for 2D, cortical boxplots for 2E, 3C and 4C, thalamic boxplots for 5D–E and Full A1 examples for 6A–C. Assign all six supplements by the eLife mapping above. Keep panel choices in the figure modules.
 - [ ] Preserve the existing 5 Hz contour in 2C, the missing seed 1003 as NaN in the 2E plotting input, the Hz median overlay in 5E and the distinct Full A1 batches for 6A, 6B–C and the supplements.
-- [ ] Implement individual panel selection, whole-figure commands and the package entry point using the same functions. Preserve existing custom plotting options. Move table assembly from `examples/tables/build_tables.py` to `src/paper_tables/build_tables.py` and keep the calculations from `src/analysis/manuscript_tables.py` in the analysis layer. Preserve individual table selection and the nA median check for Table S4.
+- [ ] Implement individual panel selection, whole-figure commands and the package entry point using the same functions. Preserve existing custom plotting options. Move table assembly from `examples/tables/build_tables.py` to `src/paper_tables/build_tables.py` and use the calculations in `src/analysis/statistics.py`. Preserve individual table selection and the nA median check for Table S4.
 - [ ] Move the population map command to `src/exploration/`. Keep the subnet script and notebooks in the toolbox. Route their generated files to the exploration directories above. Retire superseded entry points after checking that all functions, documentation and examples have destinations.
 
 ### Stage 5 — Regenerate and compare

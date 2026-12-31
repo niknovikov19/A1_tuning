@@ -3,8 +3,9 @@
 import argparse
 from pathlib import Path
 
-from src.analysis.manuscript_tables import (
-    current_statistics, rate_error_statistics, save_table, search_region_parameters,
+from src.analysis.batch_json import write_csv
+from src.analysis.statistics import (
+    current_statistics, rate_error_statistics, search_region_parameters,
 )
 
 
@@ -28,6 +29,12 @@ S7_POPS = (
 )
 
 FULL_A1 = ('full_a1', DATA / 'full_a1' / 'firing_rates.csv', 'exp_ee_fading_corrected_20s_15seeds', (15, 20))
+
+
+def save_table(path, header, rows):
+    """Write one validated table and return its path. """
+    write_csv(path, header, rows)
+    return path
 
 
 def table_s4():

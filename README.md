@@ -43,8 +43,8 @@ See the [paper panel index](examples/README.md) for plotting commands and PNG pa
 The reference CSVs are ready to use after checkout. To rebuild them, follow the [source data instructions](data/README.md#regenerate-the-csvs) and run both commands from the repository root with Python 3. The builders use only the standard library.
 
 ```sh
-python -m src.analysis.build_rate_tables
-python -m src.analysis.background_tuning.build_rate_grids
+python -m src.data_preparation.build_rate_tables
+python -m src.data_preparation.build_rate_grids
 ```
 
 For example, compare `demo_outputs/data/cortex/firing_rates.csv` with `data/cortex/firing_rates.csv`. The other four files follow the same rule.

@@ -6,13 +6,12 @@ from pathlib import Path
 
 import numpy as np
 
-from .build_rate_grids import COARSE, FINE, HEADERS
+from .extract_rate_grids import COARSE, FINE, HEADERS
 
 
 ROOT = Path(__file__).resolve().parents[3]
 REFERENCE_DIR = ROOT / 'data' / 'background_tuning'
 DEFAULT_GRID_DIR = REFERENCE_DIR / 'firing_rate_grids'
-OUTPUT_DIR = ROOT / 'demo_outputs' / 'background_tuning'
 FINE_SIZE = 20
 
 

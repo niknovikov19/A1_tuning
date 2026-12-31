@@ -1,21 +1,10 @@
-"""Reproduce fitted regions and background input rates for all populations."""
+"""Compute fitted regions and selected background input rates for all populations."""
 
-import argparse
-import json
-from pathlib import Path
+from src.analysis.batch_json import TARGET_CSV, read_targets
 
-from src.analysis.batch_json import TARGET_CSV, read_targets, write_csv
-from src.analysis.background_tuning.fit_regions import fit_regions, read_fit_params
-from src.analysis.background_tuning.read_rate_grids import (
-    COARSE, DEFAULT_GRID_DIR, FINE, ROOT, read_rate_grids,
-)
-from src.analysis.background_tuning.select_rates import select_rates
-from src.analysis.plot_style import THAL_POPS
-
-
-def fine_grid_smoothing_window(pop_name):
-    """Return the study's fine-grid Gaussian window for this population. """
-    return 41 if pop_name in THAL_POPS else 21
+from .fit_regions import fit_regions, read_fit_params
+from .read_rate_grids import COARSE, DEFAULT_GRID_DIR, FINE, read_rate_grids
+from .select_rates import fine_grid_smoothing_window, select_rates
 
 
 def fit_regions_and_select_rates(grid_dir=DEFAULT_GRID_DIR):
@@ -53,28 +42,3 @@ def fit_regions_and_select_rates(grid_dir=DEFAULT_GRID_DIR):
                 raise ValueError(f'{group}/{pop}: {error}') from error
             rows.append((group, pop, target, round(result.rxe), round(result.rxi)))
     return fits, rows
-
-
-def main():
-    """Write the group region JSONs and the complete rate-only CSV. """
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--grid-dir', type=Path, default=DEFAULT_GRID_DIR,
-                        help='directory containing coarse_scan.csv and fine_scan.csv')
-    args = parser.parse_args()
-    try:
-        fits, rows = fit_regions_and_select_rates(args.grid_dir)
-        fit_dir = ROOT / 'demo_outputs' / 'data' / 'background_tuning' / 'fine_scan_regions'
-        fit_dir.mkdir(parents=True, exist_ok=True)
-        for group, fit in fits.items():
-            path = fit_dir / f'regions_{group}.json'
-            path.write_text(json.dumps(fit, indent=4, allow_nan=False) + '\n', encoding='utf-8')
-            print(path)
-        path = fit_dir.parent / 'selected_input_rates' / 'selected_rates.csv'
-        write_csv(path, ('group', 'pop_name', 'target_rate', 'rxe', 'rxi'), rows)
-        print(path)
-    except (OSError, ValueError) as error:
-        parser.exit(1, f'{parser.prog}: {error}\n')
-
-
-if __name__ == '__main__':
-    main()

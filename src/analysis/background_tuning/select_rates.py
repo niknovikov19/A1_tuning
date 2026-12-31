@@ -8,6 +8,9 @@ from scipy.interpolate import interp1d
 from scipy.ndimage import gaussian_filter
 
 
+THALAMIC_POPULATIONS = ('TC', 'HTC', 'TI', 'IRE', 'TCM', 'TIM', 'IREM')
+
+
 @dataclass
 class RateSelection:
     """Store the smoothed rate grid, target contour and selected inputs in Hz. """
@@ -39,6 +42,11 @@ def _upsample_and_smooth(values, x, y, offsets, inhibitory, sigma):
         upsampled = np.full_like(numerator, np.nan)
         np.divide(numerator, denominator, out=upsampled, where=denominator != 0)
     return np.ma.masked_where(~measured.astype(bool) | ~np.isfinite(upsampled), upsampled)
+
+
+def fine_grid_smoothing_window(pop_name):
+    """Return the study's fine-grid Gaussian window for this population. """
+    return 41 if pop_name in THALAMIC_POPULATIONS else 21
 
 
 def select_rates(grid, region, target, *, sm_win):

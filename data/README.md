@@ -23,8 +23,8 @@ The release archive should contain the complete `data/sim_outputs_raw/` tree. Th
 If the complete JSON tree is already in `data/sim_outputs_raw/`, run the two commands below from the repository root. Both builders use only the Python standard library.
 
 ```sh
-python -m src.analysis.build_rate_tables
-python -m src.analysis.background_tuning.build_rate_grids
+python -m src.data_preparation.build_rate_tables
+python -m src.data_preparation.build_rate_grids
 ```
 
 Compare the generated files under `demo_outputs/data/` with the same relative paths under `data/`. Git ignores the generated copies.

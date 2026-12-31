@@ -4,17 +4,11 @@ import csv
 import math
 from statistics import mean, median, pstdev, stdev
 
-from src.analysis.batch_json import field, number, read_object, write_csv
+from src.analysis.batch_json import field, number, read_object
 
 
 RATE_FIELDS = ('t_start', 't_end', 'rate', 'target_rate', 'rate_error')
 REGION_FIELDS = ('rxe0', 'rxi0', 'drxe', 'drxi')
-
-
-def save_table(path, header, rows):
-    """Write one validated table and return its path. """
-    write_csv(path, header, rows)
-    return path
 
 
 def _read_rows(path, columns):

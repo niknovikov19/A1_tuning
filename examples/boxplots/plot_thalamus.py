@@ -1,9 +1,12 @@
 """Reproduce the thalamic firing-rate error and correction panels."""
 
-from src.analysis.boxplots import ROOT, plot_corrections, plot_rates, run_panels, save_figure
-from src.analysis.plot_style import (
-    BLUE, BROWN, GREEN, ORANGE, PAPER_SEEDS, PINK, PURPLE, RED, THAL_POPS,
+from src.analysis.input_corrections import read_corrections
+from src.plotting.boxplots import plot_corrections
+from src.plotting.style import (
+    BLUE, BROWN, GREEN, ORANGE, PINK, PURPLE, RED, THAL_POPS,
 )
+
+from ._common import PAPER_SEEDS, ROOT, plot_rates, run_panels, save_figure
 
 
 def fig5d(filename=None):
@@ -42,7 +45,8 @@ def fig5d(filename=None):
 def fig5e(filename=None):
     """Reproduce the learned thalamic corrections and their medians. """
     path = ROOT / 'data' / 'thalamus' / 'exp_feedback_correction' / 'input_corrections.json'
-    fig, ax = plot_corrections(path, THAL_POPS, expected_count=len(PAPER_SEEDS))
+    samples, medians = read_corrections(path, THAL_POPS, expected_count=len(PAPER_SEEDS))
+    fig, ax = plot_corrections(samples, medians, THAL_POPS)
 
     # Match the manuscript axis and callouts on the controller-output scale
     ax.set_ylim(-89, 43)

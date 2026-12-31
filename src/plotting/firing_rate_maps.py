@@ -1,28 +1,7 @@
 """Draw coarse and fine background-tuning maps."""
 
-from pathlib import Path, PureWindowsPath
-
 from matplotlib import pyplot as plt
 import numpy as np
-
-from .read_rate_grids import OUTPUT_DIR
-
-
-def save_figure(fig, filename, *, subdir='pop_figs'):
-    """Save a PNG basename under demo_outputs/background_tuning and return its path. """
-    if subdir not in ('fig2_bc', 'pop_figs'):
-        raise ValueError('Expected fig2_bc or pop_figs as the output subdirectory')
-    name = Path(filename)
-    if (
-        name.name != str(filename) or name.suffix.lower() != '.png'
-        or PureWindowsPath(filename).name != name.name or ':' in name.name
-    ):
-        raise ValueError('filename must be a PNG basename under demo_outputs/background_tuning')
-    output_dir = OUTPUT_DIR / subdir
-    output_dir.mkdir(parents=True, exist_ok=True)
-    path = output_dir / name
-    fig.savefig(path, dpi=180)
-    return path
 
 
 def _edges(axis):
@@ -38,7 +17,7 @@ def _draw_map(ax, x, y, rates, cmap):
 
 
 def plot_coarse_map(
-    grid, region, *, ax=None, filename=None, cmap='viridis',
+    grid, region, *, ax=None, cmap='viridis',
     edge_colors=('tab:cyan', 'tab:red', 'tab:green'),
 ):
     """Plot a coarse firing-rate grid with the fitted search region. """
@@ -58,13 +37,11 @@ def plot_coarse_map(
         xlim=(min(grid.x[0], left.min()), max(grid.x[-1], right.max())),
         ylim=(min(grid.y[0], y[0]), max(grid.y[-1], y[-1])),
     )
-    if filename is not None:
-        save_figure(ax.figure, filename)
     return ax.figure, ax
 
 
 def plot_fine_map(
-    selection, *, ax=None, filename=None, cmap='viridis',
+    selection, *, ax=None, cmap='viridis',
     contour_color='black', point_color='tab:red',
 ):
     """Plot the smoothed rate map and the exact contour and vertex used for selection. """
@@ -77,6 +54,4 @@ def plot_fine_map(
         ax.plot(segment[:, 0] / 1000, segment[:, 1] / 1000, color=contour_color)
     ax.plot(selection.offset / 1000, selection.rxi / 1000, 'o', color=point_color, zorder=4)
     ax.set(xlabel='Excitatory input offset (kHz)', title=f'Target firing rate {selection.target:g} Hz')
-    if filename is not None:
-        save_figure(ax.figure, filename)
     return ax.figure, ax

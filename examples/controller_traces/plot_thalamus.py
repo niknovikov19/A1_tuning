@@ -1,13 +1,16 @@
 """Reproduce the thalamic controller traces in Figs. S5 and S6."""
 
 import argparse
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from src.analysis.controller_traces import ROOT, plot_controller_traces
-from src.analysis.plot_style import BLUE
+from src.analysis.controller_traces import read_controller_trace
+from src.plotting.controller_traces import plot_controller_traces
+from src.plotting.style import BLUE
 
 
+ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / 'data' / 'thalamus' / 'exp_feedback_correction' / 'controller_traces_seed_1000'
 OUTPUT_DIR = ROOT / 'demo_outputs' / 'controller_traces'
 TITLE = 'Dynamics of rate controller at the second tuning stage'
@@ -19,8 +22,9 @@ COLORS = (BLUE, '#d55e00', '#009e73', '#cc79a7')
 def plot_thalamic_traces(populations, group, error_limits):
     """Draw a thalamic population group in the paper layout. """
     colors = dict(zip(populations, COLORS))
+    traces = {pop: read_controller_trace(DATA_DIR / f'{pop}.csv') for pop in populations}
     fig, axes = plot_controller_traces(
-        DATA_DIR, populations, onset_s=10, lock_s=160, end_s=220, colors=colors,
+        traces, onset_s=10, lock_s=160, end_s=220, colors=colors, panel_labels='ABCD',
     )
     # Match the manuscript error window and time ticks
     axes[0].set_ylim(*error_limits)

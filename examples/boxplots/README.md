@@ -48,7 +48,7 @@ Fig. 5E uses `z_per_job` from `data/thalamus/exp_feedback_correction/input_corre
 ## Make a custom comparison
 
 ```python
-from src.analysis.boxplots import plot_rates
+from examples.boxplots._common import plot_rates
 
 fig, ax = plot_rates(
     table='cortex.csv',
@@ -70,4 +70,4 @@ run,seed,pop_name,t_start,t_end,rate,target_rate,rate_error
 
 Each `(run, pop_name, seed)` identifies one observation. Windows are in seconds. All rate fields are in Hz. A custom comparison can use a different number of seeds. Recorded zeros and negative rate errors are included in the boxes.
 
-`plot_rates()`, `plot_corrections()` and the panel functions return a Matplotlib figure and the axes. For `plot_rates()` and the panel functions, pass `filename='my_comparison.png'` to save in `demo_outputs/boxplots/`. Use `save_figure()` to save a figure returned by `plot_corrections()`.
+`plot_rates()`, `plot_corrections()` and the panel functions return a Matplotlib figure and the axes. For `plot_rates()` and the panel functions, pass `filename='my_comparison.png'` to save in `demo_outputs/boxplots/`. Pass the path to `fig.savefig()` to save a figure returned by `plot_corrections()`.

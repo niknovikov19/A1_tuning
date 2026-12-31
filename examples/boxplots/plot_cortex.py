@@ -2,10 +2,11 @@
 
 from matplotlib import pyplot as plt
 
-from src.analysis.boxplots import plot_rates, run_panels, save_figure
-from src.analysis.plot_style import (
-    BLUE, GREEN, NGF_POPS, ORANGE, PAPER_SEEDS, PV_POPS, PYR_POPS, RED, SOM_POPS, VIP_POPS,
+from src.plotting.style import (
+    BLUE, GREEN, NGF_POPS, ORANGE, PV_POPS, PYR_POPS, RED, SOM_POPS, VIP_POPS,
 )
+
+from ._common import PAPER_SEEDS, plot_rates, run_panels, save_figure
 
 
 def _cortical_panel(runs, scales, filename):

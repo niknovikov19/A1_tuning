@@ -6,9 +6,11 @@ from pathlib import Path
 from matplotlib import pyplot as plt
 
 from src.analysis.batch_json import TARGET_CSV, read_targets
-from src.analysis.plot_style import BLUE, COLORS, FULL_A1_POP_COLORS, NGF_POPS, PV_POPS, SOM_POPS
 from src.analysis.sim_data_analyzer.spike_data import SpikeData
-from src.analysis.spike_traces import population_rates, raster_points
+from src.analysis.spike_traces import population_rates
+from src.plotting.firing_rate_traces import plot_rate_groups
+from src.plotting.spike_rasters import plot_spike_raster
+from src.plotting.style import BLUE, COLORS, FULL_A1_POP_COLORS, NGF_POPS, PV_POPS, SOM_POPS
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,26 +49,13 @@ def fig6b(spikes=None):
     fig, axes = plt.subplots(1, 2, sharey=True, figsize=(8, 5.9))
     fig.subplots_adjust(left=0.06, right=0.92, bottom=0.11, top=0.92, wspace=0.05)
     for ax, window, title in zip(axes, WINDOWS, ('E-E surrogate', 'E-E recurrent')):
-        first_row = 0
-        for label, pops in RASTER_GROUPS:
-            group_start = first_row
-            for pop in pops:
-                times, rows = raster_points(spikes, pop, window)
-                ax.scatter(
-                    times, rows + first_row, s=0.9, color=FULL_A1_POP_COLORS[pop],
-                    marker='.', linewidths=0,
-                )
-                first_row += spikes.get_pop_size(pop)
-            if ax is axes[1] and label != 'L1':
-                center = (group_start + first_row - 1) / 2
-                ax.annotate(
-                    label, (1, center), xycoords=ax.get_yaxis_transform(),
-                    xytext=(5, 0), textcoords='offset points', va='center', fontweight='bold',
-                )
+        labels = [label for label, _ in RASTER_GROUPS if label != 'L1'] if ax is axes[1] else ()
+        row_count = plot_spike_raster(ax, spikes, RASTER_GROUPS, window,
+                                      colors=FULL_A1_POP_COLORS, group_labels=labels)
         label_window(ax, window)
         ax.set_yticks([])
         ax.set_title(title, fontweight='bold')
-    axes[0].set_ylim(first_row - 0.5, -0.5)
+    axes[0].set_ylim(row_count - 0.5, -0.5)
     fig.text(0.49, 0.936, '...fade...', ha='center', fontsize=10)
     return fig, axes
 
@@ -94,50 +83,18 @@ def fig6c(spikes=None):
     return fig, axes
 
 
-def plot_rate_groups(spikes, groups, height_ratios, *, height):
-    """Draw the supplementary rate groups with shared scales within each axis. """
+def _draw_rate_groups(spikes, groups, height_ratios, *, height):
+    """Load and calculate the population rates for a supplementary panel. """
     if spikes is None:
         spikes = SpikeData.load(SPIKES_PATH)
     targets = read_targets(TARGET_CSV)
     pooled = spikes if spikes.combine_mode else spikes.combine()
     pop_names = [pop for pops, _, _, _ in groups for pop in pops]
     rates_by_pop = population_rates(pooled, pop_names)
-    fig, axes = plt.subplots(
-        2, 1, sharex=True, figsize=(9, height),
-        gridspec_kw=dict(height_ratios=height_ratios),
+    return plot_rate_groups(
+        rates_by_pop, targets, groups, height_ratios, height=height, highlight=FADE_S,
+        time_ticks=range(6, 15), time_limits=(WINDOWS[0][0], WINDOWS[1][1]), colors=COLORS,
     )
-    fig.subplots_adjust(left=0.085, right=0.905, bottom=0.07, top=0.985, hspace=0.06)
-    for ax, (pops, offsets, limits, scale) in zip(axes, groups):
-        # Draw rates relative to target at each display offset
-        ax.axvspan(*FADE_S, color='#eae5da', zorder=0)
-        y_transform = ax.get_yaxis_transform()
-        for i, (pop, offset) in enumerate(zip(pops, offsets)):
-            times, rates = rates_by_pop[pop]
-            target = targets[pop]
-            color = COLORS[i % len(COLORS)]
-            ax.axhline(offset, color=color, linestyle='--', linewidth=0.65, alpha=0.75)
-            ax.plot(times, rates - target + offset, color=color, linewidth=0.85)
-            ax.text(-0.016, offset, pop, transform=y_transform, ha='right', va='center')
-            ax.plot((1, 1.024), (offset, offset), transform=y_transform,
-                    color=color, linewidth=0.9, clip_on=False)
-            ax.text(1.029, offset, f'{target:g} Hz', color=color, transform=y_transform, va='center')
-
-        # Use one physical rate scale for all traces on the axis
-        bottom = limits[0] + 0.1 * scale
-        ax.plot((1.029, 1.029), (bottom, bottom + scale), color='black',
-                transform=y_transform, linewidth=1.6, solid_capstyle='butt', clip_on=False)
-        ax.text(1.043, bottom + scale / 2, f'{scale:g} Hz', transform=y_transform, va='center')
-        ax.set_ylim(*limits)
-        ax.set_yticks([])
-        for side in ('top', 'left', 'right'):
-            ax.spines[side].set_visible(False)
-
-    axes[0].spines['bottom'].set_visible(False)
-    axes[0].tick_params(axis='x', bottom=False)
-    axes[1].set_xticks(range(6, 15))
-    axes[1].set_xlim(WINDOWS[0][0], WINDOWS[1][1])
-    axes[1].set_xlabel('Time (s)')
-    return fig, axes
 
 
 def fig_s3(spikes=None):
@@ -148,7 +105,7 @@ def fig_s3(spikes=None):
         (EXC_POPS, cortical_offsets, (-28.5, 1.7), 1),
         (THAL_TRACE_POPS, thalamic_offsets, (-74, 8.3), 5),
     )
-    return plot_rate_groups(spikes, groups, (1.8, 1), height=9.8)
+    return _draw_rate_groups(spikes, groups, (1.8, 1), height=9.8)
 
 
 def fig_s4(spikes=None):
@@ -159,7 +116,7 @@ def fig_s4(spikes=None):
         (pv_vip, range(0, -20 * len(pv_vip), -20), (-155, 44), 10),
         (ngf_som, range(0, -10 * len(ngf_som), -10), (-128, 11), 5),
     )
-    return plot_rate_groups(spikes, groups, (0.62, 1), height=11)
+    return _draw_rate_groups(spikes, groups, (0.62, 1), height=11)
 
 
 def main():

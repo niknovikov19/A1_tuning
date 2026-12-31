@@ -5,7 +5,7 @@ from pathlib import Path
 from matplotlib import pyplot as plt
 
 from src.analysis.batch_json import TARGET_CSV, read_targets
-from src.analysis.plot_style import BLUE
+from src.plotting.style import BLUE
 from src.analysis.sim_data_analyzer.spike_data import SpikeData
 from src.analysis.spike_traces import population_rates
 
