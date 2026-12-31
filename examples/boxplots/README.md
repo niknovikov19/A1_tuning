@@ -1,6 +1,6 @@
 # Firing-rate and correction boxplots
 
-Run the examples from the repository root. They read the tracked CSVs in `data/rate_tables/` and the correction JSON in `data/current_corrections/`. They write PNGs to `demo_outputs/boxplots/`. Each command prints the paths of the generated figures. A rerun can replace the corresponding PNGs.
+Run the examples from the repository root. They read the three circuit firing-rate CSVs and the [thalamic feedback correction JSON](../../data/thalamus/exp_feedback_correction/input_corrections.json). They write PNGs to `demo_outputs/boxplots/`. Each command prints the paths of the generated figures. A rerun can replace the corresponding PNGs.
 
 ```sh
 python -m pip install "matplotlib>=3.4"
@@ -43,16 +43,16 @@ The six error panels use `rate_error = rate - target_rate` in Hz. Each of their 
 
 The PNGs reproduce the rate axes as standalone figures, with margins and typography adjusted for that layout. Fig. 6A uses colors matched to the artwork.
 
-Fig. 5E uses `z_per_job` from `data/current_corrections/ibkg_ctrl_1.json`. Green points show individual realizations, green boxes summarize their distributions, and each red mark is the population median on the same scale. The manuscript panel labels the axis “Correction” and hides numeric tick labels. The underlying controller output `z` is in Hz, with `I = 0.005 × z` in nA.
+Fig. 5E uses `z_per_job` from `data/thalamus/exp_feedback_correction/input_corrections.json`. Green points show individual realizations, green boxes summarize their distributions, and each red mark is the population median on the same scale. The manuscript panel labels the axis “Correction” and hides numeric tick labels. The underlying controller output `z` is in Hz, with `I = 0.005 × z` in nA.
 
 ## Make a custom comparison
 
 ```python
-from analysis.boxplots import plot_rates
+from src.analysis.boxplots import plot_rates
 
 fig, ax = plot_rates(
     table='cortex.csv',
-    runs=['unconnected', 'recurrent', 'ee_fading'],
+    runs=['exp_unconnected', 'exp_connected', 'exp_ee_fading'],
     populations=['IT2', 'IT3', 'IT5A'],
     value='rate',
     show_target=True,
@@ -60,9 +60,9 @@ fig, ax = plot_rates(
 fig.show()
 ```
 
-This draws nine boxes with 15 observations each. Set `value='rate_error'` for errors about zero. The run and population lists control display order. To specify legend labels and colors, pass an ordered dictionary such as `{'unconnected': ('Surrogate', 'tab:blue')}` for `runs`. Set `horizontal=True` for horizontal boxes, or pass an existing `ax` to use the function in a multi-axis figure.
+This draws nine boxes with 15 observations each. Set `value='rate_error'` for errors about zero. The run and population lists control display order. To specify legend labels and colors, pass an ordered dictionary such as `{'exp_unconnected': ('Surrogate', 'tab:blue')}` for `runs`. Set `horizontal=True` for horizontal boxes, or pass an existing `ax` to use the function in a multi-axis figure.
 
-The names `cortex.csv`, `thalamus.csv` and `full_a1.csv` select tracked tables. For a rebuilt or custom CSV, pass an explicit path such as `demo_outputs/rate_tables/cortex.csv`. A compatible file has the following header.
+The names `cortex.csv`, `thalamus.csv` and `full_a1.csv` select tracked tables. For a rebuilt or custom CSV, pass an explicit path such as `demo_outputs/data/cortex/firing_rates.csv`. A compatible file has the following header.
 
 ```csv
 run,seed,pop_name,t_start,t_end,rate,target_rate,rate_error

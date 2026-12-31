@@ -1,7 +1,7 @@
 """Reproduce the thalamic firing-rate error and correction panels."""
 
-from analysis.boxplots import ROOT, plot_corrections, plot_rates, run_panels, save_figure
-from analysis.plot_style import (
+from src.analysis.boxplots import ROOT, plot_corrections, plot_rates, run_panels, save_figure
+from src.analysis.plot_style import (
     BLUE, BROWN, GREEN, ORANGE, PAPER_SEEDS, PINK, PURPLE, RED, THAL_POPS,
 )
 
@@ -9,16 +9,16 @@ from analysis.plot_style import (
 def fig5d(filename=None):
     """Reproduce the isolated-thalamus rate comparison with correction conditions. """
     runs = {
-        'unconnected': ('Surr.', BLUE),
-        'recurrent_long': ('Full', ORANGE),
-        'individual_correction': ('corr_own', GREEN),
-        'median_correction': ('corr_med', RED),
+        'exp_unconnected': ('Surr.', BLUE),
+        'exp_connected_220s': ('Full', ORANGE),
+        'exp_feedback_correction': ('corr_own', GREEN),
+        'exp_static_correction': ('corr_med', RED),
     }
     windows = {
-        'unconnected': (7, 10),
-        'recurrent_long': (200, 220),
-        'individual_correction': (200, 220),
-        'median_correction': (200, 220),
+        'exp_unconnected': (7, 10),
+        'exp_connected_220s': (200, 220),
+        'exp_feedback_correction': (200, 220),
+        'exp_static_correction': (200, 220),
     }
     legend = dict(
         loc='upper right', handlelength=0, handletextpad=0, frameon=False,
@@ -41,7 +41,7 @@ def fig5d(filename=None):
 
 def fig5e(filename=None):
     """Reproduce the learned thalamic corrections and their medians. """
-    path = ROOT / 'data' / 'current_corrections' / 'ibkg_ctrl_1.json'
+    path = ROOT / 'data' / 'thalamus' / 'exp_feedback_correction' / 'input_corrections.json'
     fig, ax = plot_corrections(path, THAL_POPS, expected_count=len(PAPER_SEEDS))
 
     # Match the manuscript axis and callouts on the controller-output scale
@@ -68,13 +68,13 @@ def fig5e(filename=None):
 def fig_s1(filename=None):
     """Reproduce the seven-way isolated-thalamus fading comparison. """
     runs = {
-        'unconnected': ('All-surrogate', BLUE),
-        'frozen_irem_ti': ('IREM→TI frozen', ORANGE),
-        'frozen_irem_ire': ('IREM→IRE frozen', GREEN),
-        'recurrent_short': ('Fully recurrent', RED),
-        'fading': ('Faded from all-surrogate', PURPLE),
-        'irem_ti_fading': ('Faded IREM→TI', BROWN),
-        'irem_ire_fading': ('Faded IREM→IRE', PINK),
+        'exp_unconnected': ('All-surrogate', BLUE),
+        'exp_frozen_irem_ti': ('IREM→TI frozen', ORANGE),
+        'exp_frozen_irem_ire': ('IREM→IRE frozen', GREEN),
+        'exp_connected_10s': ('Fully recurrent', RED),
+        'exp_fading': ('Faded from all-surrogate', PURPLE),
+        'exp_fading_irem_ti': ('Faded IREM→TI', BROWN),
+        'exp_fading_irem_ire': ('Faded IREM→IRE', PINK),
     }
 
     # Keep all seven boxes and the legend on the manuscript's single axis

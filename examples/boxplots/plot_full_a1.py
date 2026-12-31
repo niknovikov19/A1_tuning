@@ -2,8 +2,8 @@
 
 from matplotlib import pyplot as plt
 
-from analysis.boxplots import plot_rates, run_panels, save_figure
-from analysis.plot_style import (
+from src.analysis.boxplots import plot_rates, run_panels, save_figure
+from src.analysis.plot_style import (
     BLUE, FULL_A1_POP_COLORS, GREEN, NGF_POPS, ORANGE, PAPER_SEEDS, PV_POPS,
     PYR_POPS, RED, SOM_POPS, THAL_POPS,
     VIP_POPS,
@@ -12,7 +12,7 @@ from analysis.plot_style import (
 
 def fig6a(filename=None):
     """Reproduce the six horizontal groups from the corrected full A1 run. """
-    run = 'ee_fading_corrected/20s_15seeds'
+    run = 'exp_ee_fading_corrected_20s_15seeds'
     pyramids = ('IT2', 'IT3', 'ITP4', 'ITS4', 'IT5A', 'CT5A', 'IT5B', 'CT5B', 'PT5B', 'IT6', 'CT6')
     vip = VIP_POPS[:2]
     groups = (pyramids, PV_POPS, vip, SOM_POPS, NGF_POPS, THAL_POPS)
@@ -50,10 +50,10 @@ def fig6a(filename=None):
 def fig_s2(filename=None):
     """Reproduce the four-part full A1 comparison of fading and correction. """
     runs = {
-        'recurrent': ('No E–E fading, no correction', BLUE),
-        'recurrent_corrected': ('No E–E fading, with correction', ORANGE),
-        'ee_fading': ('E–E fading, no correction', GREEN),
-        'ee_fading_corrected/15s_15seeds': ('E–E fading, with correction', RED),
+        'exp_connected': ('No E–E fading, no correction', BLUE),
+        'exp_connected_corrected': ('No E–E fading, with correction', ORANGE),
+        'exp_ee_fading': ('E–E fading, no correction', GREEN),
+        'exp_ee_fading_corrected_15s_15seeds': ('E–E fading, with correction', RED),
     }
     groups = (PYR_POPS + NGF_POPS, PV_POPS + SOM_POPS, VIP_POPS[:2], THAL_POPS)
     titles = ('Cortex: pyramidal + NGF', 'Cortex: PV + SOM', 'Cortex: VIP', 'Thalamus')

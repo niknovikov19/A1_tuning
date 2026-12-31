@@ -4,11 +4,11 @@ import argparse
 
 import matplotlib.pyplot as plt
 
-from analysis.controller_traces import ROOT, plot_controller_traces
-from analysis.plot_style import BLUE
+from src.analysis.controller_traces import ROOT, plot_controller_traces
+from src.analysis.plot_style import BLUE
 
 
-DATA_DIR = ROOT / 'data' / 'controller_traces' / 'seed_1000'
+DATA_DIR = ROOT / 'data' / 'thalamus' / 'exp_feedback_correction' / 'controller_traces_seed_1000'
 OUTPUT_DIR = ROOT / 'demo_outputs' / 'controller_traces'
 TITLE = 'Dynamics of rate controller at the second tuning stage'
 EXC_POPS = ('TC', 'HTC', 'TCM')

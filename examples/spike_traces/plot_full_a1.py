@@ -5,14 +5,14 @@ from pathlib import Path
 
 from matplotlib import pyplot as plt
 
-from analysis.batch_json import TARGET_CSV, read_targets
-from analysis.plot_style import BLUE, COLORS, FULL_A1_POP_COLORS, NGF_POPS, PV_POPS, SOM_POPS
-from analysis.sim_data_analyzer.spike_data import SpikeData
-from analysis.spike_traces import population_rates, raster_points
+from src.analysis.batch_json import TARGET_CSV, read_targets
+from src.analysis.plot_style import BLUE, COLORS, FULL_A1_POP_COLORS, NGF_POPS, PV_POPS, SOM_POPS
+from src.analysis.sim_data_analyzer.spike_data import SpikeData
+from src.analysis.spike_traces import population_rates, raster_points
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SPIKES_PATH = ROOT / 'data' / 'spikes' / 'full_a1' / 'seed_1000' / 'spikes.npz'
+SPIKES_PATH = ROOT / 'data' / 'full_a1' / 'exp_ee_fading_corrected_20s_3seeds' / 'spikes_seed_1000.npz'
 OUTPUT_DIR = ROOT / 'demo_outputs' / 'spike_traces'
 WINDOWS = ((6, 7.5), (13, 14.5))
 FADE_S = (8, 10)

@@ -5,11 +5,11 @@ from pathlib import Path
 
 from matplotlib import pyplot as plt
 
-from analysis.batch_json import TARGET_CSV, read_targets
-from analysis.background_tuning.fit_regions import fit_regions, read_fit_params
-from analysis.background_tuning.plot_maps import plot_coarse_map, plot_fine_map, save_figure
-from analysis.background_tuning.read_rate_grids import COARSE, DEFAULT_GRID_DIR, FINE, read_rate_grids
-from analysis.background_tuning.select_rates import select_rates
+from src.analysis.batch_json import TARGET_CSV, read_targets
+from src.analysis.background_tuning.fit_regions import fit_regions, read_fit_params
+from src.analysis.background_tuning.plot_maps import plot_coarse_map, plot_fine_map, save_figure
+from src.analysis.background_tuning.read_rate_grids import COARSE, DEFAULT_GRID_DIR, FINE, read_rate_grids
+from src.analysis.background_tuning.select_rates import select_rates
 
 from .fit_regions_and_select_rates import fine_grid_smoothing_window
 

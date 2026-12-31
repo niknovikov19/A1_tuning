@@ -4,14 +4,14 @@ from pathlib import Path
 
 from matplotlib import pyplot as plt
 
-from analysis.batch_json import TARGET_CSV, read_targets
-from analysis.plot_style import BLUE
-from analysis.sim_data_analyzer.spike_data import SpikeData
-from analysis.spike_traces import population_rates
+from src.analysis.batch_json import TARGET_CSV, read_targets
+from src.analysis.plot_style import BLUE
+from src.analysis.sim_data_analyzer.spike_data import SpikeData
+from src.analysis.spike_traces import population_rates
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SPIKES_PATH = ROOT / 'data' / 'spikes' / 'it5a' / 'seed_1000' / 'spikes.npz'
+SPIKES_PATH = ROOT / 'data' / 'cortex' / 'exp_unconnected_6s_10s' / 'spikes_it5a_seed_1000.npz'
 OUTPUT_DIR = ROOT / 'demo_outputs' / 'spike_traces'
 WINDOW_S = (1, 10)
 

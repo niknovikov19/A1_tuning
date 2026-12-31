@@ -14,10 +14,10 @@ The first command generates all four tables. Pass a table name to generate its C
 
 | Table | Output under `demo_outputs/tables/` | Population rows | Tracked inputs |
 | --- | --- | ---: | --- |
-| S4 | `table_s4.csv` | 7 | [Current correction export](../../data/current_corrections/ibkg_ctrl_1.json) |
-| S5 | `table_s5.csv` | 36 | [Cortex](../../data/rate_tables/cortex.csv) and [full A1](../../data/rate_tables/full_a1.csv) rate tables |
-| S6 | `table_s6.csv` | 7 | [Thalamus](../../data/rate_tables/thalamus.csv) and [full A1](../../data/rate_tables/full_a1.csv) rate tables |
-| S7 | `table_s7.csv` | 43 | [Coarse scan](../../data/background_tuning/rate_grids/coarse_scan.csv) and [13 saved region files](../../data/background_tuning/fit_regions/) |
+| S4 | `table_s4.csv` | 7 | [Current correction export](../../data/thalamus/exp_feedback_correction/input_corrections.json) |
+| S5 | `table_s5.csv` | 36 | [Cortex](../../data/cortex/firing_rates.csv) and [full A1](../../data/full_a1/firing_rates.csv) rate tables |
+| S6 | `table_s6.csv` | 7 | [Thalamus](../../data/thalamus/firing_rates.csv) and [full A1](../../data/full_a1/firing_rates.csv) rate tables |
+| S7 | `table_s7.csv` | 43 | [Coarse scan](../../data/background_tuning/firing_rate_grids/coarse_scan.csv) and [13 saved region files](../../data/background_tuning/fine_scan_regions/) |
 
 Each CSV has a single header and one row per population, in manuscript order. The population column is `pop_name`.
 
@@ -31,15 +31,15 @@ The manuscript's median, mean and standard deviation columns correspond to `medi
 
 | Table | Manuscript condition | Prefix | Rate CSV | Run | Window (s) |
 | --- | --- | --- | --- | --- | --- |
-| S5 | Isolated cortex, Original | `original` | `cortex.csv` | `recurrent` | 7–10 |
-| S5 | Isolated cortex, All-surr. | `all_surr` | `cortex.csv` | `unconnected` | 7–10 |
-| S5 | Isolated cortex, E-E surr. | `ee_surr` | `cortex.csv` | `ee_surrogate` | 7–10 |
-| S5 | Isolated cortex, E-E faded | `ee_faded` | `cortex.csv` | `ee_fading` | 7–10 |
-| S6 | Isolated thalamus, Original | `original` | `thalamus.csv` | `recurrent_long` | 200–220 |
-| S6 | Isolated thalamus, All-surr. | `all_surr` | `thalamus.csv` | `unconnected` | 7–10 |
-| S6 | Isolated thalamus, Corr. trial | `corr_trial` | `thalamus.csv` | `individual_correction` | 200–220 |
-| S6 | Isolated thalamus, Corr. median | `corr_median` | `thalamus.csv` | `median_correction` | 200–220 |
-| S5 and S6 | Thalamocortical, E-E faded (S5) or Corr. median (S6) | `full_a1` | `full_a1.csv` | `ee_fading_corrected/20s_15seeds` | 15–20 |
+| S5 | Isolated cortex, Original | `original` | `cortex/firing_rates.csv` | `exp_connected` | 7–10 |
+| S5 | Isolated cortex, All-surr. | `all_surr` | `cortex/firing_rates.csv` | `exp_unconnected` | 7–10 |
+| S5 | Isolated cortex, E-E surr. | `ee_surr` | `cortex/firing_rates.csv` | `exp_ee_surrogate` | 7–10 |
+| S5 | Isolated cortex, E-E faded | `ee_faded` | `cortex/firing_rates.csv` | `exp_ee_fading` | 7–10 |
+| S6 | Isolated thalamus, Original | `original` | `thalamus/firing_rates.csv` | `exp_connected_220s` | 200–220 |
+| S6 | Isolated thalamus, All-surr. | `all_surr` | `thalamus/firing_rates.csv` | `exp_unconnected` | 7–10 |
+| S6 | Isolated thalamus, Corr. trial | `corr_trial` | `thalamus/firing_rates.csv` | `exp_feedback_correction` | 200–220 |
+| S6 | Isolated thalamus, Corr. median | `corr_median` | `thalamus/firing_rates.csv` | `exp_static_correction` | 200–220 |
+| S5 and S6 | Thalamocortical, E-E faded (S5) or Corr. median (S6) | `full_a1` | `full_a1/firing_rates.csv` | `exp_ee_fading_corrected_20s_15seeds` | 15–20 |
 
 For each population and condition, the script uses the 15 signed errors in Hz, computed as rate minus target, from seeds 1000–1014. It checks the time bounds and target consistency before calculating the arithmetic mean and sample standard deviation with divisor 14. The statistics are written to two decimal places.
 

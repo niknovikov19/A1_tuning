@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from analysis.manuscript_tables import (
+from src.analysis.manuscript_tables import (
     current_statistics, rate_error_statistics, save_table, search_region_parameters,
 )
 
@@ -11,7 +11,6 @@ from analysis.manuscript_tables import (
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'data'
 OUTPUT_DIR = ROOT / 'demo_outputs' / 'tables'
-RATE_DIR = DATA / 'rate_tables'
 BACKGROUND_DIR = DATA / 'background_tuning'
 
 S4_POPS = ('TC', 'HTC', 'TCM', 'TI', 'TIM', 'IRE', 'IREM')
@@ -28,13 +27,13 @@ S7_POPS = (
     'TC', 'HTC', 'TCM', 'TI', 'TIM', 'IRE', 'IREM', 'VIP2', 'VIP3', 'VIP4', 'VIP5A', 'VIP5B', 'VIP6',
 )
 
-FULL_A1 = ('full_a1', RATE_DIR / 'full_a1.csv', 'ee_fading_corrected/20s_15seeds', (15, 20))
+FULL_A1 = ('full_a1', DATA / 'full_a1' / 'firing_rates.csv', 'exp_ee_fading_corrected_20s_15seeds', (15, 20))
 
 
 def table_s4():
     """Write Table S4 for thalamic current corrections in nA. """
     header = ('pop_name', 'median_nA', 'mean_nA', 'sd_nA')
-    rows = current_statistics(DATA / 'current_corrections' / 'ibkg_ctrl_1.json', S4_POPS)
+    rows = current_statistics(DATA / 'thalamus' / 'exp_feedback_correction' / 'input_corrections.json', S4_POPS)
     return save_table(OUTPUT_DIR / 'table_s4.csv', header, rows)
 
 
@@ -51,12 +50,12 @@ def _write_error_table(filename, conditions, populations):
 
 def table_s5():
     """Write Table S5 for cortical firing-rate errors. """
-    cortex = RATE_DIR / 'cortex.csv'
+    cortex = DATA / 'cortex' / 'firing_rates.csv'
     conditions = (
-        ('original', cortex, 'recurrent', (7, 10)),
-        ('all_surr', cortex, 'unconnected', (7, 10)),
-        ('ee_surr', cortex, 'ee_surrogate', (7, 10)),
-        ('ee_faded', cortex, 'ee_fading', (7, 10)),
+        ('original', cortex, 'exp_connected', (7, 10)),
+        ('all_surr', cortex, 'exp_unconnected', (7, 10)),
+        ('ee_surr', cortex, 'exp_ee_surrogate', (7, 10)),
+        ('ee_faded', cortex, 'exp_ee_fading', (7, 10)),
         FULL_A1,
     )
     return _write_error_table('table_s5.csv', conditions, S5_POPS)
@@ -64,12 +63,12 @@ def table_s5():
 
 def table_s6():
     """Write Table S6 for thalamic firing-rate errors. """
-    thalamus = RATE_DIR / 'thalamus.csv'
+    thalamus = DATA / 'thalamus' / 'firing_rates.csv'
     conditions = (
-        ('original', thalamus, 'recurrent_long', (200, 220)),
-        ('all_surr', thalamus, 'unconnected', (7, 10)),
-        ('corr_trial', thalamus, 'individual_correction', (200, 220)),
-        ('corr_median', thalamus, 'median_correction', (200, 220)),
+        ('original', thalamus, 'exp_connected_220s', (200, 220)),
+        ('all_surr', thalamus, 'exp_unconnected', (7, 10)),
+        ('corr_trial', thalamus, 'exp_feedback_correction', (200, 220)),
+        ('corr_median', thalamus, 'exp_static_correction', (200, 220)),
         FULL_A1,
     )
     return _write_error_table('table_s6.csv', conditions, S6_POPS)
@@ -81,8 +80,8 @@ def table_s7():
         'pop_name', 'rxe_max_khz', 'rxi_max_khz', 'rxe_c_khz', 'rxi_c_khz',
         'drxe_khz', 'drxi_khz', 'slope', 'r_high_hz', 'alpha', 'beta',
     )
-    coarse = BACKGROUND_DIR / 'rate_grids' / 'coarse_scan.csv'
-    rows = search_region_parameters(coarse, BACKGROUND_DIR / 'fit_regions', S7_POPS)
+    coarse = BACKGROUND_DIR / 'firing_rate_grids' / 'coarse_scan.csv'
+    rows = search_region_parameters(coarse, BACKGROUND_DIR / 'fine_scan_regions', S7_POPS)
     return save_table(OUTPUT_DIR / 'table_s7.csv', header, rows)
 
 

@@ -374,21 +374,27 @@ The baseline is in the Git-ignored directory `data/_temp/repository_structure_ba
 
 ### Stage 2 — Move code and update references
 
-- [ ] Move `model_code/` to `src/model/` and `analysis/` to `src/analysis/`. Use the existing examples as sources for stages 3 and 4. Update package imports, repository-root calculations, default paths, notebook imports and data references as files move.
-- [ ] Apply the stage 1 mapping to the four cortex and four thalamus preset keys, command arguments and all callers. Preserve biological terminology such as recurrent connections and historical JSON fields. Full A1 currently has a draft presets file. Keep the existing coverage.
-- [ ] Run `python -m src.model.run thalamus exp_feedback_correction --seed 1000` and the other seven mapped commands. Compare settings against stage 0 allowing only intended identifier and path changes. Verify referenced files exist and the command exits before network creation.
+- [x] Move `model_code/` to `src/model/` and `analysis/` to `src/analysis/`. Use the existing examples as sources for stages 3 and 4. Update package imports, repository-root calculations, default paths, notebook imports and data references as files move.
+- [x] Apply the stage 1 mapping to the four cortex and four thalamus preset keys, command arguments and all callers. Preserve biological terminology such as recurrent connections and historical JSON fields. Full A1 currently has a draft presets file. Keep the existing coverage.
+- [x] Run `python -m src.model.run thalamus exp_feedback_correction --seed 1000` and the other seven mapped commands. Compare settings against stage 0 allowing only intended identifier and path changes. Verify referenced files exist and the command exits before network creation.
+
+#### Stage 2 results
+
+- Moved the model and analysis packages to `src/model/` and `src/analysis/`. The existing examples remain the working entry points. The CSV builders mirror reference paths under `demo_outputs/data/`, and both subnet notebooks resolve the moved toolbox.
+- Ran all eight mapped seed-1000 settings commands in `netpyne_batch` with Python site initialization disabled. Each command printed JSON and exited before network creation. Every settings field matched Stage 0 after substituting the new absolute target CSV path. Verified all referenced inputs exist.
+- Loaded the migrated inputs through the existing boxplot, map, controller trace, spike and table examples. The scan and Full A1 simulation configurations still depend on the original model environment. Full A1 has no new presets or settings commands.
 
 ### Stage 3 — Separate libraries and data preparation
 
-- [ ] Move the executable parts of `analysis/build_rate_tables.py`, `analysis/background_tuning/build_rate_grids.py` and `examples/background_tuning/fit_regions_and_select_rates.py` into the three target preparation modules. Keep reading, validation, calculations and statistics in `src/analysis/`. Preserve the standard-library-only CSV builders, explicit output overrides and grid directory option.
-- [ ] Split `analysis/boxplots.py`, `analysis/controller_traces.py` and `analysis/background_tuning/plot_maps.py` by responsibility. Move shared drawing and style code to `src/plotting/`. Extract reusable raster and rate trace drawing from the spike examples. Keep the local spike analyzer and existing calculation routines.
+- [ ] Move the executable parts of `src/analysis/build_rate_tables.py`, `src/analysis/background_tuning/build_rate_grids.py` and `examples/background_tuning/fit_regions_and_select_rates.py` into the three target preparation modules. Keep reading, validation, calculations and statistics in `src/analysis/`. Preserve the standard-library-only CSV builders, explicit output overrides and grid directory option.
+- [ ] Split `src/analysis/boxplots.py`, `src/analysis/controller_traces.py` and `src/analysis/background_tuning/plot_maps.py` by responsibility. Move shared drawing and style code to `src/plotting/`. Extract reusable raster and rate trace drawing from the spike examples. Keep the local spike analyzer and existing calculation routines.
 - [ ] Verify the libraries can be imported without running commands or writing results. Check that paper and exploration commands can share the map routines and that output destinations are controlled by their callers.
 
 ### Stage 4 — Assemble release commands
 
 - [ ] Build the figure modules from the current examples. Use IT5A maps for 2B–C, IT5A spikes for 2D, cortical boxplots for 2E, 3C and 4C, thalamic boxplots for 5D–E and Full A1 examples for 6A–C. Assign all six supplements by the eLife mapping above. Keep panel choices in the figure modules.
 - [ ] Preserve the existing 5 Hz contour in 2C, the missing seed 1003 as NaN in the 2E plotting input, the Hz median overlay in 5E and the distinct Full A1 batches for 6A, 6B–C and the supplements.
-- [ ] Implement individual panel selection, whole-figure commands and the package entry point using the same functions. Preserve existing custom plotting options. Move table assembly from `examples/tables/build_tables.py` to `src/paper_tables/build_tables.py` and keep the calculations from `analysis/manuscript_tables.py` in the analysis layer. Preserve individual table selection and the nA median check for Table S4.
+- [ ] Implement individual panel selection, whole-figure commands and the package entry point using the same functions. Preserve existing custom plotting options. Move table assembly from `examples/tables/build_tables.py` to `src/paper_tables/build_tables.py` and keep the calculations from `src/analysis/manuscript_tables.py` in the analysis layer. Preserve individual table selection and the nA median check for Table S4.
 - [ ] Move the population map command to `src/exploration/`. Keep the subnet script and notebooks in the toolbox. Route their generated files to the exploration directories above. Retire superseded entry points after checking that all functions, documentation and examples have destinations.
 
 ### Stage 5 — Regenerate and compare

@@ -8,7 +8,7 @@ python -m examples.controller_traces.plot_thalamus
 
 The command writes `figS5.png` (TC, HTC and TCM) and `figS6.png` (TI, IRE, TIM and IREM) to `demo_outputs/controller_traces/`. Append `figS5` or `figS6` to render one figure. Set `MPLBACKEND=Agg` for headless rendering.
 
-The inputs are seven [population CSVs](../../data/controller_traces/seed_1000/) from seed 1000 of the isolated-thalamus controller run. Each contains 8,801 recorded samples from 0 to 220 s at a nominal interval of 25 ms. `time_ms` is the recorded time in milliseconds. The four signal columns are in Hz.
+The inputs are seven [population CSVs](../../data/thalamus/exp_feedback_correction/controller_traces_seed_1000/) from seed 1000 of the isolated-thalamus controller run. Each contains 8,801 recorded samples from 0 to 220 s at a nominal interval of 25 ms. `time_ms` is the recorded time in milliseconds. The four signal columns are in Hz.
 
 | Column | Recorded signal |
 | --- | --- |

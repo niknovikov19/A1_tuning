@@ -4,13 +4,13 @@ import argparse
 import json
 from pathlib import Path
 
-from analysis.batch_json import TARGET_CSV, read_targets, write_csv
-from analysis.background_tuning.fit_regions import fit_regions, read_fit_params
-from analysis.background_tuning.read_rate_grids import (
-    COARSE, DEFAULT_GRID_DIR, FINE, OUTPUT_DIR, read_rate_grids,
+from src.analysis.batch_json import TARGET_CSV, read_targets, write_csv
+from src.analysis.background_tuning.fit_regions import fit_regions, read_fit_params
+from src.analysis.background_tuning.read_rate_grids import (
+    COARSE, DEFAULT_GRID_DIR, FINE, ROOT, read_rate_grids,
 )
-from analysis.background_tuning.select_rates import select_rates
-from analysis.plot_style import THAL_POPS
+from src.analysis.background_tuning.select_rates import select_rates
+from src.analysis.plot_style import THAL_POPS
 
 
 def fine_grid_smoothing_window(pop_name):
@@ -63,13 +63,13 @@ def main():
     args = parser.parse_args()
     try:
         fits, rows = fit_regions_and_select_rates(args.grid_dir)
-        fit_dir = OUTPUT_DIR / 'fit_regions'
+        fit_dir = ROOT / 'demo_outputs' / 'data' / 'background_tuning' / 'fine_scan_regions'
         fit_dir.mkdir(parents=True, exist_ok=True)
         for group, fit in fits.items():
             path = fit_dir / f'regions_{group}.json'
             path.write_text(json.dumps(fit, indent=4, allow_nan=False) + '\n', encoding='utf-8')
             print(path)
-        path = OUTPUT_DIR / 'select_rates' / 'selected_rates.csv'
+        path = fit_dir.parent / 'selected_input_rates' / 'selected_rates.csv'
         write_csv(path, ('group', 'pop_name', 'target_rate', 'rxe', 'rxi'), rows)
         print(path)
     except (OSError, ValueError) as error:

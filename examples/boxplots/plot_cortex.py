@@ -2,8 +2,8 @@
 
 from matplotlib import pyplot as plt
 
-from analysis.boxplots import plot_rates, run_panels, save_figure
-from analysis.plot_style import (
+from src.analysis.boxplots import plot_rates, run_panels, save_figure
+from src.analysis.plot_style import (
     BLUE, GREEN, NGF_POPS, ORANGE, PAPER_SEEDS, PV_POPS, PYR_POPS, RED, SOM_POPS, VIP_POPS,
 )
 
@@ -42,7 +42,7 @@ def _cortical_panel(runs, scales, filename):
 
 def fig2e(filename=None):
     """Reproduce the IT5A mean firing-rate distribution across seeds. """
-    run = 'unconnected_6s_10s'
+    run = 'exp_unconnected_6s_10s'
     missing_seeds = (1003,)
 
     # Plot the available 6-10 s rates and their 5 Hz target
@@ -66,8 +66,8 @@ def fig2e(filename=None):
 def fig3c(filename=None):
     """Reproduce the fully decoupled and recurrent cortical rate comparison. """
     runs = {
-        'unconnected': ('Surr.', BLUE),
-        'recurrent': ('Full', ORANGE),
+        'exp_unconnected': ('Surr.', BLUE),
+        'exp_connected': ('Full', ORANGE),
     }
     scales = (
         ((-1, 3.45), range(-1, 4)),
@@ -80,8 +80,8 @@ def fig3c(filename=None):
 def fig4c(filename=None):
     """Reproduce the frozen and restored cortical E-E rate comparison. """
     runs = {
-        'ee_surrogate': ('ee_surr', GREEN),
-        'ee_fading': ('ee_fade', RED),
+        'exp_ee_surrogate': ('ee_surr', GREEN),
+        'exp_ee_fading': ('ee_fade', RED),
     }
     scales = (
         ((-0.69, 0.76), (-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6)),
