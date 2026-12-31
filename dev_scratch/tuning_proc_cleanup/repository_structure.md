@@ -144,11 +144,11 @@ Use `exp_connected` and `exp_connected_corrected` for Full A1. Use `firing_rate_
 
 ## Source code
 
-The following trees describe the agreed target layout. The commands below describe the interface after migration. The examples remain the figure and table entry points until Stage 4.
+The following trees describe the agreed target layout. The commands below describe the interface after migration. Stage 4 replaces the old examples with the figure, table and exploration commands below.
 
 ### Target source tree
 
-Keep all release code under `src/`. The tree shows the planned modules and collapses the existing model and analyzer internals. Use the module names under `analysis/` and `plotting/` as a guide when moving shared functions.
+Keep all release code under `src/`. The tree shows the main modules and omits private helpers and the existing model and analyzer internals. Use the module names under `analysis/` and `plotting/` as a guide when moving shared functions.
 
 ```text
 src/
@@ -180,7 +180,8 @@ src/
 │   ├── firing_rate_maps.py
 │   ├── spike_rasters.py
 │   ├── firing_rate_traces.py
-│   └── controller_traces.py
+│   ├── controller_traces.py
+│   └── save_png.py
 ├── data_preparation/
 │   ├── _cli.py
 │   ├── build_rate_tables.py
@@ -202,7 +203,8 @@ src/
 ├── paper_tables/
 │   └── build_tables.py
 └── exploration/
-    └── plot_population_maps.py
+    ├── plot_population_maps.py
+    └── plot_rate_comparison.py
 ```
 
 ### Responsibilities
@@ -274,7 +276,7 @@ Read distributed inputs from `data/`. Write generated files under the Git-ignore
 
 ### Target output tree
 
-The tree shows the result of running all paper commands, the data preparation steps and example explorations for IT5B, TC and the subnet builder.
+The tree shows the result of running all paper commands, the data preparation steps and example explorations for IT5B, TC, a custom boxplot and the subnet builder.
 
 ```text
 demo_outputs/
@@ -320,6 +322,8 @@ demo_outputs/
     ├── population_maps/
     │   ├── IT5B_maps.png
     │   └── TC_maps.png
+    ├── boxplots/
+    │   └── <custom_comparison>.png
     └── subnet_builder/
         └── ...
 ```
@@ -402,10 +406,18 @@ The baseline is in the Git-ignored directory `data/_temp/repository_structure_ba
 
 ### Stage 4 — Assemble release commands
 
-- [ ] Build the figure modules from the current examples. Use IT5A maps for 2B–C, IT5A spikes for 2D, cortical boxplots for 2E, 3C and 4C, thalamic boxplots for 5D–E and Full A1 examples for 6A–C. Assign all six supplements by the eLife mapping above. Keep panel choices in the figure modules.
-- [ ] Preserve the existing 5 Hz contour in 2C, the missing seed 1003 as NaN in the 2E plotting input, the Hz median overlay in 5E and the distinct Full A1 batches for 6A, 6B–C and the supplements.
-- [ ] Implement individual panel selection, whole-figure commands and the package entry point using the same functions. Preserve existing custom plotting options. Move table assembly from `examples/tables/build_tables.py` to `src/paper_tables/build_tables.py` and use the calculations in `src/analysis/statistics.py`. Preserve individual table selection and the nA median check for Table S4.
-- [ ] Move the population map command to `src/exploration/`. Keep the subnet script and notebooks in the toolbox. Route their generated files to the exploration directories above. Retire superseded entry points after checking that all functions, documentation and examples have destinations.
+- [x] Build the figure modules from the current examples. Use IT5A maps for 2B–C, IT5A spikes for 2D, cortical boxplots for 2E, 3C and 4C, thalamic boxplots for 5D–E and Full A1 examples for 6A–C. Assign all six supplements by the eLife mapping above. Keep panel choices in the figure modules.
+- [x] Preserve the existing 5 Hz contour in 2C, the missing seed 1003 as NaN in the 2E plotting input, the Hz median overlay in 5E and the distinct Full A1 batches for 6A, 6B–C and the supplements.
+- [x] Implement individual panel selection, whole-figure commands and the package entry point using the same functions. Preserve existing custom plotting options. Move table assembly from `examples/tables/build_tables.py` to `src/paper_tables/build_tables.py` and use the calculations in `src/analysis/statistics.py`. Preserve individual table selection and the nA median check for Table S4.
+- [x] Move the population map command to `src/exploration/`. Keep the subnet script and notebooks in the toolbox. Route their generated files to the exploration directories above. Retire superseded entry points after checking that all functions, documentation and examples have destinations.
+
+#### Stage 4 results
+
+- Moved all paper panels into 11 figure modules. The package and figure commands call the same panel functions. The six supplement names follow the eLife mapping above. Generated 17 PNGs under `demo_outputs/paper_figures/` and confirmed that their decoded pixels match Stage 0.
+- Moved table assembly to `src/paper_tables/build_tables.py`. With Python site initialization disabled, the command generated all four CSVs under `demo_outputs/paper_tables/` and matched Stage 0 byte for byte. Checked that the Figure 2C selector with `--grid-dir`, the standalone Figure 5 supplement 2 command and the Table S4 selector each update only the requested file.
+- Preserved custom CSV boxplots through `src.exploration.plot_rate_comparison.plot_rates()`. It shares table loading and plotting with the paper boxplots and saves optional PNGs under `demo_outputs/exploration/boxplots/`. The population map command preserves the alternate grid option. Verified an IT5B map under `demo_outputs/exploration/population_maps/`.
+- Updated the subnet script, both notebooks and their documented commands to use `demo_outputs/exploration/subnet_builder/`. Ran the basic script and verified its four output files. Checked the notebook paths against the guide. Notebook execution remains a Stage 5 check.
+- Moved the active guides alongside the new entry points, including the corrected firing-rate map link, and retired the superseded `examples/` entry points. Preserved previous ignored demo files for the Stage 5 backup.
 
 ### Stage 5 — Regenerate and compare
 

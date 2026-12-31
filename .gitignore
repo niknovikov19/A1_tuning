@@ -3,3 +3,5 @@
 /data/sim_outputs_raw/
 /data/_temp/
 /dev_scratch/tuning_proc_cleanup/_legacy/
+
+__pycache__/

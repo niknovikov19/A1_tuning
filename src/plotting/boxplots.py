@@ -1,15 +1,46 @@
 """Draw firing-rate and thalamic correction boxplots."""
 
 import math
+from pathlib import Path
 
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
+from src.analysis.firing_rates import read_rates
+
 from .style import AXIS_LABEL_SIZE, COLORS, GREEN, RED, TICK_LABEL_SIZE, box_style
 
 
 VALUE_LABELS = {'rate': 'Rate, Hz', 'rate_error': 'Error, Hz'}
+
+
+def plot_rate_table(
+    path, runs, populations, value='rate_error', *, ax=None, figsize=None,
+    horizontal=False, pop_colors=None, legend=True, zero_line=None, show_target=False,
+    group_width=0.6, box_width=None, fill_alpha=0.45, reference_alpha=1,
+    expected_windows=None, expected_seeds=None, missing_seeds=(),
+):
+    """Read a rate table and draw the requested runs and populations. """
+    if value not in VALUE_LABELS:
+        raise ValueError(f'value must be one of {tuple(VALUE_LABELS)}')
+    run_ids = list(runs)
+    populations = list(populations)
+    for names, kind in ((run_ids, 'runs'), (populations, 'populations')):
+        if not names or len(names) != len(set(names)):
+            raise ValueError(f'{kind} must contain at least one name and no duplicates')
+
+    # Read the selected samples and their targets from the supplied table
+    show_target = show_target and value == 'rate'
+    samples, targets = read_rates(
+        Path(path), run_ids, populations, value, show_target, expected_windows, expected_seeds, missing_seeds,
+    )
+    return plot_rates(
+        samples, runs if isinstance(runs, dict) else run_ids, populations, value,
+        targets=targets, ax=ax, figsize=figsize, horizontal=horizontal, pop_colors=pop_colors,
+        legend=legend, zero_line=zero_line, show_target=show_target, group_width=group_width,
+        box_width=box_width, fill_alpha=fill_alpha, reference_alpha=reference_alpha,
+    )
 
 
 def plot_rates(

@@ -9,9 +9,13 @@ Every new script must follow this layout. Mirror each reference file's relative 
 ```text
 A1_tuning/
 |-- src/
-|   |-- analysis/                   Reusable analysis code and CSV builders
+|   |-- analysis/                   Reusable data loading and calculations
+|   |-- plotting/                   Reusable drawing functions
+|   |-- data_preparation/           Commands to rebuild intermediate datasets
+|   |-- paper_figures/              Figure and panel commands
+|   |-- paper_tables/               Manuscript table commands
+|   |-- exploration/                Custom analyses
 |   `-- model/                      Experiment settings, subnet builder and configuration drafts
-|-- examples/                       Paper panels and analysis examples
 |-- data/
 |   |-- sim_params/                 Shared simulation inputs and population targets
 |   |-- cortex/                     Firing rates and IT5A spikes
@@ -25,18 +29,24 @@ A1_tuning/
 |   `-- _temp/                      Archives and temporary development files (ignored)
 |-- demo_outputs/                   Default destination for generated results (ignored)
 |   |-- data/                       Rebuilt datasets, arranged as under data/
-|   |-- boxplots/                   Paper panels and custom comparisons
-|   |-- controller_traces/          Figs. S5 and S6
-|   |-- subnet_builder/             Toy surrogate-input examples
-|   `-- background_tuning/
-|       |-- fig2_bc/                Panels 2B and 2C
-|       `-- pop_figs/               Maps by population
+|   |-- paper_figures/              Paper panels and supplements
+|   |-- paper_tables/               Tables S4–S7
+|   `-- exploration/                Population maps, custom boxplots and subnet builder demos
 |-- dev_scratch/                    Development notes and utilities
 |-- doc/                            Project documentation
 `-- _legacy/                        Retired code and data (ignored)
 ```
 
-See the [paper panel index](examples/README.md) for plotting commands and PNG paths.
+## Reproduce paper figures and tables
+
+Run both commands from the repository root. The distributed inputs under `data/` suffice.
+
+```sh
+python -m src.paper_figures
+python -m src.paper_tables.build_tables
+```
+
+See the [paper figure guide](src/paper_figures/README.md) and [paper table guide](src/paper_tables/README.md) for dependencies and selectors.
 
 ## Reproduce the five reference CSVs
 
@@ -51,7 +61,7 @@ For example, compare `demo_outputs/data/cortex/firing_rates.csv` with `data/cort
 
 ## Reproduce the background-tuning maps and input rates
 
-The Fig. 2 examples and numerical command compute the regions and input rates from the tracked CSV grids. Follow the [background-tuning examples](examples/background_tuning/README.md) for setup, commands and output paths.
+The Figure 2 map functions and numerical command use the tracked CSV grids to compute regions and select input rates. The [background-tuning guide](src/exploration/background_tuning.md) also shows how to generate maps for any scanned population.
 
 ## Inspect experiment settings
 

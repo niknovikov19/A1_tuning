@@ -8,17 +8,17 @@ Run these commands from the repository root with Python 3.10 or later and NumPy.
 
 ```sh
 python -m src.model.subnet_builder.test.basic.test_subnet_par_builder
-python -m jupyter nbconvert --to notebook --execute --output-dir demo_outputs/subnet_builder/basic/notebook src/model/subnet_builder/test/basic/test_subnet_par_builder.ipynb
-python -m jupyter nbconvert --to notebook --execute --output-dir demo_outputs/subnet_builder/demo src/model/subnet_builder/test/demo/test_subnet_par_builder.ipynb
+python -m jupyter nbconvert --to notebook --execute --output-dir demo_outputs/exploration/subnet_builder/basic/notebook src/model/subnet_builder/test/basic/test_subnet_par_builder.ipynb
+python -m jupyter nbconvert --to notebook --execute --output-dir demo_outputs/exploration/subnet_builder/demo src/model/subnet_builder/test/demo/test_subnet_par_builder.ipynb
 ```
 
 The script prints connection rules to the console. Each notebook displays them in the cell output. All three produce before and after Mermaid diagrams and JSON parameter dictionaries.
 
 | Example | Output directory | Before and after filenames |
 | --- | --- | --- |
-| Basic script | `demo_outputs/subnet_builder/basic/` | `par.{json,md}`, `par_sub_8.{json,md}` |
-| Basic notebook | `demo_outputs/subnet_builder/basic/notebook/` | `par.{json,md}`, `par_sub.{json,md}` |
-| Three-population notebook | `demo_outputs/subnet_builder/demo/` | `par.{json,md}`, `par_sub.{json,md}` |
+| Basic script | `demo_outputs/exploration/subnet_builder/basic/` | `par.{json,md}`, `par_sub_8.{json,md}` |
+| Basic notebook | `demo_outputs/exploration/subnet_builder/basic/notebook/` | `par.{json,md}`, `par_sub.{json,md}` |
+| Three-population notebook | `demo_outputs/exploration/subnet_builder/demo/` | `par.{json,md}`, `par_sub.{json,md}` |
 
 ## View the saved diagrams
 

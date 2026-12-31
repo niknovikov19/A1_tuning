@@ -81,7 +81,7 @@ def main():
     pprint(par_sub['connParams'])
 
     # Write generated files to the repository demo output tree
-    dirpath_base = Path(__file__).resolve().parents[5] / 'demo_outputs/subnet_builder/basic'
+    dirpath_base = Path(__file__).resolve().parents[5] / 'demo_outputs/exploration/subnet_builder/basic'
     dirpath_base.mkdir(parents=True, exist_ok=True)
 
     # Save to json

@@ -1,12 +1,13 @@
 # Thalamic controller traces
 
-Run from the repository root with Python 3 and Matplotlib (the same setup as the [boxplot examples](../boxplots/README.md)).
+Run from the repository root with Python 3 and Matplotlib (the same setup as the [boxplot guide](../exploration/boxplots.md)).
 
 ```sh
-python -m examples.controller_traces.plot_thalamus
+python -m src.paper_figures.fig5_s2
+python -m src.paper_figures.fig5_s3
 ```
 
-The command writes `figS5.png` (TC, HTC and TCM) and `figS6.png` (TI, IRE, TIM and IREM) to `demo_outputs/controller_traces/`. Append `figS5` or `figS6` to render one figure. Set `MPLBACKEND=Agg` for headless rendering.
+The commands write `fig5_s2.png` (Figure 5—figure supplement 2, TC, HTC and TCM) and `fig5_s3.png` (Figure 5—figure supplement 3, TI, IRE, TIM and IREM) to `demo_outputs/paper_figures/`. Set `MPLBACKEND=Agg` for headless rendering.
 
 The inputs are seven [population CSVs](../../data/thalamus/exp_feedback_correction/controller_traces_seed_1000/) from seed 1000 of the isolated-thalamus controller run. Each contains 8,801 recorded samples from 0 to 220 s at a nominal interval of 25 ms. `time_ms` is the recorded time in milliseconds. The four signal columns are in Hz.
 

@@ -11,7 +11,7 @@ from src.analysis.statistics import (
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'data'
-OUTPUT_DIR = ROOT / 'demo_outputs' / 'tables'
+OUTPUT_DIR = ROOT / 'demo_outputs' / 'paper_tables'
 BACKGROUND_DIR = DATA / 'background_tuning'
 
 S4_POPS = ('TC', 'HTC', 'TCM', 'TI', 'TIM', 'IRE', 'IREM')

@@ -1,54 +1,15 @@
-"""Reproduce the full A1 firing-rate error panels."""
+"""Reproduce Figure 6—figure supplement 1, Full A1 fading and correction."""
 
 from matplotlib import pyplot as plt
 
-from src.plotting.style import (
-    BLUE, FULL_A1_POP_COLORS, GREEN, NGF_POPS, ORANGE, PV_POPS,
-    PYR_POPS, RED, SOM_POPS, THAL_POPS,
-    VIP_POPS,
-)
+from src.plotting.boxplots import plot_rate_table
+from src.plotting.style import BLUE, GREEN, NGF_POPS, ORANGE, PV_POPS, PYR_POPS, RED, SOM_POPS, THAL_POPS, VIP_POPS
 
-from ._common import PAPER_SEEDS, plot_rates, run_panels, save_figure
+from ._boxplots import PAPER_SEEDS
+from ._cli import DATA, run_panels, save_figure
 
 
-def fig6a(filename=None):
-    """Reproduce the six horizontal groups from the corrected full A1 run. """
-    run = 'exp_ee_fading_corrected_20s_15seeds'
-    pyramids = ('IT2', 'IT3', 'ITP4', 'ITS4', 'IT5A', 'CT5A', 'IT5B', 'CT5B', 'PT5B', 'IT6', 'CT6')
-    vip = VIP_POPS[:2]
-    groups = (pyramids, PV_POPS, vip, SOM_POPS, NGF_POPS, THAL_POPS)
-    scales = (
-        ((-0.95, 0.76), (-0.8, 0)),
-        ((-6, 15), (0, 10)),
-        ((-1.4, 11.2), (0, 8)),
-        ((-4.8, 5.8), (0, 5)),
-        ((-0.53, 0.88), (0, 0.8)),
-        ((-13.2, 33), (0, 25)),
-    )
-    # Arrange the independent rate scales in the two columns of the manuscript
-    fig = plt.figure(figsize=(5.5, 8), constrained_layout=True)
-    grid = fig.add_gridspec(1, 2, wspace=0.12)
-    left = grid[0, 0].subgridspec(3, 1, height_ratios=(11, 6, 2), hspace=0.18)
-    right = grid[0, 1].subgridspec(3, 1, height_ratios=(6, 7, 7), hspace=0.18)
-    axes = tuple(fig.add_subplot(cell) for cell in (*left, *right))
-    for ax, populations, (limits, ticks) in zip(axes, groups, scales):
-        plot_rates(
-            table='full_a1.csv', runs=[run], populations=populations, ax=ax,
-            horizontal=True, pop_colors=FULL_A1_POP_COLORS, legend=False, zero_line=True,
-            box_width=0.7, fill_alpha=0.85, reference_alpha=0.7,
-            expected_windows={run: (15, 20)}, expected_seeds=PAPER_SEEDS,
-        )
-        ax.set_xticks(ticks)
-        ax.set_xlim(limits)
-        ax.set_xlabel('')
-        ax.grid(axis='x', alpha=0.25)
-    fig.suptitle('Deviation from target rate, Hz', fontweight='bold')
-    if filename is not None:
-        save_figure(fig, filename)
-    return fig, axes
-
-
-def fig_s2(filename=None):
+def fig6_s1(filename=None):
     """Reproduce the four-part full A1 comparison of fading and correction. """
     runs = {
         'exp_connected': ('No E–E fading, no correction', BLUE),
@@ -76,8 +37,8 @@ def fig_s2(filename=None):
     )
     legend = dict(loc='upper right', frameon=False, ncol=2, fontsize=10)
     for i, (ax, populations, title, (limits, ticks)) in enumerate(zip(axes, groups, titles, scales)):
-        plot_rates(
-            table='full_a1.csv', runs=runs, populations=populations, ax=ax,
+        plot_rate_table(
+            DATA / 'full_a1' / 'firing_rates.csv', runs=runs, populations=populations, ax=ax,
             legend=legend if i == 0 else False, zero_line='grouped', group_width=0.8,
             expected_windows={run: (10, 15) for run in runs}, expected_seeds=PAPER_SEEDS,
         )
@@ -99,5 +60,8 @@ def fig_s2(filename=None):
     return fig, axes
 
 
+PANELS = {'fig6_s1': fig6_s1}
+
+
 if __name__ == '__main__':
-    run_panels({'fig6a': fig6a, 'fig_s2': fig_s2}, __doc__)
+    run_panels(PANELS, __doc__)

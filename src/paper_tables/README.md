@@ -1,18 +1,18 @@
 # Reproduce supplementary Tables S4–S7
 
-Run the commands from the repository root with Python 3.8 or newer. The examples use the standard library and the files tracked under `data/`.
+Run the commands from the repository root with Python 3.8 or newer. The commands use the standard library and the files tracked under `data/`.
 
 ```sh
-python -m examples.tables.build_tables
-python -m examples.tables.build_tables s4
-python -m examples.tables.build_tables s5
-python -m examples.tables.build_tables s6
-python -m examples.tables.build_tables s7
+python -m src.paper_tables.build_tables
+python -m src.paper_tables.build_tables s4
+python -m src.paper_tables.build_tables s5
+python -m src.paper_tables.build_tables s6
+python -m src.paper_tables.build_tables s7
 ```
 
-The first command generates all four tables. Pass a table name to generate its CSV alone or use `--help` for the command syntax. Each run prints the paths it writes. Rerunning a command replaces the corresponding files under `demo_outputs/tables/`.
+The first command generates all four tables. Pass a table name to generate its CSV alone or use `--help` for the command syntax. Each run prints the paths it writes. Rerunning a command replaces the corresponding files under `demo_outputs/paper_tables/`.
 
-| Table | Output under `demo_outputs/tables/` | Population rows | Tracked inputs |
+| Table | Output under `demo_outputs/paper_tables/` | Population rows | Tracked inputs |
 | --- | --- | ---: | --- |
 | S4 | `table_s4.csv` | 7 | [Current correction export](../../data/thalamus/exp_feedback_correction/input_corrections.json) |
 | S5 | `table_s5.csv` | 36 | [Cortex](../../data/cortex/firing_rates.csv) and [full A1](../../data/full_a1/firing_rates.csv) rate tables |

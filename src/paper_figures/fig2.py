@@ -1,6 +1,6 @@
-"""Plot the IT5A background-tuning maps from Fig. 2."""
+"""Reproduce the IT5A maps, rate trace and seed comparison in Figure 2."""
 
-import argparse
+from functools import partial
 from pathlib import Path
 
 from matplotlib import pyplot as plt
@@ -9,14 +9,21 @@ from src.analysis.batch_json import TARGET_CSV, read_targets
 from src.analysis.background_tuning.fit_regions import fit_regions, read_fit_params
 from src.analysis.background_tuning.read_rate_grids import COARSE, DEFAULT_GRID_DIR, FINE, read_rate_grids
 from src.analysis.background_tuning.select_rates import fine_grid_smoothing_window, select_rates
+from src.analysis.sim_data_analyzer.spike_data import SpikeData
+from src.analysis.spike_traces import population_rates
+from src.plotting.boxplots import plot_rate_table
 from src.plotting.firing_rate_maps import plot_coarse_map, plot_fine_map
+from src.plotting.style import BLUE
 
-from ._common import save_figure
+from ._boxplots import PAPER_SEEDS
+from ._cli import DATA, panel_parser, render_panels, save_figure
 
 
 GROUP = 'it5'
 POP = 'IT5A'
 EDGE_COLORS = ('deepskyblue', 'red', 'limegreen')
+SPIKES_PATH = DATA / 'cortex' / 'exp_unconnected_6s_10s' / 'spikes_it5a_seed_1000.npz'
+WINDOW_S = (1, 10)
 
 
 def _fit_it5a_region(grid_dir):
@@ -92,7 +99,7 @@ def fig2b(filename=None, *, grid_dir=DEFAULT_GRID_DIR, ax=None):
     grid, region = _fit_it5a_region(grid_dir)
     fig, ax = _draw_fig2b(grid, region, ax)
     if filename is not None:
-        save_figure(fig, filename, subdir='fig2_bc')
+        save_figure(fig, filename)
     return fig, ax
 
 
@@ -101,28 +108,67 @@ def fig2c(filename=None, *, grid_dir=DEFAULT_GRID_DIR, ax=None):
     _, region = _fit_it5a_region(grid_dir)
     fig, ax = _draw_fig2c(grid_dir, region, ax)
     if filename is not None:
-        save_figure(fig, filename, subdir='fig2_bc')
+        save_figure(fig, filename)
     return fig, ax
 
 
+def fig2d(spikes=None):
+    """Draw the IT5A rate trace from 1 to 10 s with its target. """
+    if spikes is None:
+        spikes = SpikeData.load(SPIKES_PATH)
+    target = read_targets(TARGET_CSV)['IT5A']
+
+    # Calculate rates over the full recording before selecting the display window
+    times, rates = population_rates(spikes, ('IT5A',))['IT5A']
+    start, end = WINDOW_S
+    in_view = (times >= start) & (times <= end)
+
+    # Show the trace and target on the same physical rate scale
+    fig, ax = plt.subplots(figsize=(6, 3.2), layout='constrained')
+    ax.plot(times[in_view], rates[in_view], color=BLUE, linewidth=1)
+    ax.axhline(target, color='black', linestyle='--', linewidth=0.9, label=f'{target:g} Hz target')
+    ax.set(xlim=WINDOW_S, xlabel='Time (s)', ylabel='Firing rate (Hz)', title='IT5A')
+    ax.legend(frameon=False, loc='upper right')
+    return fig, ax
+
+
+def fig2e(filename=None):
+    """Reproduce the IT5A mean firing-rate distribution across seeds. """
+    run = 'exp_unconnected_6s_10s'
+    missing_seeds = (1003,)
+
+    # Plot the available 6-10 s rates and their 5 Hz target
+    fig, ax = plot_rate_table(
+        DATA / 'cortex' / 'firing_rates.csv', runs=[run], populations=['IT5A'], value='rate',
+        figsize=(3.3, 3.4), show_target=True, group_width=1.1, box_width=0.55,
+        expected_windows={run: (6, 10)}, expected_seeds=PAPER_SEEDS, missing_seeds=missing_seeds,
+    )
+    count = len(PAPER_SEEDS) - len(missing_seeds)
+    ax.set_xticklabels([f'IT5A (n = {count})'], rotation=0)
+    ax.set_yticks((4.9, 5, 5.1, 5.2, 5.3, 5.4))
+    ax.set_ylim(4.82, 5.49)
+    ax.set_ylabel(r'$R_P$, Hz')
+    ax.text(0.47, 5, r'$r_P^0$', va='center')
+    ax.set_title('Average firing rate\nacross random seeds')
+    if filename is not None:
+        save_figure(fig, filename)
+    return fig, ax
+
+
+PANELS = {'fig2b': fig2b, 'fig2c': fig2c, 'fig2d': fig2d, 'fig2e': fig2e}
+
+
 def main():
-    """Save one or both panels, sharing the IT5A fit when both are requested. """
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('panel', nargs='?', choices=('fig2b', 'fig2c'))
+    """Render Figure 2 or one panel, optionally using alternate scan grids. """
+    parser = panel_parser(PANELS, __doc__)
     parser.add_argument('--grid-dir', type=Path, default=DEFAULT_GRID_DIR,
-                        help='directory containing coarse_scan.csv and fine_scan.csv')
+                        help='directory containing coarse_scan.csv and fine_scan.csv (for 2B and 2C)')
     args = parser.parse_args()
+    panels = dict(PANELS)
+    for name in ('fig2b', 'fig2c'):
+        panels[name] = partial(panels[name], grid_dir=args.grid_dir)
     try:
-        grid, region = _fit_it5a_region(args.grid_dir)
-        for panel in (args.panel,) if args.panel else ('fig2b', 'fig2c'):
-            if panel == 'fig2b':
-                fig, _ = _draw_fig2b(grid, region)
-            else:
-                fig, _ = _draw_fig2c(args.grid_dir, region)
-            try:
-                print(save_figure(fig, f'{panel}.png', subdir='fig2_bc'))
-            finally:
-                plt.close(fig)
+        render_panels(panels, args.panel)
     except (OSError, ValueError) as error:
         parser.exit(1, f'{parser.prog}: {error}\n')
 

@@ -7,11 +7,14 @@ from matplotlib import pyplot as plt
 
 from src.analysis.batch_json import TARGET_CSV, read_targets
 from src.analysis.background_tuning.fit_regions import fit_regions, read_fit_params
-from src.analysis.background_tuning.read_rate_grids import COARSE, DEFAULT_GRID_DIR, FINE, read_rate_grids
+from src.analysis.background_tuning.read_rate_grids import COARSE, DEFAULT_GRID_DIR, FINE, ROOT, read_rate_grids
 from src.analysis.background_tuning.select_rates import fine_grid_smoothing_window, select_rates
 from src.plotting.firing_rate_maps import plot_coarse_map, plot_fine_map
 
-from ._common import save_figure
+from src.plotting.save_png import save_png
+
+
+OUTPUT_DIR = ROOT / 'demo_outputs' / 'exploration' / 'population_maps'
 
 
 def plot_population_maps(pop_name, filename=None, *, grid_dir=DEFAULT_GRID_DIR):
@@ -45,7 +48,7 @@ def plot_population_maps(pop_name, filename=None, *, grid_dir=DEFAULT_GRID_DIR):
         ax_coarse.set_title('Coarse scan and fitted region')
         ax_fine.set_title(f'Fine scan and {selection.target:g} Hz target')
         if filename is not None:
-            save_figure(fig, filename)
+            save_png(fig, filename, OUTPUT_DIR)
     except Exception:
         plt.close(fig)
         raise
@@ -62,7 +65,7 @@ def main():
     try:
         fig, _ = plot_population_maps(args.pop_name, grid_dir=args.grid_dir)
         try:
-            print(save_figure(fig, f'{args.pop_name}_maps.png'))
+            print(save_png(fig, f'{args.pop_name}_maps.png', OUTPUT_DIR))
         finally:
             plt.close(fig)
     except (OSError, ValueError) as error:
