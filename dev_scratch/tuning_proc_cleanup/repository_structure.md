@@ -12,7 +12,7 @@ For example, look up `run = exp_ee_fading_corrected_20s_3seeds` and `seed = 1000
 
 ### Target release tree
 
-This is a design for review. The tree shows the full checkout with the optional raw archive extracted. Each `{cfg,results}/` expands to two sibling directories containing `cfg_*.json` and `result_*.json`, respectively. The current inventory contains 23 network experiments (332 pairs), 13 coarse groups (5,200 pairs) and 13 fine groups (4,786 pairs).
+The tree shows the full checkout with the optional raw archive extracted. Each `{cfg,results}/` expands to two sibling directories containing `cfg_*.json` and `result_*.json`, respectively. The current inventory contains 23 network experiments (332 pairs), 13 coarse groups (5,200 pairs) and 13 fine groups (4,786 pairs).
 
 ```text
 data/
@@ -127,7 +127,7 @@ data/
 
 - Move the five shared inputs and their README from `inputs/` to `data/sim_params/`. Rename `sim_outputs/` to `sim_outputs_raw/`.
 - Replace `recurrent` with `connected`. For the short and long thalamic runs, use the duration in seconds. In `exp_unconnected_6s_10s`, the two times specify the measurement window. This cortex run supplies the IT5A example in Fig. 2D and the rates in Fig. 2E.
-- Rename `individual_correction` to `exp_feedback_correction`. The controller adjusts the input separately in each trial. Store the seven seed-1000 traces for Figs. S5 and S6 and the 15-trial export (formerly `ibkg_ctrl_1.json`) with this experiment.
+- Rename `individual_correction` to `exp_feedback_correction`. The controller adjusts the input separately in each trial. Store the seven seed-1000 traces for Figure 5—figure supplements 2 and 3 and the 15-trial export (formerly `ibkg_ctrl_1.json`) with this experiment.
 - Rename `median_correction` to `exp_static_correction`. This run applies the fixed per-population `I_median` from the feedback experiment with feedback disabled. Corrected Full A1 runs also use these medians. Fig. 5E computes medians from `z_per_job` in Hz. Table S4 checks medians from `I_per_job` against `I_median` in nA.
 - Flatten the three Full A1 fading batches into distinct identifiers including duration and seed count. Keep the seed count in the experiment name and the trial seed in the recording name.
 - Background scans use `group` and `job_id`. Preserve the group names across raw scans, grids and region files. Region JSONs contain both fit parameters and fitted geometry. The selection code reproduces the chosen rates. The historical CSV also includes CV, weights and sections.
@@ -138,9 +138,9 @@ Keep all prepared data and simulation parameters in Git so the figures and table
 
 Use `data/README.md` to explain the circuit tables, run identifiers, recording sources and regeneration commands. Treat spike exports, controller traces and input corrections as supplied sources for this release.
 
-### Details for review
+### Migration decisions
 
-The tree applies the connected naming rule to Full A1 (`exp_connected`, `exp_connected_corrected`) and shows the proposed background directory names. It assumes the existing rate-table and raw-run README content will be consolidated into the data guide.
+Use `exp_connected` and `exp_connected_corrected` for Full A1. Use `firing_rate_grids/`, `fine_scan_regions/` and `selected_input_rates/` under background tuning. Consolidate the existing rate-table and raw-run guides in `data/README.md`.
 
 ## Source code
 
@@ -188,13 +188,13 @@ src/
 │   ├── fig3.py
 │   ├── fig4.py
 │   ├── fig5.py
+│   ├── fig5_s1.py
+│   ├── fig5_s2.py
+│   ├── fig5_s3.py
 │   ├── fig6.py
-│   ├── fig_s1.py
-│   ├── fig_s2.py
-│   ├── fig_s3.py
-│   ├── fig_s4.py
-│   ├── fig_s5.py
-│   └── fig_s6.py
+│   ├── fig6_s1.py
+│   ├── fig6_s2.py
+│   └── fig6_s3.py
 ├── paper_tables/
 │   └── build_tables.py
 └── exploration/
@@ -226,12 +226,23 @@ Use one module per figure, including each supplementary figure. Group panels by 
 | `fig4.py` | `fig4c` | Cortical boxplot |
 | `fig5.py` | `fig5d`, `fig5e` | Thalamic rates and input corrections |
 | `fig6.py` | `fig6a`, `fig6b`, `fig6c` | Full A1 boxplot and spike panels |
-| `fig_s1.py` | `fig_s1` | Thalamic boxplot |
-| `fig_s2.py` | `fig_s2` | Full A1 boxplot |
-| `fig_s3.py` | `fig_s3` | Full A1 firing rate traces |
-| `fig_s4.py` | `fig_s4` | Full A1 firing rate traces |
-| `fig_s5.py` | `fig_s5` | Thalamic controller traces |
-| `fig_s6.py` | `fig_s6` | Thalamic controller traces |
+
+### Figure supplement numbering
+
+Follow the [eLife manuscript plan](elife_supplementary_materials.md). Number supplements within each main figure. Use the same stem for the module, function, CLI selector and PNG. For example, `fig5_s2.py` exposes `fig5_s2()` and writes `fig5_s2.png`.
+
+| Previous label | eLife label | Repository stem | Content |
+| --- | --- | --- | --- |
+| Figure S1 | Figure 5—figure supplement 1 | `fig5_s1` | Surrogate-to-recurrent connection fading in the isolated thalamic circuit |
+| Figure S5 | Figure 5—figure supplement 2 | `fig5_s2` | Second-stage tuning in excitatory thalamic populations |
+| Figure S6 | Figure 5—figure supplement 3 | `fig5_s3` | Second-stage tuning in inhibitory thalamic populations |
+| Figure S2 | Figure 6—figure supplement 1 | `fig6_s1` | Effects of E–E fading and thalamic current correction in the full A1 model |
+| Figure S3 | Figure 6—figure supplement 2 | `fig6_s2` | Firing rate dynamics: thalamic and excitatory cortical populations |
+| Figure S4 | Figure 6—figure supplement 3 | `fig6_s3` | Firing rate dynamics: inhibitory populations |
+
+Retain Table S1 through Table S10 within Supplementary file 1. The repository generates individual CSVs for Tables S4–S7.
+
+### Commands after migration
 
 Run the following commands from the repository root after migration. The package entry point should call the same figure functions as the individual modules.
 
@@ -243,7 +254,7 @@ python -m src.data_preparation.fit_regions_and_select_rates
 python -m src.paper_figures
 python -m src.paper_figures.fig2
 python -m src.paper_figures.fig2 fig2c
-python -m src.paper_figures.fig_s5
+python -m src.paper_figures.fig5_s2
 python -m src.paper_tables.build_tables
 python -m src.exploration.plot_population_maps IT5B
 ```
@@ -253,7 +264,7 @@ python -m src.exploration.plot_population_maps IT5B
 Read distributed inputs from `data/`. Write generated files under the Git-ignored `demo_outputs/` by default. A clean checkout should reproduce all paper figures and tables directly from the distributed inputs. Rebuilding the rates and grids from JSON requires the optional raw archive.
 
 - Mirror the relative paths of regenerated reference datasets under `demo_outputs/data/`. For example, compare `demo_outputs/data/cortex/firing_rates.csv` with `data/cortex/firing_rates.csv`. Keep the selected-rate export distinct from the historical CSV with additional fields.
-- Save all 17 paper PNGs together in `paper_figures/`. Use lowercase `fig_sN` consistently for supplementary figures, including S5 and S6.
+- Save all 17 paper PNGs together in `paper_figures/`. Use `figN_sM.png` for supplement M of Figure N.
 - Save the four manuscript tables together in `paper_tables/`.
 - Group exploratory results by tool. The subnet builder demonstrations write here even though their code stays with the model.
 
@@ -287,15 +298,15 @@ demo_outputs/
 │   ├── fig4c.png
 │   ├── fig5d.png
 │   ├── fig5e.png
+│   ├── fig5_s1.png
+│   ├── fig5_s2.png
+│   ├── fig5_s3.png
 │   ├── fig6a.png
 │   ├── fig6b.png
 │   ├── fig6c.png
-│   ├── fig_s1.png
-│   ├── fig_s2.png
-│   ├── fig_s3.png
-│   ├── fig_s4.png
-│   ├── fig_s5.png
-│   └── fig_s6.png
+│   ├── fig6_s1.png
+│   ├── fig6_s2.png
+│   └── fig6_s3.png
 ├── paper_tables/
 │   ├── table_s4.csv
 │   ├── table_s5.csv
@@ -308,3 +319,71 @@ demo_outputs/
     └── subnet_builder/
         └── ...
 ```
+
+## Implementation plan
+
+### Instructions for the implementing agent
+
+Work through stages 0–6 in order. Each checkbox describes a one-time migration or verification task. Mark it in this file as soon as the check passes. Record the evidence and any unresolved discrepancy under the relevant stage. The target trees, responsibilities and commands above define the behavior of the released code. Keep migration helpers and comparison reports in ignored scratch space.
+
+Preserve the analysis algorithms, model behavior, parameters, units, plot appearance and existing user options. Limit refactoring to moving code, sharing repeated logic, updating names, paths and imports, and implementing the entry points above. Leave model completion, simulation runs, new data extraction, archive creation and Zenodo publication for separate work. Stop and ask the user if a source is missing, a mapping is ambiguous, a destination conflicts with existing data or a result changes unexpectedly.
+
+### Stage 0 — Capture the baseline
+
+- [ ] Record the starting Git revision, local changes, Python environment and package versions. Protect existing work. Save baseline artifacts in a fresh ignored directory under `data/_temp/` outside the trees being moved.
+- [ ] Inventory `inputs/`, tracked data and local `data/sim_outputs/`. Record relative paths, sizes and checksums. Pair configs and results by circuit and run or scan and group, then job ID. Verify 332 network pairs across 23 runs, 5,200 coarse pairs and 4,786 fine pairs across 13 groups each. Resolve any mismatch before moving files.
+- [ ] Save the three rate tables, two grids and the results of the current region fitting and rate selection command. Record any existing differences between regenerated and distributed data. Use the historical selected-input CSV only for the fields reproduced by the command.
+- [ ] Preserve existing demo files before running commands that overwrite them. Run the current modules under `examples/{background_tuning,boxplots,spike_traces,controller_traces,tables}/` using their local guides. Include IT5A maps, both spike scripts and all three boxplot scripts. Capture 17 paper PNGs and four table CSVs from fresh runs. Use the supplement mapping above for comparisons, including the old `figS5.png` and `figS6.png` spellings.
+- [ ] Capture settings from `python -m model_code.run <circuit> <run_key> --seed 1000` for each of the eight conditions in `model_code/exp_configs/README.md`. Record the existing subnet demonstration commands from `model_code/subnet_builder/README.md`.
+
+### Stage 1 — Migrate data
+
+- [ ] Add `/data/sim_outputs_raw/` to `.gitignore` before moving JSONs. Keep the old ignore rule until the move is verified. Preserve ignored scratch and demo files. Check that Git tracks no raw jobs.
+- [ ] Move shared inputs, the two spike exports, seven controller traces, correction JSON and background datasets to the exact paths in the target release tree. Preserve their bytes. Keep the feedback export with the experiment that produced it.
+- [ ] Move the raw scan directories and network runs. Apply the mapping below within each circuit to raw directories, prepared experiment directories and the CSV `run` column. Preserve raw JSON contents and job filenames. Check for duplicate destinations before moving anything.
+
+| Circuit | Current run | Target run |
+| --- | --- | --- |
+| Cortex and Full A1 | `recurrent` | `exp_connected` |
+| Full A1 | `recurrent_corrected` | `exp_connected_corrected` |
+| Full A1 | `ee_fading_corrected/<batch>` | `exp_ee_fading_corrected_<batch>` for each of the three batches listed above |
+| Thalamus | `recurrent_short`, `recurrent_long` | `exp_connected_10s`, `exp_connected_220s` respectively |
+| Thalamus | `individual_correction`, `median_correction` | `exp_feedback_correction`, `exp_static_correction` respectively |
+| Thalamus | `irem_ire_fading`, `irem_ti_fading` | `exp_fading_irem_ire`, `exp_fading_irem_ti` respectively |
+| All circuits | Every other network run | Prefix the existing name with `exp_` once |
+
+- [ ] Move each circuit CSV to `data/<circuit>/firing_rates.csv`. Sort by new run ID, population name (`pop_name`), then numeric seed. Compare every row against the mapped baseline, including windows, missing values and targets. Verify 5 cortex, 10 thalamus and 8 Full A1 runs.
+- [ ] Verify all 10,318 pairs by mapped path and checksum. Confirm the new raw tree is ignored and remove the obsolete ignore rule once the old raw directory is retired.
+
+### Stage 2 — Move code and update references
+
+- [ ] Move `model_code/` to `src/model/` and `analysis/` to `src/analysis/`. Use the existing examples as sources for stages 3 and 4. Update package imports, repository-root calculations, default paths, notebook imports and data references as files move.
+- [ ] Apply the stage 1 mapping to the four cortex and four thalamus preset keys, command arguments and all callers. Preserve biological terminology such as recurrent connections and historical JSON fields. Full A1 currently has a draft presets file. Keep the existing coverage.
+- [ ] Run `python -m src.model.run thalamus exp_feedback_correction --seed 1000` and the other seven mapped commands. Compare settings against stage 0 allowing only intended identifier and path changes. Verify referenced files exist and the command exits before network creation.
+
+### Stage 3 — Separate libraries and data preparation
+
+- [ ] Move the executable parts of `analysis/build_rate_tables.py`, `analysis/background_tuning/build_rate_grids.py` and `examples/background_tuning/fit_regions_and_select_rates.py` into the three target preparation modules. Keep reading, validation, calculations and statistics in `src/analysis/`. Preserve the standard-library-only CSV builders, explicit output overrides and grid directory option.
+- [ ] Split `analysis/boxplots.py`, `analysis/controller_traces.py` and `analysis/background_tuning/plot_maps.py` by responsibility. Move shared drawing and style code to `src/plotting/`. Extract reusable raster and rate trace drawing from the spike examples. Keep the local spike analyzer and existing calculation routines.
+- [ ] Verify the libraries can be imported without running commands or writing results. Check that paper and exploration commands can share the map routines and that output destinations are controlled by their callers.
+
+### Stage 4 — Assemble release commands
+
+- [ ] Build the figure modules from the current examples. Use IT5A maps for 2B–C, IT5A spikes for 2D, cortical boxplots for 2E, 3C and 4C, thalamic boxplots for 5D–E and Full A1 examples for 6A–C. Assign all six supplements by the eLife mapping above. Keep panel choices in the figure modules.
+- [ ] Preserve the existing 5 Hz contour in 2C, the missing seed 1003 as NaN in the 2E plotting input, the Hz median overlay in 5E and the distinct Full A1 batches for 6A, 6B–C and the supplements.
+- [ ] Implement individual panel selection, whole-figure commands and the package entry point using the same functions. Preserve existing custom plotting options. Move table assembly from `examples/tables/build_tables.py` to `src/paper_tables/build_tables.py` and keep the calculations from `analysis/manuscript_tables.py` in the analysis layer. Preserve individual table selection and the nA median check for Table S4.
+- [ ] Move the population map command to `src/exploration/`. Keep the subnet script and notebooks in the toolbox. Route their generated files to the exploration directories above. Retire superseded entry points after checking that all functions, documentation and examples have destinations.
+
+### Stage 5 — Regenerate and compare
+
+- [ ] Start with a fresh `demo_outputs/` after preserving previous results. Run all three preparation commands above. Compare rebuilt circuit tables and grids with the migrated references, including row order, keys and numeric fields. Repeat fitting and selection with `--grid-dir demo_outputs/data/background_tuning/firing_rate_grids`. Compare all 13 region outputs and selected rates with stage 0.
+- [ ] Run the full figure and table commands. Check the exact set of 17 PNGs and four CSVs in the output tree. Compare decoded image dimensions and pixels in the baseline environment, and compare table headers, row order and values. Investigate any difference before marking this complete.
+- [ ] Exercise the individual figure, panel, supplement and table selectors in fresh output locations or verify which files were rewritten. Check that each selection generates only the requested results.
+- [ ] Generate IT5B and TC maps. Run the subnet builder script and both demonstration notebooks using their migrated commands. Check the before/after JSON and Mermaid outputs and their destinations.
+
+### Stage 6 — Documentation and release verification
+
+- [ ] Update the root README, data guide, module guides, notebook instructions and links. Consolidate rate-table and raw-run documentation in `data/README.md`. Document dependencies, optional raw inputs, defaults, selectors and output paths. Index all 17 PNGs and Tables S4–S7 using the publication labels above.
+- [ ] Search release code and documentation for obsolete imports, paths, run IDs and old supplement labels. Check links and commands from the repository root. Keep historical development notes as records of the earlier layout.
+- [ ] Test a clean copy of the intended release files with no ignored data, old modules or prior outputs. Run `python -m src.paper_figures` and `python -m src.paper_tables.build_tables` there. Verify all 21 results against stage 5 and confirm default commands leave distributed inputs intact.
+- [ ] Review the Git diff, run `git diff --check` and verify ignored files and tracked data. Record the final counts, comparisons and any outstanding work here. Prepare Zenodo archives in a later release task.
