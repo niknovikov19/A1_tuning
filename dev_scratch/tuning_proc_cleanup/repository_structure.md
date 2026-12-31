@@ -443,7 +443,7 @@ Keep accurate existing passages. Explain each topic once and link to it from the
 
 #### 6A — Highest priority before submission: documentation for reproducing the paper
 
-- [ ] **Rewrite the opening of `README.md` and add a self-contained quick start.**
+- [x] **Rewrite the opening of `README.md` and add a self-contained quick start.**
 
   The opening must identify the study and state which results the repository can generate from the supplied data. The quick start must give the tested Python version, installation steps for the packages needed by the two commands below, and the directory from which the reader should run them. State that both commands work with the data included in the repository. A reader must be able to generate the results without consulting another guide or downloading raw simulations.
 
@@ -454,7 +454,7 @@ Keep accurate existing passages. Explain each topic once and link to it from the
 
   After the quick start, link to the figure and table indexes, dataset descriptions, data preparation instructions, exploration examples and model guide.
 
-- [ ] **Expand the index in `src/paper_figures/README.md` to 17 rows, one for each generated PNG.**
+- [x] **Expand the index in `src/paper_figures/README.md` to 17 rows, one for each generated PNG.**
 
   Each row must give the paper panel or supplement label, what the image shows, a link to the Python module, links to the input files or dataset descriptions, the selector and the full PNG filename. Above the index, show how to generate a single panel using `python -m src.paper_figures.fig2 fig2c`. Explain how the selector in each row can be used with the package command. Use the publication labels listed earlier in this plan.
 
@@ -468,19 +468,21 @@ Keep accurate existing passages. Explain each topic once and link to it from the
   | Spike rasters and firing-rate traces | `spike_traces.md` | Source experiment, seed, time window and units for each panel. |
   | Controller traces | `controller_traces.md` | Source experiment, seed, recorded quantities and units. |
 
-- [ ] **Complete the four-row index in `src/paper_tables/README.md` for Tables S4–S7.**
+- [x] **Complete the four-row index in `src/paper_tables/README.md` for Tables S4–S7.**
 
   Each row must identify the publication table, the quantities reported, linked inputs, selector and output CSV filename. Link to `build_tables.py` once above the index and show how to generate a single table with `python -m src.paper_tables.build_tables s4`. Retain the existing descriptions of column mappings, experiment IDs, time windows, statistics, units and rounding.
 
-- [ ] **Consolidate dataset descriptions in `data/README.md`.**
+- [x] **Consolidate dataset descriptions in `data/README.md`.**
 
   The guide must distinguish files supplied in Git, optional raw JSON pairs and datasets readers can regenerate. For each dataset family, specify its path, source experiment or scan, essential fields and units, and the scripts or results that use it. Include a worked example matching a circuit, experiment ID and seed to a recording and its firing-rate table. Identify spike exports, controller traces and input corrections as supplied inputs to this release.
 
   Merge the relevant information from `data/rate_tables/README.md` and the local raw-run READMEs under `data/sim_outputs_raw/`. Update incoming links before retiring `data/rate_tables/README.md`. Link to `sim_params/README.md` for the five shared inputs and to the preparation guide for commands.
 
-- [ ] **Create `src/data_preparation/README.md`.**
+- [x] **Create `src/data_preparation/README.md`.**
 
   Include a table with one row for each module, `build_rate_tables`, `build_rate_grids` and `fit_regions_and_select_rates`. Give the required inputs, dependencies, complete command from the repository root and default output paths. Explain which commands require paired JSONs and where readers must place them. Show how to fit regions and select rates using the supplied grids, then how to repeat that step with `--grid-dir demo_outputs/data/background_tuning/firing_rate_grids`. Leave archive contents and download instructions for the Stage 7 discussion.
+
+Verified the figure and table indexes against the 17 PNGs and four CSVs from Stage 5. Checked the links and heading anchors in the edited guides and matched the IT5A seed-1000 example against its CSV row and saved JSON pair.
 
 #### 6B — Second priority before submission: short guides to existing code
 

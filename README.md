@@ -1,5 +1,31 @@
 # A1 tuning
 
+This repository accompanies the study of firing-rate tuning in a model of primary auditory cortex (A1) and its thalamic circuitry. The experiments use surrogate inputs, gradual restoration of recurrent connections, and feedback correction of thalamic input. The supplied data reproduce 17 figure panels and supplements and four supplementary tables from the paper.
+
+## Quick start
+
+Open a terminal in the repository directory that contains this README, `src/` and `data/`. The reproduction commands were tested with Python 3.10.14. With Python 3.10 active, install the figure dependencies and run the two commands.
+
+```sh
+python -m pip install numpy==1.26.4 scipy==1.15.1 matplotlib==3.9.0
+python -m src.paper_figures
+python -m src.paper_tables.build_tables
+```
+
+| Command | Output |
+| --- | --- |
+| `python -m src.paper_figures` | 17 PNG files in `demo_outputs/paper_figures/` |
+| `python -m src.paper_tables.build_tables` | Four CSV files in `demo_outputs/paper_tables/` |
+
+Both commands read the files included under `data/`. You can run them immediately after installing the packages. The included datasets are ready to use. To render figures on a machine without a display, set the environment variable `MPLBACKEND` to `Agg` before running the figure command.
+
+## Guides
+
+- [Paper figure index](src/paper_figures/README.md) and [paper table index](src/paper_tables/README.md) list the inputs, selectors and output filenames for each result.
+- [Dataset guide](data/README.md) describes the supplied files and their source experiments. [Data preparation](src/data_preparation/README.md) shows how to rebuild circuit firing-rate tables, scan grids and background tuning results.
+- [Population maps](src/exploration/background_tuning.md) and [custom rate comparisons](src/exploration/boxplots.md) show how to reuse the plotting code.
+- [Model guide](src/model/README.md) explains the experiment settings, surrogate inputs, fader and controller.
+
 ## REPOSITORY RULE FOR ALL ANALYSIS SCRIPTS AND EXAMPLES
 
 **READ REFERENCE DATA FROM `data/`. WRITE GENERATED RESULTS TO `demo_outputs/` BY DEFAULT.**
@@ -9,62 +35,27 @@ Every new script must follow this layout. Mirror each reference file's relative 
 ```text
 A1_tuning/
 |-- src/
-|   |-- analysis/                   Reusable data loading and calculations
-|   |-- plotting/                   Reusable drawing functions
-|   |-- data_preparation/           Commands to rebuild intermediate datasets
-|   |-- paper_figures/              Figure and panel commands
-|   |-- paper_tables/               Manuscript table commands
-|   |-- exploration/                Custom analyses
-|   `-- model/                      Experiment settings, subnet builder and configuration drafts
+|   |-- analysis/                    Reusable data loading and calculations
+|   |-- plotting/                    Reusable drawing functions
+|   |-- data_preparation/            Commands to rebuild intermediate datasets
+|   |-- paper_figures/               Figure and panel commands
+|   |-- paper_tables/                Manuscript table commands
+|   |-- exploration/                 Custom analyses
+|   `-- model/                       Experiment settings, subnet builder and configuration drafts
 |-- data/
-|   |-- sim_params/                 Shared simulation inputs and population targets
-|   |-- cortex/                     Firing rates and IT5A spikes
-|   |-- thalamus/                   Firing rates, input corrections and controller traces
-|   |-- full_a1/                    Firing rates and full A1 spikes
+|   |-- sim_params/                  Shared simulation inputs and population targets
+|   |-- cortex/                      Firing rates and IT5A spikes
+|   |-- thalamus/                    Firing rates, input corrections and controller traces
+|   |-- full_a1/                     Firing rates and full A1 spikes
 |   |-- background_tuning/
-|   |   |-- firing_rate_grids/             Tracked reference grids
-|   |   |-- fine_scan_regions/            Fitted regions for the fine scan
-|   |   `-- selected_input_rates/           Selected background rates
-|   |-- sim_outputs_raw/                Extracted source JSONs (ignored)
-|   `-- _temp/                      Archives and temporary development files (ignored)
-|-- demo_outputs/                   Default destination for generated results (ignored)
-|   |-- data/                       Rebuilt datasets, arranged as under data/
-|   |-- paper_figures/              Paper panels and supplements
-|   |-- paper_tables/               Tables S4–S7
-|   `-- exploration/                Population maps, custom boxplots and subnet builder demos
-|-- dev_scratch/                    Development notes and utilities
-|-- doc/                            Project documentation
-`-- _legacy/                        Retired code and data (ignored)
+|   |   |-- firing_rate_grids/       Tracked reference grids
+|   |   |-- fine_scan_regions/       Fitted regions for the fine scan
+|   |   `-- selected_input_rates/    Selected background rates
+|   |-- sim_outputs_raw/             Extracted source JSONs (ignored)
+|   `-- _temp/                       Archives and temporary development files (ignored)
+`-- demo_outputs/                    Default destination for generated results (ignored)
+    |-- data/                        Rebuilt datasets, arranged as under data/
+    |-- paper_figures/               Paper panels and supplements
+    |-- paper_tables/                Tables S4–S7
+    `-- exploration/                 Population maps, custom boxplots and subnet builder demos
 ```
-
-## Reproduce paper figures and tables
-
-Run both commands from the repository root. The distributed inputs under `data/` suffice.
-
-```sh
-python -m src.paper_figures
-python -m src.paper_tables.build_tables
-```
-
-See the [paper figure guide](src/paper_figures/README.md) and [paper table guide](src/paper_tables/README.md) for dependencies and selectors.
-
-## Reproduce the five reference CSVs
-
-The reference CSVs are ready to use after checkout. To rebuild them, follow the [source data instructions](data/README.md#regenerate-the-csvs) and run both commands from the repository root with Python 3. The builders use only the standard library.
-
-```sh
-python -m src.data_preparation.build_rate_tables
-python -m src.data_preparation.build_rate_grids
-```
-
-For example, compare `demo_outputs/data/cortex/firing_rates.csv` with `data/cortex/firing_rates.csv`. The other four files follow the same rule.
-
-## Reproduce the background-tuning maps and input rates
-
-The Figure 2 map functions and numerical command use the tracked CSV grids to compute regions and select input rates. The [background-tuning guide](src/exploration/background_tuning.md) also shows how to generate maps for any scanned population.
-
-## Inspect experiment settings
-
-Use the settings command to see the population selections, input parameters and seeds for Figs. 3C, 4C and 5D. Follow the [experiment configuration guide](src/model/exp_configs/README.md).
-
-See the [subnet builder examples](src/model/subnet_builder/README.md) to inspect surrogate connection rules and generate before and after diagrams.

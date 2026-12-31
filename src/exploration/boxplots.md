@@ -39,7 +39,7 @@ The six error panels use `rate_error = rate - target_rate` in Hz. Each of their 
 
 The PNGs reproduce the rate axes as standalone figures, with margins and typography adjusted for that layout. Fig. 6A uses colors matched to the artwork.
 
-Fig. 5E uses `z_per_job` from `data/thalamus/exp_feedback_correction/input_corrections.json`. Green points show individual realizations, green boxes summarize their distributions, and each red mark is the population median on the same scale. The manuscript panel labels the axis “Correction” and hides numeric tick labels. The underlying controller output `z` is in Hz, with `I = 0.005 × z` in nA.
+Fig. 5E uses `z_per_job` from `data/thalamus/exp_feedback_correction/input_corrections.json`. Green points show individual realizations, green boxes summarize their distributions, and each red mark is the population median on the same scale. The manuscript panel labels the axis “Correction” and hides numeric tick labels. The underlying controller output `z` is in Hz. [Table S4](../paper_tables/README.md#table-s4) reports physical input currents from `I_per_job` in nA, using `I = 0.005 × z`.
 
 ## Make a custom comparison
 

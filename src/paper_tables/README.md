@@ -1,23 +1,20 @@
 # Reproduce supplementary Tables S4–S7
 
-Run the commands from the repository root with Python 3.8 or newer. The commands use the standard library and the files tracked under `data/`.
+Run the [table builder](build_tables.py) from the repository root with Python 3.8 or newer. It uses the standard library and the supplied files under `data/`.
 
 ```sh
 python -m src.paper_tables.build_tables
 python -m src.paper_tables.build_tables s4
-python -m src.paper_tables.build_tables s5
-python -m src.paper_tables.build_tables s6
-python -m src.paper_tables.build_tables s7
 ```
 
-The first command generates all four tables. Pass a table name to generate its CSV alone or use `--help` for the command syntax. Each run prints the paths it writes. Rerunning a command replaces the corresponding files under `demo_outputs/paper_tables/`.
+The first command generates all four tables. The second generates Table S4 alone. To generate a different table, replace `s4` with its selector from the index. Each command prints the paths it writes. Rerunning a command replaces the corresponding files under `demo_outputs/paper_tables/`.
 
-| Table | Output under `demo_outputs/paper_tables/` | Population rows | Tracked inputs |
-| --- | --- | ---: | --- |
-| S4 | `table_s4.csv` | 7 | [Current correction export](../../data/thalamus/exp_feedback_correction/input_corrections.json) |
-| S5 | `table_s5.csv` | 36 | [Cortex](../../data/cortex/firing_rates.csv) and [full A1](../../data/full_a1/firing_rates.csv) rate tables |
-| S6 | `table_s6.csv` | 7 | [Thalamus](../../data/thalamus/firing_rates.csv) and [full A1](../../data/full_a1/firing_rates.csv) rate tables |
-| S7 | `table_s7.csv` | 43 | [Coarse scan](../../data/background_tuning/firing_rate_grids/coarse_scan.csv) and [13 saved region files](../../data/background_tuning/fine_scan_regions/) |
+| Publication table | Quantities reported | Supplied inputs | Selector | CSV filename | Population rows |
+| --- | --- | --- | --- | --- | ---: |
+| Table S4 | Median, mean and standard deviation of learned thalamic input currents | [Input corrections](../../data/thalamus/exp_feedback_correction/input_corrections.json) | `s4` | `table_s4.csv` | 7 |
+| Table S5 | Cortical firing-rate targets and mean ± SD of signed errors in isolated cortex and full A1 | [Cortex rates](../../data/cortex/firing_rates.csv), [full A1 rates](../../data/full_a1/firing_rates.csv) | `s5` | `table_s5.csv` | 36 |
+| Table S6 | Thalamic firing-rate targets and mean ± SD of signed errors in isolated thalamus and full A1 | [Thalamus rates](../../data/thalamus/firing_rates.csv), [full A1 rates](../../data/full_a1/firing_rates.csv) | `s6` | `table_s6.csv` | 7 |
+| Table S7 | Coarse scan maxima and fitted fine-scan region parameters | [Coarse grid](../../data/background_tuning/firing_rate_grids/coarse_scan.csv), [13 saved region files](../../data/background_tuning/fine_scan_regions/) | `s7` | `table_s7.csv` | 43 |
 
 Each CSV has a single header and one row per population, in manuscript order. The population column is `pop_name`.
 

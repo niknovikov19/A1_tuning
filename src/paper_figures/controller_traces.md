@@ -9,7 +9,7 @@ python -m src.paper_figures.fig5_s3
 
 The commands write `fig5_s2.png` (Figure 5—figure supplement 2, TC, HTC and TCM) and `fig5_s3.png` (Figure 5—figure supplement 3, TI, IRE, TIM and IREM) to `demo_outputs/paper_figures/`. Set `MPLBACKEND=Agg` for headless rendering.
 
-The inputs are seven [population CSVs](../../data/thalamus/exp_feedback_correction/controller_traces_seed_1000/) from seed 1000 of the isolated-thalamus controller run. Each contains 8,801 recorded samples from 0 to 220 s at a nominal interval of 25 ms. `time_ms` is the recorded time in milliseconds. The four signal columns are in Hz.
+The inputs are seven [population CSVs](../../data/thalamus/exp_feedback_correction/controller_traces_seed_1000/) from seed 1000 of the isolated-thalamus experiment `exp_feedback_correction`. Each contains 8,801 recorded samples from 0 to 220 s at a nominal interval of 25 ms. `time_ms` is the recorded time in milliseconds. The four signal columns are in Hz.
 
 | Column | Recorded signal |
 | --- | --- |
