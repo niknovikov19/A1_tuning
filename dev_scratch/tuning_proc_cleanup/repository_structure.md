@@ -421,10 +421,19 @@ The baseline is in the Git-ignored directory `data/_temp/repository_structure_ba
 
 ### Stage 5 — Regenerate and compare
 
-- [ ] Start with a fresh `demo_outputs/` after preserving previous results. Run all three preparation commands above. Compare rebuilt circuit tables and grids with the migrated references, including row order, keys and numeric fields. Repeat fitting and selection with `--grid-dir demo_outputs/data/background_tuning/firing_rate_grids`. Compare all 13 region outputs and selected rates with stage 0.
-- [ ] Run the full figure and table commands. Check the exact set of 17 PNGs and four CSVs in the output tree. Compare decoded image dimensions and pixels in the baseline environment, and compare table headers, row order and values. Investigate any difference before marking this complete.
-- [ ] Exercise the individual figure, panel, supplement and table selectors in fresh output locations or verify which files were rewritten. Check that each selection generates only the requested results.
-- [ ] Generate IT5B and TC maps. Run the subnet builder script and both demonstration notebooks using their migrated commands. Check the before/after JSON and Mermaid outputs and their destinations.
+- [x] Start with a fresh `demo_outputs/` after preserving previous results. Run all three preparation commands above. Compare rebuilt circuit tables and grids with the migrated references, including row order, keys and numeric fields. Repeat fitting and selection with `--grid-dir demo_outputs/data/background_tuning/firing_rate_grids`. Compare all 13 region outputs and selected rates with stage 0.
+- [x] Run the full figure and table commands. Check the exact set of 17 PNGs and four CSVs in the output tree. Compare decoded image dimensions and pixels in the baseline environment, and compare table headers, row order and values. Investigate any difference before marking this complete.
+- [x] Exercise the individual figure, panel, supplement and table selectors in fresh output locations or verify which files were rewritten. Check that each selection generates only the requested results.
+- [x] Generate IT5B and TC maps. Run the subnet builder script and both demonstration notebooks using their migrated commands. Check the before/after JSON and Mermaid outputs and their destinations.
+
+#### Stage 5 results
+
+- Preserved the previous output tree at `data/_temp/repository_structure_stage_5/previous_demo_outputs/`. Rebuilt the three circuit CSVs from raw JSONs and matched their headers and every row against the migrated data (2,664 cortex, 1,050 thalamus and 4,644 Full A1 rows). Both rebuilt grids matched the migrated headers and rows (17,200 coarse and 14,289 fine).
+- Ran region fitting and rate selection with both the distributed grids and the rebuilt grids. In both runs all 13 region JSONs matched Stage 0 by content, and all 43 selected-rate rows matched Stage 0 in order and value. The population, target rate and two selected input rates also matched the distributed historical table.
+
+- Regenerated the exact set of 17 paper PNGs and four CSVs in the fresh default output tree. The PNG dimensions and decoded RGBA hashes matched Stage 0. The CSV headers, row counts and byte hashes also matched.
+- Verified that the whole Figure 2 command, the Figure 2C module selector with an explicit grid directory, the package Figure 2E selector, the standalone Figure 5 supplement 2 command and the Table S4 selector rewrote only their expected files. All 21 paper artifacts still matched Stage 0 after these checks.
+- Generated the IT5B and TC maps in `demo_outputs/exploration/population_maps/`. Ran the subnet builder script and executed both notebooks with the documented nbconvert commands. Verified the before and after JSON dictionaries and Mermaid diagrams, and both executed notebooks in their documented output directories.
 
 ### Stage 6 — Documentation and release verification
 
