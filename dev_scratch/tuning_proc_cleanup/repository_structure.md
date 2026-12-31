@@ -330,11 +330,21 @@ Preserve the analysis algorithms, model behavior, parameters, units, plot appear
 
 ### Stage 0 — Capture the baseline
 
-- [ ] Record the starting Git revision, local changes, Python environment and package versions. Protect existing work. Save baseline artifacts in a fresh ignored directory under `data/_temp/` outside the trees being moved.
-- [ ] Inventory `inputs/`, tracked data and local `data/sim_outputs/`. Record relative paths, sizes and checksums. Pair configs and results by circuit and run or scan and group, then job ID. Verify 332 network pairs across 23 runs, 5,200 coarse pairs and 4,786 fine pairs across 13 groups each. Resolve any mismatch before moving files.
-- [ ] Save the three rate tables, two grids and the results of the current region fitting and rate selection command. Record any existing differences between regenerated and distributed data. Use the historical selected-input CSV only for the fields reproduced by the command.
-- [ ] Preserve existing demo files before running commands that overwrite them. Run the current modules under `examples/{background_tuning,boxplots,spike_traces,controller_traces,tables}/` using their local guides. Include IT5A maps, both spike scripts and all three boxplot scripts. Capture 17 paper PNGs and four table CSVs from fresh runs. Use the supplement mapping above for comparisons, including the old `figS5.png` and `figS6.png` spellings.
-- [ ] Capture settings from `python -m model_code.run <circuit> <run_key> --seed 1000` for each of the eight conditions in `model_code/exp_configs/README.md`. Record the existing subnet demonstration commands from `model_code/subnet_builder/README.md`.
+- [x] Record the starting Git revision, local changes, Python environment and package versions. Protect existing work. Save baseline artifacts in a fresh ignored directory under `data/_temp/` outside the trees being moved.
+- [x] Inventory `inputs/`, tracked data and local `data/sim_outputs/`. Record relative paths, sizes and checksums. Pair configs and results by circuit and run or scan and group, then job ID. Verify 332 network pairs across 23 runs, 5,200 coarse pairs and 4,786 fine pairs across 13 groups each. Resolve any mismatch before moving files.
+- [x] Save the three rate tables, two grids and the results of the current region fitting and rate selection command. Record any existing differences between regenerated and distributed data. Use the historical selected-input CSV only for the fields reproduced by the command.
+- [x] Preserve existing demo files before running commands that overwrite them. Run the current modules under `examples/{background_tuning,boxplots,spike_traces,controller_traces,tables}/` using their local guides. Include IT5A maps, both spike scripts and all three boxplot scripts. Capture 17 paper PNGs and four table CSVs from fresh runs. Use the supplement mapping above for comparisons, including the old `figS5.png` and `figS6.png` spellings.
+- [x] Capture settings from `python -m model_code.run <circuit> <run_key> --seed 1000` for each of the eight conditions in `model_code/exp_configs/README.md`. Record the existing subnet demonstration commands from `model_code/subnet_builder/README.md`.
+
+#### Stage 0 results
+
+The baseline is in the Git-ignored directory `data/_temp/repository_structure_baseline_f74fe41/`. Use its `checkout/demo_outputs/` as the reference for Stage 5. The generated files and their logs came from an isolated copy of the starting checkout. All 56 preexisting demo files matched the backup in `previous_demo_outputs/` by SHA-256.
+
+- `starting_state.json` records the clean starting revision `f74fe41c432ae278a1207a22f12ab081dfbd47d2` and the installed packages. Use the existing `netpyne_batch` environment with Python 3.10.14, NumPy 1.26.4, SciPy 1.15.1 and Matplotlib 3.9.0 with the Agg backend for figure comparisons.
+- `inputs.csv`, `tracked_data.csv` and `raw_files.csv` record each path, size and SHA-256. `pairs.csv` and `inventory_summary.json` record 74 cortex pairs across five runs, 150 thalamus pairs across ten runs, 108 Full A1 pairs across eight runs, 5,200 coarse pairs across 13 groups and 4,786 fine pairs across 13 groups. The raw inventory also includes three readme files.
+- `data_comparison.json` records exact CSV header and row matches for all three rate tables and both grids. All 13 fitted region JSONs match by content. The 43 selected-rate rows match the historical input table on population, target rate, excitatory input rate and inhibitory input rate.
+- `paper_artifacts.json` maps the 17 original PNG paths to their target names and records image dimensions and decoded RGBA hashes. It also records the four table headers, row counts and SHA-256 hashes.
+- `settings/` contains the eight seed-1000 JSONs. The absolute target-rate path in each JSON points into the baseline checkout. `subnet_commands.txt` records the three commands from the subnet builder guide.
 
 ### Stage 1 — Migrate data
 
