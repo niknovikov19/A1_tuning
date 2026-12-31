@@ -1,4 +1,4 @@
-﻿# Repository structure plan
+# Repository structure plan
 
 ## Data
 
@@ -332,9 +332,9 @@ demo_outputs/
 
 ### Instructions for the implementing agent
 
-Work through stages 0–6 in order. Each checkbox describes a one-time migration or verification task. Mark it in this file as soon as the check passes. Record the evidence and any unresolved discrepancy under the relevant stage. The target trees, responsibilities and commands above define the behavior of the released code. Keep migration helpers and comparison reports in ignored scratch space.
+Follow stages 0–9 in order, observing the discussion and handoff points in stages 7–9. Tick each checkbox when its task is complete. Record the evidence and any unresolved discrepancy under the relevant stage. The target trees, responsibilities and commands above define the behavior of the released code. Keep migration helpers and comparison reports in ignored scratch space.
 
-Preserve the analysis algorithms, model behavior, parameters, units, plot appearance and existing user options. Limit refactoring to moving code, sharing repeated logic, updating names, paths and imports, and implementing the entry points above. Leave model completion, simulation runs, new data extraction, archive creation and Zenodo publication for separate work. Stop and ask the user if a source is missing, a mapping is ambiguous, a destination conflicts with existing data or a result changes unexpectedly.
+Preserve the analysis algorithms, model behavior, parameters, units, plot appearance and existing user options. Limit refactoring to moving code, sharing repeated logic, updating names, paths and imports, and implementing the entry points above. Leave model completion, simulation runs, new data extraction, archive creation and Zenodo publication outside stages 0–6. Stop and ask the user if a source is missing, a mapping is ambiguous, a destination conflicts with existing data or a result changes unexpectedly.
 
 ### Stage 0 — Capture the baseline
 
@@ -435,9 +435,98 @@ The baseline is in the Git-ignored directory `data/_temp/repository_structure_ba
 - Verified that the whole Figure 2 command, the Figure 2C module selector with an explicit grid directory, the package Figure 2E selector, the standalone Figure 5 supplement 2 command and the Table S4 selector rewrote only their expected files. All 21 paper artifacts still matched Stage 0 after these checks.
 - Generated the IT5B and TC maps in `demo_outputs/exploration/population_maps/`. Ran the subnet builder script and executed both notebooks with the documented nbconvert commands. Verified the before and after JSON dictionaries and Mermaid diagrams, and both executed notebooks in their documented output directories.
 
-### Stage 6 — Documentation and release verification
+### Stage 6 — Documentation
 
-- [ ] Update the root README, data guide, module guides, notebook instructions and links. Consolidate rate-table and raw-run documentation in `data/README.md`. Document dependencies, optional raw inputs, defaults, selectors and output paths. Index all 17 PNGs and Tables S4–S7 using the publication labels above.
-- [ ] Search release code and documentation for obsolete imports, paths, run IDs and old supplement labels. Check links and commands from the repository root. Keep historical development notes as records of the earlier layout.
-- [ ] Test a clean copy of the intended release files with no ignored data, old modules or prior outputs. Run `python -m src.paper_figures` and `python -m src.paper_tables.build_tables` there. Verify all 21 results against stage 5 and confirm default commands leave distributed inputs intact.
-- [ ] Review the Git diff, run `git diff --check` and verify ignored files and tracked data. Record the final counts, comparisons and any outstanding work here. Prepare Zenodo archives in a later release task.
+**Instructions for the agent writing the documentation.** Complete 6A, 6B and 6C in order before submission. Each checkbox in 6A and 6B names a file to edit or create. The text below it specifies what the finished English document must tell the reader. Commands in those sections are examples to include in the guides. The agent will run the reproduction commands in Stage 8.
+
+Keep accurate existing passages. Explain each topic once and link to it from the other guides. Assume the reader has the paper. Limit edits to documentation and notebook instructions. If an example would require new code or data, record the gap in this plan and ask the user before expanding the scope.
+
+#### 6A — Highest priority before submission: documentation for reproducing the paper
+
+- [ ] **Rewrite the opening of `README.md` and add a self-contained quick start.**
+
+  The opening must identify the study and state which results the repository can generate from the supplied data. The quick start must give the tested Python version, installation steps for the packages needed by the two commands below, and the directory from which the reader should run them. State that both commands work with the data included in the repository. A reader must be able to generate the results without consulting another guide or downloading raw simulations.
+
+  | Command to print in the quick start | Expected output |
+  | --- | --- |
+  | `python -m src.paper_figures` | 17 PNG files in `demo_outputs/paper_figures/` |
+  | `python -m src.paper_tables.build_tables` | Four CSV files in `demo_outputs/paper_tables/` |
+
+  After the quick start, link to the figure and table indexes, dataset descriptions, data preparation instructions, exploration examples and model guide.
+
+- [ ] **Expand the index in `src/paper_figures/README.md` to 17 rows, one for each generated PNG.**
+
+  Each row must give the paper panel or supplement label, what the image shows, a link to the Python module, links to the input files or dataset descriptions, the selector and the full PNG filename. Above the index, show how to generate a single panel using `python -m src.paper_figures.fig2 fig2c`. Explain how the selector in each row can be used with the package command. Use the publication labels listed earlier in this plan.
+
+  Link the relevant rows to the existing explanations below. Verify the following details against the implementation and retain them in the linked guides.
+
+  | Index row | Guide relative to `src/paper_figures/` | Information the reader needs |
+  | --- | --- | --- |
+  | Fig. 2C | `../exploration/background_tuning.md` | How the 5 Hz target determines the contour and selected point. Preserve the distinction between the settings used for input selection and the estimated contour in the manuscript image. |
+  | Fig. 2E | `../exploration/boxplots.md` | Seed 1003 has a missing value. Explain how the plotting code handles `NaN` and why 14 observations contribute to the statistics. |
+  | Fig. 5E | `../exploration/boxplots.md` | The green points show individual controller outputs and the red marks show population medians. Both use the same scale, `z` in Hz. Explain the conversion to input current in nA used for Table S4. |
+  | Spike rasters and firing-rate traces | `spike_traces.md` | Source experiment, seed, time window and units for each panel. |
+  | Controller traces | `controller_traces.md` | Source experiment, seed, recorded quantities and units. |
+
+- [ ] **Complete the four-row index in `src/paper_tables/README.md` for Tables S4–S7.**
+
+  Each row must identify the publication table, the quantities reported, linked inputs, selector and output CSV filename. Link to `build_tables.py` once above the index and show how to generate a single table with `python -m src.paper_tables.build_tables s4`. Retain the existing descriptions of column mappings, experiment IDs, time windows, statistics, units and rounding.
+
+- [ ] **Consolidate dataset descriptions in `data/README.md`.**
+
+  The guide must distinguish files supplied in Git, optional raw JSON pairs and datasets readers can regenerate. For each dataset family, specify its path, source experiment or scan, essential fields and units, and the scripts or results that use it. Include a worked example matching a circuit, experiment ID and seed to a recording and its firing-rate table. Identify spike exports, controller traces and input corrections as supplied inputs to this release.
+
+  Merge the relevant information from `data/rate_tables/README.md` and the local raw-run READMEs under `data/sim_outputs_raw/`. Update incoming links before retiring `data/rate_tables/README.md`. Link to `sim_params/README.md` for the five shared inputs and to the preparation guide for commands.
+
+- [ ] **Create `src/data_preparation/README.md`.**
+
+  Include a table with one row for each module, `build_rate_tables`, `build_rate_grids` and `fit_regions_and_select_rates`. Give the required inputs, dependencies, complete command from the repository root and default output paths. Explain which commands require paired JSONs and where readers must place them. Show how to fit regions and select rates using the supplied grids, then how to repeat that step with `--grid-dir demo_outputs/data/background_tuning/firing_rate_grids`. Leave archive contents and download instructions for the Stage 7 discussion.
+
+#### 6B — Second priority before submission: short guides to existing code
+
+- [ ] **Update `src/model/README.md`.** Write one short walkthrough linking the experiment configuration and runner to the Python functions that construct surrogate inputs and connect the fader and controller. Link to the corresponding MOD files. Identify the model-specific assumptions, runnable examples, simulation stubs and steps that require the full model.
+- [ ] **Update `src/model/exp_configs/README.md`.** Map the documented presets to circuit and experiment IDs in the data guide. Include one command for inspecting a preset and describe the settings it prints.
+- [ ] **Create `src/exploration/README.md` as a short index.** Link to the existing population-map example in `background_tuning.md` and rate-comparison example in `boxplots.md`. In each topic guide, identify which arguments readers can change and where the example saves its output or how to request a saved plot.
+- [ ] **Review `src/model/subnet_builder/README.md` and the demonstration notebooks.** Correct the prerequisites, command paths and output locations where needed. Explain which files show the network before and after the transformation. Link to the demonstration from the model guide.
+
+#### 6C — Checks the documentation agent must perform before submission
+
+- [ ] Compare the two indexes with the Stage 5 output inventory. Verify that every PNG and CSV appears exactly once in its index. Check the documented commands, selectors, defaults and notebook paths against the source files.
+- [ ] Starting at the root README, follow the links to Fig. 5E and Table S4. Verify that both paths lead to the correction data and the respective scripts. Follow the data guide links for a raw background scan through grid construction, region fitting and input selection.
+- [ ] Search public code and guides for obsolete imports, paths, run IDs, supplement labels and references to `dev_scratch/`. Move essential reader instructions into the public guides and correct links. Preserve the internal notes. Record any required code changes separately. Review the documentation diff and run `git diff --check`.
+
+#### Optional work after submission
+
+These items are outside Stage 6. The user will decide which to pursue based on reader feedback.
+
+- [ ] Add data-flow or model wiring diagrams.
+- [ ] Expand examples for custom comparisons, spike loading and correction analysis. Document additional data fields or Python functions requested by readers.
+- [ ] Write a tutorial on integrating the surrogate input builder, fader and controller into another model.
+
+### Stage 7 — Agree on release contents and prepare the export
+
+Discuss the following decisions with the user before implementation. Record the answers here and wait for agreement before writing the exporter, adding release files or building archives.
+
+- [ ] Agree on the exact list of public paths. Start with `README.md`, `.gitignore`, `src/` and the distributed files under `data/`. Review the ignore rules for generated outputs and caches.
+- [ ] Review attribution and existing license notices for bundled code. Agree on licensing, a minimal way to specify dependencies and whether a citation file is useful.
+- [ ] Agree on the Zenodo datasets, archive layout, preparation steps and who will handle each step. The two archives proposed above are an option for discussion. Record the agreed archive tasks before proceeding.
+- [ ] Agree on the export command, source commit selection and how to handle subsequent releases. The user will create an empty local directory outside the working repository and provide its path for Stage 8.
+
+**Exporter requirements after agreement**
+
+- [ ] The agent will implement `dev_scratch/export_release.py` in the working repository. The script must read the approved paths directly from a specified Git commit, preserve relative paths and write only to the supplied empty directory. It must stop if the destination is missing, nonempty or inside the working repository.
+- [ ] The script must exclude Git history and metadata, `dev_scratch/`, raw simulation outputs, scratch files, prior results and caches. It must leave Git initialization, commits, remote configuration and publishing to the user. Keep the exporter and all verification records in the working repository.
+
+### Stage 8 — Export and verify locally
+
+One-time tasks for the agent after the user supplies the destination. Keep the user's folder ready for Git initialization.
+
+- [ ] Run the exporter into the user's folder. Compare the paths and file contents with the approved snapshot. Record the source commit here.
+- [ ] Make a temporary copy of that export in a separate clean location outside both source trees. Verify that the copy matches the export. From its root run `python -m src.paper_figures` and `python -m src.paper_tables.build_tables` using only distributed inputs. Keep logs, caches and comparison reports outside the user's folder.
+- [ ] Compare all 17 PNGs by dimensions and decoded RGBA pixels and all four CSVs byte for byte with Stage 5. Confirm the commands preserved the distributed inputs. Record counts and discrepancies here. Stop and ask the user if any comparison fails.
+- [ ] Remove the agent-created temporary verification copy after checking its path. Recheck the user's folder against the approved snapshot, including hidden files. It must contain only release files, with no generated outputs, logs, caches or agent artifacts.
+
+### Stage 9 — Publication by the user
+
+- [ ] The user will create a fresh repository under the laboratory account, initialize Git in the verified folder, connect it to the remote and publish the snapshot with a new history.
+- [ ] The user will coordinate the agreed Zenodo publication, release version and manuscript links. Record the correspondence between the working commit, public commit or tag and dataset version in these internal notes.
