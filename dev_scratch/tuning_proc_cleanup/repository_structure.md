@@ -348,9 +348,9 @@ The baseline is in the Git-ignored directory `data/_temp/repository_structure_ba
 
 ### Stage 1 — Migrate data
 
-- [ ] Add `/data/sim_outputs_raw/` to `.gitignore` before moving JSONs. Keep the old ignore rule until the move is verified. Preserve ignored scratch and demo files. Check that Git tracks no raw jobs.
-- [ ] Move shared inputs, the two spike exports, seven controller traces, correction JSON and background datasets to the exact paths in the target release tree. Preserve their bytes. Keep the feedback export with the experiment that produced it.
-- [ ] Move the raw scan directories and network runs. Apply the mapping below within each circuit to raw directories, prepared experiment directories and the CSV `run` column. Preserve raw JSON contents and job filenames. Check for duplicate destinations before moving anything.
+- [x] Add `/data/sim_outputs_raw/` to `.gitignore` before moving JSONs. Keep the old ignore rule until the move is verified. Preserve ignored scratch and demo files. Check that Git tracks no raw jobs.
+- [x] Move shared inputs, the two spike exports, seven controller traces, correction JSON and background datasets to the exact paths in the target release tree. Preserve their bytes. Keep the feedback export with the experiment that produced it.
+- [x] Move the raw scan directories and network runs. Apply the mapping below within each circuit to raw directories, prepared experiment directories and the CSV `run` column. Preserve raw JSON contents and job filenames. Check for duplicate destinations before moving anything.
 
 | Circuit | Current run | Target run |
 | --- | --- | --- |
@@ -362,8 +362,15 @@ The baseline is in the Git-ignored directory `data/_temp/repository_structure_ba
 | Thalamus | `irem_ire_fading`, `irem_ti_fading` | `exp_fading_irem_ire`, `exp_fading_irem_ti` respectively |
 | All circuits | Every other network run | Prefix the existing name with `exp_` once |
 
-- [ ] Move each circuit CSV to `data/<circuit>/firing_rates.csv`. Sort by new run ID, population name (`pop_name`), then numeric seed. Compare every row against the mapped baseline, including windows, missing values and targets. Verify 5 cortex, 10 thalamus and 8 Full A1 runs.
-- [ ] Verify all 10,318 pairs by mapped path and checksum. Confirm the new raw tree is ignored and remove the obsolete ignore rule once the old raw directory is retired.
+- [x] Move each circuit CSV to `data/<circuit>/firing_rates.csv`. Sort by new run ID, population name (`pop_name`), then numeric seed. Compare every row against the mapped baseline, including windows, missing values and targets. Verify 5 cortex, 10 thalamus and 8 Full A1 runs.
+- [x] Verify all 10,318 pairs by mapped path and checksum. Confirm the new raw tree is ignored and remove the obsolete ignore rule once the old raw directory is retired.
+
+#### Stage 1 results
+
+- Verified all 10,318 config/result pairs at their mapped paths against the Stage 0 sizes and SHA-256 hashes. This covers 332 network pairs across 23 runs, 5,200 coarse pairs and 4,786 fine pairs. Git ignores the new raw tree and tracks no raw jobs.
+- Verified byte-for-byte moves of the six shared input files and 27 prepared files, including the two spike exports, seven controller traces, feedback correction export and 17 background tuning files. The 56 existing demo files also matched their baseline hashes.
+- Compared every field after mapping the run column and sorting by run, population and numeric seed. The cortex table has 2,664 rows across five runs, the thalamus table has 1,050 rows across ten runs and the Full A1 table has 4,644 rows across eight runs.
+- Preserved the three historical raw READMEs. The Full A1 batch overview now lives at `data/sim_outputs_raw/full_a1/README.md`. Update the release documentation in Stage 6. The migration report and original circuit CSVs are in `data/_temp/repository_structure_stage_1/`.
 
 ### Stage 2 — Move code and update references
 
