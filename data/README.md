@@ -1,62 +1,129 @@
-# Reference data
+# Data for the paper
 
-The files tracked under `data/` contain the inputs for all [paper figures](../src/paper_figures/README.md) and [tables](../src/paper_tables/README.md). Three circuit firing-rate CSVs, two scan grids, fitted regions and a rate-only background selection can be regenerated with the [data preparation commands](../src/data_preparation/README.md). The spike NPZs, controller trace CSVs, and thalamic input correction JSON are supplied inputs for this release.
+All inputs for the [figures](../src/paper_figures/README.md) and [tables](../src/paper_tables/README.md) are included here. Each circuit has one firing-rate table. Recordings from individual experiments sit alongside it in folders named after the experiment.
 
-## Shared simulation inputs
+| Paper results | Dataset | What was measured |
+| --- | --- | --- |
+| Fig. 2B–C, Table S7 | [Background tuning](#background-tuning) | Population responses to excitatory and inhibitory input rates |
+| Fig. 2D–E, 3C, 4C, Table S5 | [Isolated cortex](#isolated-cortex) | IT5A spike times and cortical population rates |
+| Fig. 5D–E, Fig. 5 supplements 1–3, Tables S4 and S6 | [Isolated thalamus](#isolated-thalamus) | Population rates, controller signals and learned input corrections |
+| Fig. 6A–C, Fig. 6 supplements 1–3, Tables S5 and S6 | [Full A1](#full-a1) | Population rates and individual cell spike times |
 
-[Shared inputs](sim_params/README.md) describes the five files used by the experiment configurations. The [target table](sim_params/target_state_1.csv) lists `pop_name` and `target_rate` in Hz. Both CSV builders use it to retain biological populations of interest and exclude frozen surrogate inputs. The circuit builder also uses the targets to compute signed rate errors.
-
-## Circuit firing-rate tables
-
-| Circuit | Tracked CSV | Rows | Source JSON directory |
-| --- | --- | ---: | --- |
-| Isolated cortex | [cortex/firing_rates.csv](cortex/firing_rates.csv) | 2,664 | `sim_outputs_raw/cortex/` |
-| Isolated thalamus | [thalamus/firing_rates.csv](thalamus/firing_rates.csv) | 1,050 | `sim_outputs_raw/thalamus/` |
-| Full A1 | [full_a1/firing_rates.csv](full_a1/firing_rates.csv) | 4,644 | `sim_outputs_raw/full_a1/` |
-
-Each row records a measured population in one trial. The `run` value matches the experiment directory relative to the circuit's raw JSON directory. Use `run`, `pop_name` and `seed` to identify a row within a circuit. Rows are sorted in that order, with numeric seed order. The table includes the measurement bounds `t_start` and `t_end` in seconds, the measured `rate`, `target_rate` and signed `rate_error` (measured minus target), all in Hz. A recorded zero remains a zero. A missing measurement has no row. These CSVs supply the firing-rate boxplots and Tables S5 and S6.
-
-The cortex experiment `exp_unconnected_6s_10s` has a 6–10 s measurement window and supplies the IT5A measurements for Figure 2E. The thalamus experiment `exp_feedback_correction` adjusts inputs separately in each trial. The `exp_static_correction` experiment uses the resulting fixed medians. Figure 5D and Table S6 compare both with the surrogate and recurrent conditions.
-
-| Full A1 batch with E–E fading and fixed thalamic corrections | Seeds | Rate window (s) | Use |
-| --- | --- | --- | --- |
-| `exp_ee_fading_corrected_15s_15seeds` | 1000–1014 | 10–15 | Figure 6—figure supplement 1 |
-| `exp_ee_fading_corrected_20s_15seeds` | 1000–1014 | 15–20 | Figure 6A and Tables S5 and S6 |
-| `exp_ee_fading_corrected_20s_3seeds` | 1000–1002 | 15–20 | Seed 1000 supplies the spike recording for Figures 6B, 6C and Figure 6—figure supplements 2 and 3 |
-
-The 20 s batches have identical saved configurations at seed 1000. Their population rates differ for the three shared seeds. Use the experiment ID as well as the seed when matching the spike recording to the table.
-
-## Spike recordings and thalamic feedback
-
-| Supplied file | Experiment and seed | Contents and units | Use |
-| --- | --- | --- | --- |
-| [IT5A NPZ](cortex/exp_unconnected_6s_10s/spikes_it5a_seed_1000.npz) | Cortex, `exp_unconnected_6s_10s`, seed 1000 | Pooled IT5A spike times in seconds and population size | Figure 2D |
-| [Full A1 NPZ](full_a1/exp_ee_fading_corrected_20s_3seeds/spikes_seed_1000.npz) | Full A1, `exp_ee_fading_corrected_20s_3seeds`, seed 1000 | Per-cell spike times in seconds, cell identifiers and population sizes | Figures 6B, 6C and Figure 6—figure supplements 2 and 3 |
-| [Controller trace CSVs](thalamus/exp_feedback_correction/controller_traces_seed_1000/) | Thalamus, `exp_feedback_correction`, seed 1000 | One CSV per population. `time_ms` in ms and `e`, `m`, `u`, `z` in Hz | Figure 5—figure supplements 2 and 3 |
-| [Input correction JSON](thalamus/exp_feedback_correction/input_corrections.json) | Thalamus, `exp_feedback_correction`, seeds 1000–1014 | `z_per_job` in Hz and `I_per_job`, `I_median` in nA. The gain `metadata.mu_gain` converts `z` to current | Figure 5E, Table S4 and fixed correction settings |
-
-See the [spike trace guide](../src/paper_figures/spike_traces.md) for display windows and firing-rate calculations. The [controller trace guide](../src/paper_figures/controller_traces.md) describes the recorded signals and how each is plotted.
-
-### Match a spike recording to a rate-table row
-
-The IT5A recording for Figure 2D is in `cortex/exp_unconnected_6s_10s/spikes_it5a_seed_1000.npz`. In [cortex/firing_rates.csv](cortex/firing_rates.csv), filter to `run = exp_unconnected_6s_10s`, `pop_name = IT5A` and `seed = 1000`. The matching row gives 4.924791 Hz over 6–10 s and a 5 Hz target. Figure 2E uses that rate as one trial observation. Figure 2D uses the spike train to plot a time-varying rate from 1–10 s.
-
-If you have the optional JSONs, the same trial appears under `sim_outputs_raw/cortex/exp_unconnected_6s_10s/`. Its configuration is `cfg/cfg_00000_seed_1000.json`. Its result is `results/result_00000_seed_1000.json`, with the rate in `rates.IT5A` and the measurement window in `t_limits_r`.
+The [shared simulation inputs](sim_params/README.md) include the [target firing rates](sim_params/target_state_1.csv) for all three circuits. To trace a result back to simulation files, see [Rebuilding datasets](#rebuilding-datasets).
 
 ## Background tuning
 
-| Tracked dataset | Source and essential fields | Use |
+The coarse scan defines the region for the fine scan. The fine scan guides the choice of inputs for the target firing rate.
+
+| Step | Data in `background_tuning/` | Paper result |
 | --- | --- | --- |
-| [Coarse grid](background_tuning/firing_rate_grids/coarse_scan.csv), 17,200 rows | `sim_outputs_raw/background_tuning/coarse_scan/<group>/`. Each row stores `group`, `job_id`, `pop_name`, sampled excitatory and inhibitory inputs `rxe` and `rxi` in kHz, and firing `rate` in Hz. | Fitting fine-scan regions, Figure 2B and Table S7 |
-| [Fine grid](background_tuning/firing_rate_grids/fine_scan.csv), 14,289 rows | `sim_outputs_raw/background_tuning/fine_scan/<group>/`. Each row stores `group`, `job_id`, `pop_name`, integer positions `drxe_pos` and `rxi_pos`, and firing `rate` in Hz. | Input-rate selection and Figure 2C |
-| [Fitted regions and fit settings](background_tuning/fine_scan_regions/) | One `regions_<group>.json` per coarse-scan group. `params` stores the fit inputs, including contour levels in Hz and dimensionless margins. `regions` stores the fitted origin and dimensions in Hz and a dimensionless slope for each population. | Fine scan coordinates, Figure 2B and 2C, and Table S7 |
-| [Background inputs by population](background_tuning/selected_input_rates/background_input_rates_by_population.csv) | Historical input table from fine-scan selections. Includes target and selected input rates in Hz, CV, synaptic weights and target section names. | [Experiment settings](../src/model/exp_configs/README.md) |
-| [IT5A selection details](background_tuning/selected_input_rates/it5a_rate_selection_details.json) | Saved IT5A target, smoothing window, selected contour vertex and input rates in Hz. | Reference for the [Figure 2C selection](../src/exploration/background_tuning.md#reproduce-the-panels-and-tables) |
+| Measure responses over a broad range | [Coarse grid](background_tuning/firing_rate_grids/coarse_scan.csv) | Fig. 2B, Table S7 |
+| Fit a region for each population | [Fit settings and regions](background_tuning/fine_scan_regions/) | Fig. 2B–C, Table S7 |
+| Measure responses inside each region | [Fine grid](background_tuning/firing_rate_grids/fine_scan.csv) | Fig. 2C |
 
-Each grid row identifies a measured population at a scan point. Recorded zeros are retained and unmeasured population-point combinations have no row. The fitting command uses both grids, the saved `params` for each group and the target table. It writes regenerated region JSONs and `selected_rates.csv` with one selected excitatory and inhibitory input pair per population. The historical background input table also carries simulation parameters such as weights and target sections.
+<details>
+<summary>Grid coordinates, units and saved input selections</summary>
 
-## Optional raw simulation JSONs
+Both grids identify a measurement by `group`, `job_id` and `pop_name`. The response is `rate` in Hz.
 
-The optional tree under `data/sim_outputs_raw/` contains paired job configurations and rate results. Git ignores this tree. Circuit pairs live under `<circuit>/<experiment>/`, and scan pairs under `background_tuning/<coarse_scan or fine_scan>/<group>/`. Within each directory the two files share a suffix, with `cfg/cfg_<suffix>.json` holding `simConfig` and `results/result_<suffix>.json` holding the measured `rates`.
+- **Coarse grid.** `rxe` and `rxi` are excitatory and inhibitory input rates in kHz.
+- **Region files.** Each `regions_<group>.json` stores contour levels (Hz) and dimensionless margins in `params`. The fitted `regions` give the origin and dimensions in Hz and a dimensionless slope.
+- **Fine grid.** `drxe_pos` and `rxi_pos` are integer positions within the fitted region.
 
-Use the [data preparation guide](../src/data_preparation/README.md) to rebuild the CSVs if you have these JSONs, or to fit regions and select rates from the grids supplied in Git. Default commands write under `demo_outputs/data/`.
+The [IT5A selection record](background_tuning/selected_input_rates/it5a_rate_selection_details.json) gives the target, smoothing window, contour vertex and selected rates in Hz. See the [Fig. 2C contour comparison](../src/exploration/background_tuning.md#reproduce-the-panels-and-tables) for the difference from the manuscript image.
+
+The [simulation input table](background_tuning/selected_input_rates/background_input_rates_by_population.csv) combines the selected rates and targets in Hz with coefficients of variation, synaptic weights and target sections used by the [experiment configurations](../src/model/exp_configs/README.md).
+
+</details>
+
+## Circuit firing rates
+
+To find a trial in a circuit's `firing_rates.csv`, match `run` to the experiment folder, then filter by `pop_name` and `seed`.
+
+<details>
+<summary>CSV columns, units and missing values</summary>
+
+| Columns | Meaning |
+| --- | --- |
+| `run`, `pop_name`, `seed` | Experiment, population and trial identifier, in sort order |
+| `t_start`, `t_end` | Measurement window in seconds |
+| `rate`, `target_rate` | Measured and target firing rates in Hz |
+| `rate_error` | Measured rate minus target rate in Hz |
+
+In both circuit tables and scan grids, zero means a measured rate of zero. Missing measurements have no row.
+
+</details>
+
+### Isolated cortex
+
+[Population rates by trial](cortex/firing_rates.csv) / [IT5A spikes](cortex/exp_unconnected_6s_10s/spikes_it5a_seed_1000.npz) (pooled times in seconds and cell count)
+
+| Paper result | Measurement | Experiment |
+| --- | --- | --- |
+| Fig. 2D | IT5A rate trace | `exp_unconnected_6s_10s`, seed 1000 |
+| Fig. 2E | IT5A trial means | `exp_unconnected_6s_10s`, [14 measured trials](../src/exploration/boxplots.md#reproduce-the-panels) |
+| Fig. 3C, Table S5 | Surrogate vs. recurrent inputs | `exp_unconnected` and `exp_connected` |
+| Fig. 4C, Table S5 | Surrogate vs. faded E–E inputs | `exp_ee_surrogate` and `exp_ee_fading` |
+
+<details>
+<summary>Worked example — find the Fig. 2D trial in Fig. 2E</summary>
+
+1. Open [cortex/firing_rates.csv](cortex/firing_rates.csv).
+2. Select `run = exp_unconnected_6s_10s`, `pop_name = IT5A` and `seed = 1000`.
+3. Read the mean rate of **4.924791 Hz** over 6–10 s, against a target of 5 Hz. This is one observation in Fig. 2E. Fig. 2D shows the [time-varying rate](../src/paper_figures/spike_traces.md) from 1–10 s for the same trial.
+
+Under `sim_outputs_raw/cortex/exp_unconnected_6s_10s/`, pair `cfg/cfg_00000_seed_1000.json` with `results/result_00000_seed_1000.json`. Check `rates.IT5A` and `t_limits_r` in the result.
+
+</details>
+
+### Isolated thalamus
+
+In `exp_feedback_correction`, the controller learns a correction for each population in each trial. In `exp_static_correction`, every trial uses the population medians learned across 15 trials.
+
+| Paper result | File in `thalamus/` | Measurements |
+| --- | --- | --- |
+| Fig. 5D, Table S6 | [Firing rates](thalamus/firing_rates.csv) | Surrogate, recurrent, feedback and static conditions. [Experiment IDs and windows](../src/paper_tables/README.md#tables-s5-and-s6) |
+| Fig. 5 supplement 1 | [Firing rates](thalamus/firing_rates.csv) | [Seven connectivity conditions](../src/paper_figures/fig5_s1.py) |
+| Fig. 5E, Table S4 | [Input corrections](thalamus/exp_feedback_correction/input_corrections.json) | Controller outputs and corresponding currents, seeds 1000–1014 |
+| Fig. 5 supplements 2–3 | [Controller traces](thalamus/exp_feedback_correction/controller_traces_seed_1000/) | One time series per population, seed 1000 |
+
+<details>
+<summary>Controller signals and conversion from Hz to nA</summary>
+
+Both exports come from `exp_feedback_correction`. The [trace CSVs](../src/paper_figures/controller_traces.md) record `time_ms` in milliseconds and `e`, `m`, `u`, `z` in Hz.
+
+Fig. 5E shows `z_per_job` and its population medians in Hz. Table S4 uses `I_per_job` and `I_median` in nA. The conversion is `I = metadata.mu_gain × z`, with a gain of 0.005 nA/Hz.
+
+</details>
+
+### Full A1
+
+Use the full experiment ID when looking up a trial in [full_a1/firing_rates.csv](full_a1/firing_rates.csv). The two 20 s experiments give different rates for seeds 1000–1002, even though the saved configurations for seed 1000 are identical.
+
+| Paper result | Experiment with E–E fading and fixed corrections | CSV rate window |
+| --- | --- | --- |
+| Fig. 6A, Tables S5 and S6 | `exp_ee_fading_corrected_20s_15seeds` | 15–20 s |
+| Fig. 6B–C, Fig. 6 supplements 2–3 | `exp_ee_fading_corrected_20s_3seeds` | 15–20 s |
+| Fig. 6 supplement 1 | `exp_ee_fading_corrected_15s_15seeds` | 10–15 s |
+
+The [full A1 recording](full_a1/exp_ee_fading_corrected_20s_3seeds/spikes_seed_1000.npz) contains per-cell spike times in seconds, cell IDs and population sizes for seed 1000 of the three-seed experiment. The [raster and trace panels](../src/paper_figures/spike_traces.md) use different portions of the full 20 s recording.
+
+## Rebuilding datasets
+
+| To regenerate | Required inputs |
+| --- | --- |
+| Circuit firing-rate tables and scan grids | Optional raw JSON pairs and the table of target firing rates |
+| Fitted regions and selected input rates | Included grids, fit settings and the table of target firing rates |
+
+The [preparation commands](../src/data_preparation/README.md) write to `demo_outputs/data/`. The selection step produces `selected_rates.csv` with one input pair per population. The repository supplies the spike recordings, controller traces and input corrections directly.
+
+### Optional raw simulation JSONs
+
+The optional files belong under `data/sim_outputs_raw/` (ignored by Git).
+
+| Simulation | Directory |
+| --- | --- |
+| Circuit experiment | `<circuit>/<run>/` |
+| Background scan | `background_tuning/<coarse_scan or fine_scan>/<group>/` |
+
+Within each directory, pair `cfg/cfg_<suffix>.json` (configuration in `simConfig`) with `results/result_<suffix>.json` (measurements in `rates`) by matching the suffix.

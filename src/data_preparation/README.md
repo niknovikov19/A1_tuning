@@ -1,38 +1,72 @@
-# Prepare reference datasets
+# Prepare firing-rate data for the paper
 
-Run the commands from the repository root, the directory containing `README.md`, `src/` and `data/`. Use the Python version in the [quick start](../../README.md#quick-start). The two JSON-to-CSV builders use the standard library. Install the quick-start packages to run region fitting and rate selection.
+The study uses firing rates to answer two questions.
 
-| Module | Required inputs | Dependencies | Command | Default output |
-| --- | --- | --- | --- | --- |
-| [`build_rate_tables`](build_rate_tables.py) | Paired circuit JSONs in `data/sim_outputs_raw/{cortex,thalamus,full_a1}/<experiment>/` and [targets](../../data/sim_params/target_state_1.csv) | Python standard library | `python -m src.data_preparation.build_rate_tables` | `demo_outputs/data/{cortex,thalamus,full_a1}/firing_rates.csv` |
-| [`build_rate_grids`](build_rate_grids.py) | Paired scan JSONs in `data/sim_outputs_raw/background_tuning/{coarse_scan,fine_scan}/<group>/` and [targets](../../data/sim_params/target_state_1.csv) | Python standard library | `python -m src.data_preparation.build_rate_grids` | `demo_outputs/data/background_tuning/firing_rate_grids/`, containing `coarse_scan.csv` and `fine_scan.csv` |
-| [`fit_regions_and_select_rates`](fit_regions_and_select_rates.py) | [Coarse and fine grid CSVs](../../data/background_tuning/firing_rate_grids/), [saved group fit settings](../../data/background_tuning/fine_scan_regions/) and [targets](../../data/sim_params/target_state_1.csv) | NumPy, SciPy, Matplotlib | `python -m src.data_preparation.fit_regions_and_select_rates` | `demo_outputs/data/background_tuning/fine_scan_regions/regions_<group>.json` and `demo_outputs/data/background_tuning/selected_input_rates/selected_rates.csv` |
+- **Background tuning (Fig. 2B–C).** Which rates of excitatory and inhibitory background input bring each neuronal population to its target firing rate?
+- **Circuit experiments (Fig. 2E and Figs. 3–6).** How far does each population's measured firing rate deviate from that target under different experimental conditions?
 
-## Build CSVs from raw JSONs
+The repository includes the [target firing rate for each population](../../data/sim_params/target_state_1.csv) in Hz and the data needed to reproduce the [figures](../paper_figures/README.md) and [tables](../paper_tables/README.md). Use the commands below to check how the firing-rate data were processed. Run them from the repository root.
 
-Place the matched `cfg/cfg_<suffix>.json` and `results/result_<suffix>.json` files in each experiment or scan-group directory. The [data guide](../../data/README.md#optional-raw-simulation-jsons) describes that layout. Keep the `cortex/`, `thalamus/`, `full_a1/` and `background_tuning/` subdirectories directly under `data/sim_outputs_raw/`. If the extracted tree lives elsewhere, pass `--sim-outputs PATH` to either builder, with `PATH` pointing to the directory containing those subdirectories.
+| What you can reproduce | Additional files needed | Python dependencies |
+| --- | --- | --- |
+| [Choice of background inputs for each population](#choose-background-inputs-for-each-population) | None | NumPy, SciPy, Matplotlib |
+| [Population responses to different background inputs](#rebuild-the-background-scan-grids) | Raw background scan results and configurations | Standard library |
+| [Firing rates and errors for each trial](#rebuild-the-circuit-firing-rate-tables) | Raw circuit results and configurations | Standard library |
 
-```sh
-python -m src.data_preparation.build_rate_tables
-python -m src.data_preparation.build_rate_grids
-```
+## Choose background inputs for each population
 
-Compare the generated CSVs under `demo_outputs/data/` with the files at the same relative paths under `data/`. For example, compare `demo_outputs/data/cortex/firing_rates.csv` with `data/cortex/firing_rates.csv`.
+For example, the target for the IT5A population is **5 Hz**. To find background inputs that produce this firing rate, the simulations varied two quantities together, the excitatory input rate (`rxe`) and the inhibitory input rate (`rxi`). A **firing-rate grid** records how fast the population fired at each tested combination.
 
-## Fit regions and select rates
+The [selection script](fit_regions_and_select_rates.py) uses two grids included in `data/background_tuning/`.
 
-Use the included grid CSVs to fit the regions and select the inputs. This command works from a checkout with the quick-start dependencies installed.
+1. **Coarse scan (Fig. 2B).** The [coarse grid](../../data/background_tuning/firing_rate_grids/coarse_scan.csv) covers a broad range of input pairs. For each population, the script estimates the region of this two-dimensional space that the fine scan explored. It reads the fitting parameters from the `params` block of each [scan group file](../../data/background_tuning/fine_scan_regions/) and recomputes the region boundaries.
+2. **Fine scan (Fig. 2C).** The [fine grid](../../data/background_tuning/firing_rate_grids/fine_scan.csv) samples that region more densely. The script smooths the measured firing rates and traces the contour where the response equals the population's target. It selects the middle point in the ordered list of contour vertices and converts it to a pair of input rates.
+
+Install the [quick-start packages](../../README.md#quick-start), then run the calculation for all 43 populations.
 
 ```sh
 python -m src.data_preparation.fit_regions_and_select_rates
 ```
 
-After running `build_rate_grids` on the paired scan JSONs, run the same calculation with the newly generated CSVs.
+| Output under `demo_outputs/data/background_tuning/` | Contents |
+| --- | --- |
+| `fine_scan_regions/regions_<group>.json` | Fine-scan boundaries for each population, grouped into 13 files |
+| `selected_input_rates/selected_rates.csv` | One row per population with its scan group, target firing rate and two selected input rates in Hz |
+
+**Check the IT5A row.** For `target_rate = 5` Hz, the selected excitatory and inhibitory input rates are `rxe = 8705` Hz and `rxi = 2081` Hz. See the [Fig. 2C notes](../exploration/background_tuning.md#reproduce-the-panels-and-tables) for the difference between the contour used to select these inputs and the one visible in the manuscript.
+
+To compare selections with the [inputs used in the simulations](../../data/background_tuning/selected_input_rates/background_input_rates_by_population.csv), match `pop_name` to `pop`. The target firing rate appears as `target_rate` in the generated CSV and `r0` in the simulation inputs. Both files use `rxe` and `rxi` for the two input rates.
+
+## Rebuild CSV files from raw simulations
+
+The next two commands require [raw simulation files](../../data/README.md#optional-raw-simulation-jsons), which are not included in Git. Each simulation has a configuration (`cfg/cfg_<suffix>.json`) and a result (`results/result_<suffix>.json`) with the same suffix. Both scripts keep measurements for populations listed in the target firing-rate file.
+
+Place the files under `data/sim_outputs_raw/` as described below. To use another location, pass `--sim-outputs PATH` to either command, where `PATH` points to the directory containing the circuit or `background_tuning/` folders.
+
+### Rebuild the background scan grids
+
+The [grid builder](build_rate_grids.py) combines measurements from all scan groups. Place each group's file pairs in `background_tuning/<scan>/<group>/` under the raw data directory. Use `coarse_scan` or `fine_scan` for `<scan>`.
+
+```sh
+python -m src.data_preparation.build_rate_grids
+```
+
+The script writes `coarse_scan.csv` and `fine_scan.csv` to `demo_outputs/data/background_tuning/firing_rate_grids/`. To select background inputs using these new grids, run
 
 ```sh
 python -m src.data_preparation.fit_regions_and_select_rates --grid-dir demo_outputs/data/background_tuning/firing_rate_grids
 ```
 
-Both commands use the saved group settings and population targets under `data/`. They write 13 fitted region JSONs and a CSV with the columns `group,pop_name,target_rate,rxe,rxi`. The target and input rates are in Hz. See the [background-tuning guide](../exploration/background_tuning.md) for the corresponding rate maps.
+### Rebuild the circuit firing-rate tables
 
-All three modules accept `--output-root PATH` if you need to keep successive results in different directories. Reserve `--output-root data` for deliberate updates to the reference file tree.
+The [table builder](build_rate_tables.py) combines trials from the isolated cortex, isolated thalamus and full A1 model. Place each experiment's file pairs in `<circuit>/<experiment>/` under the raw data directory. The circuit folders are `cortex/`, `thalamus/` and `full_a1/`.
+
+```sh
+python -m src.data_preparation.build_rate_tables
+```
+
+The script writes one [firing-rate table](../../data/README.md#circuit-firing-rates) per circuit to `demo_outputs/data/<circuit>/firing_rates.csv`. Each row identifies an experiment, a population and a trial seed. The firing-rate error is the measured rate minus the target rate, in Hz.
+
+## Compare separate runs
+
+By default, the scripts write to `demo_outputs/data/`. To keep two runs side by side, pass `--output-root PATH` with a different directory for each run. This is useful when comparing selections from the original and rebuilt grids. Use `--output-root data` only if you intend to replace the reference files.

@@ -4,7 +4,9 @@ This repository accompanies the study of firing-rate tuning in a model of primar
 
 ## Quick start
 
-Open a terminal in the repository directory that contains this README, `src/` and `data/`. The reproduction commands were tested with Python 3.10.14. With Python 3.10 active, install the figure dependencies and run the two commands.
+Open a terminal in the repository root (the directory containing `src/` and `data/`). Both commands use the supplied data. You can reproduce the results without downloading raw simulations or running the model.
+
+The commands were tested with Python 3.10.14. With Python 3.10 active, install the dependencies and generate the figures and tables.
 
 ```sh
 python -m pip install numpy==1.26.4 scipy==1.15.1 matplotlib==3.9.0
@@ -12,25 +14,27 @@ python -m src.paper_figures
 python -m src.paper_tables.build_tables
 ```
 
-| Command | Output |
+| Results | Output directory |
 | --- | --- |
-| `python -m src.paper_figures` | 17 PNG files in `demo_outputs/paper_figures/` |
-| `python -m src.paper_tables.build_tables` | Four CSV files in `demo_outputs/paper_tables/` |
+| [17 figure panels and supplements](src/paper_figures/README.md) | `demo_outputs/paper_figures/` (PNG) |
+| [Tables S4–S7](src/paper_tables/README.md) | `demo_outputs/paper_tables/` (CSV) |
 
-Both commands read the files included under `data/`. You can run them immediately after installing the packages. The included datasets are ready to use. To render figures on a machine without a display, set the environment variable `MPLBACKEND` to `Agg` before running the figure command.
+**By default, scripts read from `data/` and write to `demo_outputs/`.** Running a command again can replace its previous results.
+
+On a machine without a display, set `MPLBACKEND` to `Agg` before generating figures.
 
 ## Guides
 
-- [Paper figure index](src/paper_figures/README.md) and [paper table index](src/paper_tables/README.md) list the inputs, selectors and output filenames for each result.
-- [Dataset guide](data/README.md) describes the supplied files and their source experiments. [Data preparation](src/data_preparation/README.md) shows how to rebuild circuit firing-rate tables, scan grids and background tuning results.
-- [Population maps](src/exploration/background_tuning.md) and [custom rate comparisons](src/exploration/boxplots.md) show how to reuse the plotting code.
-- [Model guide](src/model/README.md) explains the experiment settings, surrogate inputs, fader and controller.
+| To… | See |
+| --- | --- |
+| Reproduce a specific panel or table | [Figure index](src/paper_figures/README.md) · [Table index](src/paper_tables/README.md) |
+| Identify the experiment behind a dataset | [Data guide](data/README.md) |
+| Rebuild rate tables, grids or fitted regions | [Data preparation](src/data_preparation/README.md) |
+| Explore other populations or conditions | [Population maps](src/exploration/background_tuning.md) · [Rate comparisons](src/exploration/boxplots.md) |
+| Inspect the experiment settings, surrogate inputs, fader and controller | [Model guide](src/model/README.md) |
 
-## REPOSITORY RULE FOR ALL ANALYSIS SCRIPTS AND EXAMPLES
-
-**READ REFERENCE DATA FROM `data/`. WRITE GENERATED RESULTS TO `demo_outputs/` BY DEFAULT.**
-
-Every new script must follow this layout. Mirror each reference file's relative path under `demo_outputs/data/` so readers can compare the two copies directly. Default runs may replace earlier generated results. Only use `--output-root data` when deliberately updating the tracked references.
+<details>
+<summary>Repository layout</summary>
 
 ```text
 A1_tuning/
@@ -43,7 +47,7 @@ A1_tuning/
 |   |-- exploration/                 Custom analyses
 |   `-- model/                       Experiment settings, subnet builder and configuration drafts
 |-- data/
-|   |-- sim_params/                  Shared simulation inputs and population targets
+|   |-- sim_params/                  Shared simulation inputs and target firing rates
 |   |-- cortex/                      Firing rates and IT5A spikes
 |   |-- thalamus/                    Firing rates, input corrections and controller traces
 |   |-- full_a1/                     Firing rates and full A1 spikes
@@ -52,10 +56,11 @@ A1_tuning/
 |   |   |-- fine_scan_regions/       Fitted regions for the fine scan
 |   |   `-- selected_input_rates/    Selected background rates
 |   |-- sim_outputs_raw/             Extracted source JSONs (ignored)
-|   `-- _temp/                       Archives and temporary development files (ignored)
 `-- demo_outputs/                    Default destination for generated results (ignored)
     |-- data/                        Rebuilt datasets, arranged as under data/
     |-- paper_figures/               Paper panels and supplements
     |-- paper_tables/                Tables S4–S7
     `-- exploration/                 Population maps, custom boxplots and subnet builder demos
 ```
+
+</details>
