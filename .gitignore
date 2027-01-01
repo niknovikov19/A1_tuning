@@ -1,6 +1,11 @@
 /demo_outputs/
 /_legacy/
-/data/sim_outputs_raw/
+/data/sim_outputs_raw/*
+!/data/sim_outputs_raw/README.md
+!/data/sim_outputs_raw/example/
+/data/sim_outputs_raw/example/*
+!/data/sim_outputs_raw/example/cfg_00000_seed_1000.json
+!/data/sim_outputs_raw/example/result_00000_seed_1000.json
 /data/_temp/
 /dev_scratch/tuning_proc_cleanup/_legacy/
 

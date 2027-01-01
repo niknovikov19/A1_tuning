@@ -39,7 +39,7 @@ To compare selections with the [inputs used in the simulations](../../data/backg
 
 ## Rebuild CSV files from raw simulations
 
-The next two commands require [raw simulation files](../../data/README.md#optional-raw-simulation-jsons), which are not included in Git. Each simulation has a configuration (`cfg/cfg_<suffix>.json`) and a result (`results/result_<suffix>.json`) with the same suffix. Both scripts keep measurements for populations listed in the target firing-rate file.
+The next two commands require the [full set of raw simulation files](../../data/sim_outputs_raw/README.md#directory-layout-for-the-full-dataset). The repository includes [one configuration and result pair](../../data/sim_outputs_raw/README.md#cortical-firing-rates-in-figures-2d-and-2e) from the isolated cortex. Each simulation has a configuration (`cfg/cfg_<suffix>.json`) and a result (`results/result_<suffix>.json`) with the same suffix. Both scripts keep measurements for populations listed in the target firing-rate file.
 
 Place the files under `data/sim_outputs_raw/` as described below. To use another location, pass `--sim-outputs PATH` to either command, where `PATH` points to the directory containing the circuit or `background_tuning/` folders.
 

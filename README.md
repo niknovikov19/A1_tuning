@@ -55,7 +55,7 @@ A1_tuning/
 |   |   |-- firing_rate_grids/       Population firing rates across background input pairs
 |   |   |-- fine_scan_regions/       Fitted regions for the fine scan
 |   |   `-- selected_input_rates/    Selected background rates
-|   |-- sim_outputs_raw/             Optional raw simulation files (excluded from Git)
+|   |-- sim_outputs_raw/             One example trial and instructions for the full dataset
 `-- demo_outputs/                    Default destination for generated results (ignored)
     |-- data/                        Rebuilt datasets, arranged as under data/
     |-- paper_figures/               Paper panels and supplements

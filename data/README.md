@@ -66,13 +66,9 @@ In both circuit tables and scan grids, zero means a measured rate of zero. Missi
 | Fig. 4C, Table S5 | Surrogate input vs. gradual restoration of recurrent excitatory-to-excitatory (E–E) input | `exp_ee_surrogate` and `exp_ee_fading` |
 
 <details>
-<summary>Worked example — find the Fig. 2D trial in Fig. 2E</summary>
+<summary>How the IT5A trace in Figure 2D relates to Figure 2E</summary>
 
-1. Open [cortex/firing_rates.csv](cortex/firing_rates.csv).
-2. Select `run = exp_unconnected_6s_10s`, `pop_name = IT5A` and `seed = 1000`.
-3. Read the mean rate of **4.924791 Hz** over 6–10 s, against a target of 5 Hz. This is one observation in Fig. 2E. Fig. 2D shows the [time-varying rate](../src/paper_figures/spike_traces.md) from 1–10 s for the same trial.
-
-Under `sim_outputs_raw/cortex/exp_unconnected_6s_10s/`, pair `cfg/cfg_00000_seed_1000.json` with `results/result_00000_seed_1000.json`. Check `rates.IT5A` and `t_limits_r` in the result.
+Figure 2D shows the [time-varying firing rate](../src/paper_figures/spike_traces.md) from 1 to 10 s for seed 1000. Figure 2E includes the mean firing rate over the final four seconds of that trial. The [configuration and simulation result](sim_outputs_raw/README.md#cortical-firing-rates-in-figures-2d-and-2e) show how this measurement enters the cortical firing-rate table.
 
 </details>
 
@@ -126,7 +122,7 @@ The [preparation commands](../src/data_preparation/README.md) write to `demo_out
 
 ### Optional raw simulation JSONs
 
-The optional files belong under `data/sim_outputs_raw/` (ignored by Git).
+See [Raw simulation outputs](sim_outputs_raw/README.md) for dataset availability and the expected layout under `data/sim_outputs_raw/`.
 
 | Simulation | Directory |
 | --- | --- |

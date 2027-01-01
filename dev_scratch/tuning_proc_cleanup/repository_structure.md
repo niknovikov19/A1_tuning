@@ -512,6 +512,7 @@ Discuss the following decisions with the user before implementation. Record the 
 - [ ] Agree on the exact list of public paths. Start with `README.md`, `.gitignore`, `src/` and the distributed files under `data/`. Review the ignore rules for generated outputs and caches.
 - [ ] Review attribution and existing license notices for bundled code. Agree on licensing, a minimal way to specify dependencies and whether a citation file is useful.
 - [ ] Agree on the Zenodo datasets, archive layout, preparation steps and who will handle each step. The two archives proposed above are an option for discussion. Record the agreed archive tasks before proceeding.
+- [ ] Before uploading to Zenodo, inspect every configuration and result JSON in the proposed archives for machine-specific paths and usernames, including `simConfig.saveFolder` and `simConfig.subnet_params.fpath_frozen_rates`. Report the fields found and agree with the user which paths to remove or replace. Apply any changes to export copies only, document them, and verify that all other fields and simulation measurements match the originals.
 - [ ] Agree on the export command, source commit selection and how to handle subsequent releases. The user will create an empty local directory outside the working repository and provide its path for Stage 8.
 
 **Exporter requirements after agreement**
