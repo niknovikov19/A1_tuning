@@ -24,7 +24,7 @@ The manuscript's median, mean and standard deviation columns correspond to `medi
 
 ## Tables S5 and S6
 
-`target_rate_hz` is the manuscript's target rate. Each error column in the manuscript is a pair of numbers printed as mean ± SD. In the CSV, each condition has two adjacent numeric columns, `<prefix>_mean_error_hz` and `<prefix>_sd_error_hz`.
+`target_rate_hz` is the target firing rate for the population. Each error column in the manuscript is a pair of numbers printed as mean ± SD. In the CSV, each condition has two adjacent numeric columns, `<prefix>_mean_error_hz` and `<prefix>_sd_error_hz`.
 
 | Table | Manuscript condition | Prefix | Rate CSV | Run | Window (s) |
 | --- | --- | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ For each population and condition, the script uses the 15 signed errors in Hz, c
 
 | Manuscript quantity | CSV columns | Source and units |
 | --- | --- | --- |
-| Maximum excitatory and inhibitory rates | `rxe_max_khz`, `rxi_max_khz` | Independent coordinate maxima from the population's coarse scan, in kHz |
+| Maximum excitatory and inhibitory background input rates | `rxe_max_khz`, `rxi_max_khz` | Independent coordinate maxima from the population's coarse scan, in kHz |
 | Region origin | `rxe_c_khz`, `rxi_c_khz` | Saved `rxe0` and `rxi0`, converted from Hz to kHz |
 | Region dimensions | `drxe_khz`, `drxi_khz` | Saved `drxe` and `drxi`, converted from Hz to kHz |
 | Region slope | `slope` | Saved `rxi_rxe_slope`, dimensionless, three decimal places |

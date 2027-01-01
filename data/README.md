@@ -13,7 +13,7 @@ The [shared simulation inputs](sim_params/README.md) include the [target firing 
 
 ## Background tuning
 
-The coarse scan defines the region for the fine scan. The fine scan guides the choice of inputs for the target firing rate.
+For each of 43 populations, the simulations varied the rates of excitatory and inhibitory background input and measured the population's firing rate. The coarse scan locates a region of input pairs to explore more densely in the fine scan. The fine scan guides the choice of a pair that gives the target firing rate. Figures 2B–C illustrate these steps for IT5A.
 
 | Step | Data in `background_tuning/` | Paper result |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ The [simulation input table](background_tuning/selected_input_rates/background_i
 
 ## Circuit firing rates
 
-To find a trial in a circuit's `firing_rates.csv`, match `run` to the experiment folder, then filter by `pop_name` and `seed`.
+To find a trial, choose the circuit’s `firing_rates.csv` and filter by experiment ID (`run`), population (`pop_name`) and trial (`seed`). Several circuits share experiment IDs. Only experiments with additional recordings or correction data have their own folders alongside the CSV.
 
 <details>
 <summary>CSV columns, units and missing values</summary>
@@ -63,7 +63,7 @@ In both circuit tables and scan grids, zero means a measured rate of zero. Missi
 | Fig. 2D | IT5A rate trace | `exp_unconnected_6s_10s`, seed 1000 |
 | Fig. 2E | IT5A trial means | `exp_unconnected_6s_10s`, [14 measured trials](../src/exploration/boxplots.md#reproduce-the-panels) |
 | Fig. 3C, Table S5 | Surrogate vs. recurrent inputs | `exp_unconnected` and `exp_connected` |
-| Fig. 4C, Table S5 | Surrogate vs. faded E–E inputs | `exp_ee_surrogate` and `exp_ee_fading` |
+| Fig. 4C, Table S5 | Surrogate input vs. gradual restoration of recurrent excitatory-to-excitatory (E–E) input | `exp_ee_surrogate` and `exp_ee_fading` |
 
 <details>
 <summary>Worked example — find the Fig. 2D trial in Fig. 2E</summary>
@@ -100,11 +100,18 @@ Fig. 5E shows `z_per_job` and its population medians in Hz. Table S4 uses `I_per
 
 Use the full experiment ID when looking up a trial in [full_a1/firing_rates.csv](full_a1/firing_rates.csv). The two 20 s experiments give different rates for seeds 1000–1002, even though the saved configurations for seed 1000 are identical.
 
-| Paper result | Experiment with E–E fading and fixed corrections | CSV rate window |
+| Paper result | Source | Measurement window |
 | --- | --- | --- |
-| Fig. 6A, Tables S5 and S6 | `exp_ee_fading_corrected_20s_15seeds` | 15–20 s |
-| Fig. 6B–C, Fig. 6 supplements 2–3 | `exp_ee_fading_corrected_20s_3seeds` | 15–20 s |
-| Fig. 6 supplement 1 | `exp_ee_fading_corrected_15s_15seeds` | 10–15 s |
+| Fig. 6A, Tables S5 and S6 | Firing rates from `exp_ee_fading_corrected_20s_15seeds` | 15–20 s |
+| Fig. 6B–C, Fig. 6 supplements 2–3 | Spike recording from `exp_ee_fading_corrected_20s_3seeds`, seed 1000 | [Panel-specific windows](../src/paper_figures/spike_traces.md) |
+| Fig. 6 supplement 1 | Firing rates from the four conditions below | 10–15 s |
+
+[Figure 6 supplement 1](../src/paper_figures/fig6_s1.py) combines two interventions in the full network. E–E fading gradually restores recurrent cortical excitation. The fixed correction adds a population-specific current to thalamic cells.
+
+| Cortical E–E inputs | No thalamic correction | Fixed thalamic correction |
+| --- | --- | --- |
+| Recurrent throughout | `exp_connected` | `exp_connected_corrected` |
+| Gradually restored | `exp_ee_fading` | `exp_ee_fading_corrected_15s_15seeds` |
 
 The [full A1 recording](full_a1/exp_ee_fading_corrected_20s_3seeds/spikes_seed_1000.npz) contains per-cell spike times in seconds, cell IDs and population sizes for seed 1000 of the three-seed experiment. The [raster and trace panels](../src/paper_figures/spike_traces.md) use different portions of the full 20 s recording.
 

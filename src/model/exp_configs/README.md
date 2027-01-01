@@ -1,52 +1,36 @@
 # Experiment configurations
 
-From the repository root, use Python 3 to inspect one condition and seed.
+The settings command covers eight conditions in the isolated cortex and isolated thalamus. Each preset specifies the experiment settings shared across trials. The seed selects one trial within that condition.
+
+## Match an experiment to the data
+
+Choose the circuit and experiment ID together. In the linked firing-rate table, filter the `run` column by that ID and the `seed` column by trial. The same ID can occur in several circuits.
+
+| Paper panel | Circuit and firing-rate table | Experiment IDs accepted by the command | Rate window |
+| --- | --- | --- | --- |
+| 3C | [`cortex`](../../../data/cortex/firing_rates.csv) | `exp_unconnected`, `exp_connected` | 7–10 s |
+| 4C | [`cortex`](../../../data/cortex/firing_rates.csv) | `exp_ee_surrogate`, `exp_ee_fading` | 7–10 s |
+| 5D | [`thalamus`](../../../data/thalamus/firing_rates.csv) | `exp_unconnected` | 7–10 s |
+| 5D | [`thalamus`](../../../data/thalamus/firing_rates.csv) | `exp_connected_220s`, `exp_feedback_correction`, `exp_static_correction` | 200–220 s |
+
+The [data guide](../../../data/README.md#circuit-firing-rates) also lists experiments outside this command's scope. In particular, Figures 2D–E use `cortex/exp_unconnected_6s_10s`, with a different measurement window from Figure 3C.
+
+## Inspect one trial
+
+Run this example from the repository root with Python 3. The command uses the standard library and prints JSON to the terminal.
 
 ```sh
-python -m src.model.run cortex exp_connected --seed 1000
-python -m src.model.run cortex exp_ee_fading --seed 1000
 python -m src.model.run thalamus exp_feedback_correction --seed 1000
 ```
 
-| Panel | Circuit | Condition keys |
-| --- | --- | --- |
-| 3C | cortex | `exp_unconnected`, `exp_connected` |
-| 4C | cortex | `exp_ee_surrogate`, `exp_ee_fading` |
-| 5D | thalamus | `exp_unconnected`, `exp_connected_220s`, `exp_feedback_correction`, `exp_static_correction` |
+Substitute any circuit and experiment ID from the same row above. Each condition accepts seeds 1000–1014. The output contains the settings applied by the preset. For this example, `t0_calc = 200000` and `duration = 220000` give the rate window in milliseconds. The corresponding rows in the [thalamus table](../../../data/thalamus/firing_rates.csv) give the same interval in seconds. The feedback settings in `ou_ctrl_params` include the target firing rates and the times when feedback starts and locks.
 
-Every condition accepts seeds 1000 through 1014. The command prints JSON to standard output. It shows the duration and rate window in milliseconds, selected populations and connection treatments, experiment overrides, assigned seeds, background stimuli, and any clamps and feedback settings. `fpath_frozen_rates` points to the target rate CSV in your checkout. The command uses the Python standard library and returns before NetParams creation. The historical `need_run` field is included as part of the experiment settings. See the [experiment runner guide](../README.md) for simulation wiring and the remaining A1 operations.
+The [model guide](../README.md#inspect-an-experiment) explains the remaining fields and how the model uses them. The command stops after printing the settings, even when the simulation flag `need_run` is set.
 
-The settings code reads [shared inputs](../../../data/sim_params/), the [background input table](../../../data/background_tuning/selected_input_rates/background_input_rates_by_population.csv), and, for thalamic median correction, the [median current export](../../../data/thalamus/exp_feedback_correction/input_corrections.json). The [CSV builders](../../../dev_scratch/tuning_proc_cleanup/finished/rate_tables_and_grids.md#agreed-repository-layout) use archived per-job configs from `data/sim_outputs_raw/`. Those archives are also the reference for the [settings checks](../../../dev_scratch/tuning_proc_cleanup/model_code.md#stage-1-verification-results).
+## Where the settings come from
 
-```text
-src/model/
-  run.py                   Experiment settings command
-  apply_net_params.py      Membrane edits and connection target sections
-  conn_fader.py            Synapse relabeling for selected split pairs
-  exp_configs/
-    background_tuning/
-      coarse_scan/           exp_cfg.py, batch_params.py
-      fine_scan/             exp_cfg.py, batch_params.py
-    network_experiments/
-      apply_settings.py      Shared FADE and CTRL assignments and input loading
-      batch_params.py        Shared seed selection and derivation
-      cortex/                exp_cfg.py, presets.py
-      thalamus/              exp_cfg.py, presets.py
-      full_a1/               exp_cfg.py, presets.py
-```
+- The [cortex presets](network_experiments/cortex/presets.py) and [thalamus presets](network_experiments/thalamus/presets.py) specify active populations, connection changes and timing.
+- [Shared settings](network_experiments/apply_settings.py) load the [simulation inputs](../../../data/sim_params/README.md) and [background input rates and weights](../../../data/background_tuning/selected_input_rates/background_input_rates_by_population.csv). The [batch settings](network_experiments/batch_params.py) derive random seeds for each trial.
+- The [static correction condition](network_experiments/thalamus/exp_cfg.py) also reads the [median currents from the feedback trials](../../../data/thalamus/exp_feedback_correction/input_corrections.json).
 
-The two scan folders and full A1 are historical drafts that still refer to the original simulation environment. Each scan retains its own batch settings. Cortex and thalamus each expose `apply_exp_cfg` and their condition presets.
-
-The assembly function in [run.py](../run.py) calls `apply_net_params` after parameter construction and `relabel_split_synapses` after subnet construction for split projections. Both helpers operate on NetParams in place. Fader playback and pointer wiring follow network and input creation. The cortex fade schedule comes from the current FADE source. [Timing evidence](../../../dev_scratch/tuning_proc_cleanup/model_code.md#fig-4c-fade-schedule)
-
-| Local configuration | Source under `A1_OUinp/exp_configs/` |
-| --- | --- |
-| [Coarse scan](background_tuning/coarse_scan/) | `batch_rxbkg_unconn_state1_mech1/pops_inpsur_newsec_var_rxe_rxi/` |
-| [Fine scan](background_tuning/fine_scan/) | `batch_rxbkg_unconn_state1_mech1/pops_inpsur_newsec_var_drxe_rxi/` |
-| [Cortex](network_experiments/cortex/) | `batch_rxbkg_state1_mech1/net_newsec_ee_fade_var_seed/` (FADE) |
-| [Thalamus](network_experiments/thalamus/) | FADE for `exp_unconnected`. `batch_rxbkg_state1_mech1/net_newsec_ctrl_var_seed/` (CTRL) for the long runs. |
-| [Full A1](network_experiments/full_a1/) | `batch_rxbkg_state1_mech1/net_newsec_var_seed/` for Fig. 6. CTRL for the 15 s supplementary series. |
-
-See the [transfer inventory](../../../dev_scratch/tuning_proc_cleanup/finished/hpc_data_transfer.md) for the historical outputs. The scan batch files came from the prior A1_tuning layout. The local `_legacy/` backup contains both original trees.
-
-The shared NetParams edits came from FADE and CTRL `exp_cfg.py:modify_net_params`. Split synapse relabeling came from FADE `exp_cfg.py:modify_net_params_2` and `syn_mech_relabel.py`. See the [Stage 1.5 verification](../../../dev_scratch/tuning_proc_cleanup/model_code.md#cleanup-and-verification) for the settings and NetParams comparisons.
+The [coarse scan](background_tuning/coarse_scan/), [fine scan](background_tuning/fine_scan/) and [full A1](network_experiments/full_a1/) folders contain draft simulation code that depends on the original model environment. To work with their recorded results, see [background tuning](../../../data/README.md#background-tuning) and [full A1 data](../../../data/README.md#full-a1).

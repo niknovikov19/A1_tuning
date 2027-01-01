@@ -4,7 +4,7 @@ This repository accompanies the study of firing-rate tuning in a model of primar
 
 ## Quick start
 
-Open a terminal in the repository root (the directory containing `src/` and `data/`). Both commands use the supplied data. You can reproduce the results without downloading raw simulations or running the model.
+Open a terminal in the repository root (the directory containing `src/` and `data/`). The figure and table commands use the data included in this repository. You can reproduce the results without downloading raw simulations or running the model.
 
 The commands were tested with Python 3.10.14. With Python 3.10 active, install the dependencies and generate the figures and tables.
 
@@ -19,7 +19,7 @@ python -m src.paper_tables.build_tables
 | [17 figure panels and supplements](src/paper_figures/README.md) | `demo_outputs/paper_figures/` (PNG) |
 | [Tables S4–S7](src/paper_tables/README.md) | `demo_outputs/paper_tables/` (CSV) |
 
-**By default, scripts read from `data/` and write to `demo_outputs/`.** Running a command again can replace its previous results.
+**The figure and table commands read from `data/` and write to `demo_outputs/`.** Running a command again can replace its previous results.
 
 On a machine without a display, set `MPLBACKEND` to `Agg` before generating figures.
 
@@ -52,10 +52,10 @@ A1_tuning/
 |   |-- thalamus/                    Firing rates, input corrections and controller traces
 |   |-- full_a1/                     Firing rates and full A1 spikes
 |   |-- background_tuning/
-|   |   |-- firing_rate_grids/       Tracked reference grids
+|   |   |-- firing_rate_grids/       Population firing rates across background input pairs
 |   |   |-- fine_scan_regions/       Fitted regions for the fine scan
 |   |   `-- selected_input_rates/    Selected background rates
-|   |-- sim_outputs_raw/             Extracted source JSONs (ignored)
+|   |-- sim_outputs_raw/             Optional raw simulation files (excluded from Git)
 `-- demo_outputs/                    Default destination for generated results (ignored)
     |-- data/                        Rebuilt datasets, arranged as under data/
     |-- paper_figures/               Paper panels and supplements

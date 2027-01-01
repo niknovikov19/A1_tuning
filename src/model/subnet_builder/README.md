@@ -1,6 +1,6 @@
 # Surrogate inputs and subnet builder
 
-The builder converts population and connection rules into a subnetwork. It keeps active cells and replaces selected inputs with NetStim sources. The [basic example](test/basic/) shows grouped population conditions and subcellular connection rules. The [three-population demo](test/demo/) shows how to freeze individual projections.
+The builder edits network rules before the simulator creates cells. It retains the populations selected for simulation. For each selected projection, it can redirect the input to come from a surrogate population of spike generators or create both branches for a gradual transition. The [basic example](test/basic/) shows grouped population conditions and subcellular connection rules. The [three-population demo](test/demo/) shows how to freeze individual projections.
 
 ## Run the examples
 
@@ -29,7 +29,7 @@ The basic notebook selects a different set of active populations. Run it to gene
 
 ## A1 integration
 
-[`run.py:build_subnet(cfg, params)`](../run.py) applies experiment settings to a supplied NetParams object or parameter dictionary. It reads the target-rate CSV through `cfg.subnet_params['fpath_frozen_rates']`, which the presets point at [the shared population targets](../../../data/sim_params/target_state_1.csv). CSV rates are in Hz. Each surrogate uses the CSV's `target_cv` as NetStim noise when that column is present. The default noise is 1. The settings command still prints the configuration independently of network construction.
+[`run.py:build_subnet(cfg, params)`](../run.py) applies experiment settings to a supplied NetParams object or parameter dictionary. It reads the target-rate CSV through `cfg.subnet_params['fpath_frozen_rates']`, which the presets point at [the target firing rates for each population](../../../data/sim_params/target_state_1.csv). CSV rates are in Hz. Each NetStim unit uses the CSV's `target_cv` as NetStim noise when that column is present. The default noise is 1. The [settings command](../README.md#inspect-an-experiment) prints the configuration before this transformation.
 
 For split projections, this revision copies the original rule weight onto both branches. The split setting selects the two branches at this step. Their time-dependent modulation is handled later in the experiment. The revision used for the historical runs is unknown.
 

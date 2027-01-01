@@ -15,14 +15,14 @@ The repository includes the [target firing rate for each population](../../data/
 
 ## Choose background inputs for each population
 
-For example, the target for the IT5A population is **5 Hz**. To find background inputs that produce this firing rate, the simulations varied two quantities together, the excitatory input rate (`rxe`) and the inhibitory input rate (`rxi`). A **firing-rate grid** records how fast the population fired at each tested combination.
+For each of the 43 populations, the simulations varied the excitatory input rate (`rxe`) and the inhibitory input rate (`rxi`). A **firing-rate grid** records the population's measured firing rate at each tested pair of input rates. Figures 2B and 2C illustrate the two scans for IT5A, whose target firing rate is 5 Hz.
 
 The [selection script](fit_regions_and_select_rates.py) uses two grids included in `data/background_tuning/`.
 
 1. **Coarse scan (Fig. 2B).** The [coarse grid](../../data/background_tuning/firing_rate_grids/coarse_scan.csv) covers a broad range of input pairs. For each population, the script estimates the region of this two-dimensional space that the fine scan explored. It reads the fitting parameters from the `params` block of each [scan group file](../../data/background_tuning/fine_scan_regions/) and recomputes the region boundaries.
 2. **Fine scan (Fig. 2C).** The [fine grid](../../data/background_tuning/firing_rate_grids/fine_scan.csv) samples that region more densely. The script smooths the measured firing rates and traces the contour where the response equals the population's target. It selects the middle point in the ordered list of contour vertices and converts it to a pair of input rates.
 
-Install the [quick-start packages](../../README.md#quick-start), then run the calculation for all 43 populations.
+Install the [quick-start packages](../../README.md#quick-start), then run the calculation for all populations.
 
 ```sh
 python -m src.data_preparation.fit_regions_and_select_rates

@@ -486,8 +486,8 @@ Verified the figure and table indexes against the 17 PNGs and four CSVs from Sta
 
 #### 6B — Second priority before submission: short guides to existing code
 
-- [ ] **Update `src/model/README.md`.** Write one short walkthrough linking the experiment configuration and runner to the Python functions that construct surrogate inputs and connect the fader and controller. Link to the corresponding MOD files. Identify the model-specific assumptions, runnable examples, simulation stubs and steps that require the full model.
-- [ ] **Update `src/model/exp_configs/README.md`.** Map the documented presets to circuit and experiment IDs in the data guide. Include one command for inspecting a preset and describe the settings it prints.
+- [x] **Update `src/model/README.md`.** Write one short walkthrough linking the experiment configuration and runner to the Python functions that construct surrogate inputs and connect the fader and controller. Link to the corresponding MOD files. Identify the model-specific assumptions, runnable examples, simulation stubs and steps that require the full model.
+- [x] **Update `src/model/exp_configs/README.md`.** Map the documented presets to circuit and experiment IDs in the data guide. Include one command for inspecting a preset and describe the settings it prints.
 - [ ] **Create `src/exploration/README.md` as a short index.** Link to the existing population-map example in `background_tuning.md` and rate-comparison example in `boxplots.md`. In each topic guide, identify which arguments readers can change and where the example saves its output or how to request a saved plot.
 - [ ] **Review `src/model/subnet_builder/README.md` and the demonstration notebooks.** Correct the prerequisites, command paths and output locations where needed. Explain which files show the network before and after the transformation. Link to the demonstration from the model guide.
 
