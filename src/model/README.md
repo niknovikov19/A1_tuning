@@ -19,7 +19,7 @@ In [run.py](run.py), `build_settings` applies the selected [experiment preset](e
 | --- | --- |
 | `subnet_params` | Active populations, projections with surrogate inputs (`conns_frozen`) and projections with both recurrent and surrogate branches (`conns_split`). |
 | `bkg_spike_inputs` | Separate excitatory and inhibitory background spike sources for each population, with [rates chosen during background tuning](../../data/README.md#background-tuning). |
-| `IClamp` and `ou_ctrl_params` | Constant currents in nA and, when feedback is enabled, the controller settings. |
+| `IClamp` and `ou_ctrl_params` | Constant currents in nA and, when feedback is enabled, the settings for adjusting current in response to firing-rate errors. |
 | `t0_calc` and `duration` | Start and end of the firing-rate measurement window in milliseconds. |
 
 ## Cortex · Surrogate inputs and gradual restoration of recurrent input
@@ -35,21 +35,89 @@ In Figure 3C, the two conditions differ across **all cortical projections**. Fig
 | 4C | `exp_ee_surrogate` | Surrogate input | Recurrent input |
 | 4C | `exp_ee_fading` | Gradual transition from surrogate to recurrent input | Recurrent input |
 
-### How the builder replaces inputs
+### How the network builder replaces inputs
 
 Before NetPyNE creates cells, [`build_subnet`](run.py) passes the network's connection rules and the selected projections to [`SubnetParamBuilder2`](subnet_builder/subnet_par_builder_2.py). For each presynaptic population whose output needs replacing, the builder creates a corresponding surrogate population. Each unit is a Poisson spike generator (`NetStim`) set to the [target firing rate of the original population](../../data/sim_params/target_state_1.csv).
 
 The builder changes the presynaptic source separately for each selected projection. A cortical population can therefore provide recurrent input to one group of neurons while its surrogate population provides input to another.
 
+<details>
+<summary>Code · Applying the network builder to the connection rules</summary>
+
+For `exp_ee_surrogate`, the [cortical preset](exp_configs/network_experiments/cortex/presets.py) keeps all 36 cortical populations active (`pops_active`) and selects all E–E pairs for input replacement (`conns_frozen`). In `exp_ee_fading`, those pairs go into `conns_split` instead, so the builder retains both branches.
+
+In [`build_subnet`](run.py), `params` contains the original network rules. The builder takes these rules and the requested changes (`desc`) and returns the modified rules in `par_sub`.
+
+```python
+settings = cfg.subnet_params
+desc = SubnetDesc(
+    pops_active=settings['pops_active'],
+    conns_frozen=settings['conns_frozen'],
+    conns_split=settings.get('conns_split', {}),
+)
+
+# ... Populate desc.inp_surrogates from the target firing rates ...
+
+par_dict = params if isinstance(params, dict) else vars(params)
+par_sub = SubnetParamBuilder2().build(par_dict, desc)
+```
+
+</details>
+
 You can inspect a small network [before](subnet_builder/test/demo/par.md) and [after](subnet_builder/test/demo/par_sub.md) input replacement or [run the builder examples](subnet_builder/README.md) without NetPyNE or NEURON.
 
-### How the fader restores recurrent E–E input in Figure 4C
+### Gradual restoration of recurrent E–E input in Figure 4C
 
 In `exp_ee_fading`, the [cortical configuration](exp_configs/network_experiments/cortex/exp_cfg.py) selects all pairs of excitatory populations for splitting. For every E–E projection present in the model, the builder creates two branches with the same postsynaptic targets. One receives input from the original presynaptic neurons and the other from the corresponding surrogate population.
 
-[`relabel_split_synapses`](conn_fader.py) assigns distinct synapse labels to the two branches. After NetPyNE creates the connections, [`wire_fader`](conn_fader.py) sends complementary conductance multipliers through [SharedVar](mod/SharedVar.mod) to the `pmod` pointer of each [fast](mod/MyExp2SynBBModulated.mod) and [NMDA](mod/MyExp2SynNMDABBModulated.mod) receptor.
+The **fader** gradually decreases the conductance multiplier for the surrogate branch and increases it for the recurrent branch. [`relabel_split_synapses`](conn_fader.py) assigns distinct synapse labels to the two branches. After NetPyNE creates the connections, [`wire_fader`](conn_fader.py) sends complementary conductance multipliers through [SharedVar](mod/SharedVar.mod) to the `pmod` pointer of each [fast](mod/MyExp2SynBBModulated.mod) and [NMDA](mod/MyExp2SynNMDABBModulated.mod) receptor.
 
 All split projections follow the same schedule. From 3 to 5 s, the recurrent multiplier rises linearly from 0 to 1 while the surrogate multiplier falls from 1 to 0. The reported firing rates cover 7–10 s, when only the recurrent branch contributes.
+
+<details>
+<summary>Code · From the fading schedule to synaptic conductance</summary>
+
+After NetPyNE creates the connections, [`run_experiment`](run.py) calls `wire_fader` if the experiment specifies projections to split. Of the four cortical conditions, only `exp_ee_fading` specifies such projections.
+
+```python
+if conns_split:
+    wire_fader(sim, conns_split, FADER_PTS)
+```
+
+The [cortical preset](exp_configs/network_experiments/cortex/presets.py) gives the time in milliseconds and the recurrent multiplier at each point.
+
+```python
+FADER_PTS = [(0, 0), (3000, 0), (5000, 1), (DURATION, 1)]
+```
+
+In [`conn_fader.py`](conn_fader.py), `inv` selects the complementary signal for the surrogate branch.
+
+```python
+zvec = np.interp(tvec, pts[:, 0], pts[:, 1])
+if inv:
+    zvec = np.maximum(1 - zvec, 0)
+```
+
+The fader connects the branch signal to each synapse through NEURON's `pmod` pointer.
+
+```python
+h.setpointer(mod['hobj']._ref_z_shared, 'pmod', syn)
+```
+
+The [fast synapse](mod/MyExp2SynBBModulated.mod) reads that multiplier into `m` and applies it to the conductance `g` before enforcing the upper limit `gmax`.
+
+```
+m = pmod0
+if (use_pmod != 0) {
+  m = pmod
+}
+if (m < 0) {m = 0}
+
+g = (B - A) * m
+if (g>gmax) {g=gmax}: saturation
+```
+
+</details>
 
 <details>
 <summary>Reading the connection labels in the code · IT2 → IT3</summary>
@@ -80,11 +148,70 @@ The first two conditions compare firing rates under surrogate and recurrent inpu
 
 ### How feedback sets the current for each population
 
-All cells in a population receive the same correction. The controller uses the population's mean firing rate per cell to determine that correction.
+In `exp_feedback_correction`, each thalamic population has its own **firing-rate controller**. It compares the estimated mean firing rate per cell with the population's target and applies the same current correction to every cell in that population.
 
 1. **Estimate the firing rate.** [`make_rate_controller`](rate_ctrl.py) connects all neurons in the population to [RateController2](mod/RateController2.mod). Each spike contributes with a delay of 1 ms and a weight of `1/N`, where `N` is the population size. The controller computes the error as the target rate minus the estimated rate. The [firing-rate tables](../../data/README.md#circuit-firing-rates) report the opposite sign, measured rate minus target.
 2. **Compute the correction.** The controller output `z` stays at zero for the first 10 s. From 10 to 160 s, a slow term accumulates persistent error and a fast term responds to short-term fluctuations. After 160 s only the slow term contributes, at its final value. The correction is therefore constant throughout the 200–220 s measurement window.
 3. **Inject the current.** [`add_controlled_ou_stimuli`](create_net_params.py) defines a current source for each cell. [`add_noise_iclamp_ctrl`](background_stim_new.py) connects each source to its population's `z` signal. The [feedback preset](exp_configs/network_experiments/thalamus/exp_cfg.py) sets the baseline mean and noise amplitude to zero. [NoiseIClampControlled2](mod/NoiseIClampControlled2.mod) injects **0.005 nA per Hz of `z`**. Its outward-current variable `i` has the opposite sign.
+
+<details>
+<summary>Code · From population spikes to the feedback current</summary>
+
+**Estimate the firing rate.** In [`RateController2.mod`](mod/RateController2.mod), each arriving spike increases `rate` by an amount proportional to its [weight](rate_ctrl.py) `w = 1/N`. Between spikes, the estimate decays exponentially. The [thalamic preset](exp_configs/network_experiments/thalamus/presets.py) sets `tau` to 100 ms. The factor 1000 converts the rate to Hz.
+
+```
+rate = rate + w * (1000.0 / tau)
+```
+
+```
+rate' = -rate / tau
+```
+
+**Update the correction.** During feedback (10–160 s), the following equations in `DERIVATIVE states` use the difference between the target `r0` and the estimated firing rate. A prime denotes a time derivative.
+
+```
+ee = r0 - rate
+m' = (ee - m) / taum
+
+qq = ee - m
+u' = (-u + ku * qq) / tauu
+
+s' = ks * phi(m)
+```
+
+The slow term `s` integrates the smoothed error `m`. The function `phi` returns zero for errors within ±0.1 Hz and passes only the signed excess beyond that threshold. The fast term `u` tracks the residual `qq`, the part of the error that the slow estimate has yet to capture.
+
+**Set the output.** Before feedback starts, `z0` is zero. At the end of feedback the controller freezes its state and continues to supply the final slow correction.
+
+```
+if (t < t0) {
+  z = z0
+} else if (t <= tlock) {
+  z = s + u
+} else {
+  z = s
+}
+```
+
+**Apply the correction.** In [`background_stim_new.py`](background_stim_new.py), each cell's current source reads its population's live output `z` through the pointer `pctrl`.
+
+```python
+h.setpointer(ctrl._ref_z, 'pctrl', stim['hObj'])
+```
+
+[`NoiseIClampControlled2.mod`](mod/NoiseIClampControlled2.mod) converts that signal to current. The [current source](create_net_params.py) and [feedback preset](exp_configs/network_experiments/thalamus/presets.py) give an injected current of `0.005 * z` nA.
+
+```
+: In exp_feedback_correction, mu0 = 0 and sigma = 0 (sigma0 = sigma_gain = 0)
+mu = mu0 + mu_gain * pctrl
+sigma = sigma0 + sigma_gain * pctrl
+if (sigma < 0) {
+    sigma = 0
+}
+i = -(mu + sigma * noise)
+```
+
+</details>
 
 ### How the static condition uses the feedback trials
 
@@ -100,14 +227,14 @@ TC neurons have a target firing rate of 8 Hz. The median correction for this pop
 </details>
 
 <details>
-<summary>How the model assigns random seeds</summary>
+<summary>How the experiment scripts assign random seeds</summary>
 
 The [batch settings](exp_configs/network_experiments/batch_params.py) use the requested seed for stimuli, twice that seed for connections and three times it for the subnet. Background sources add 10000 (excitatory) or 20000 (inhibitory) plus the population's zero-based position to the stimulus seed. For each surrogate source, `build_subnet` adds the sum of the character codes in the population name to the subnet seed.
 
 </details>
 
 <details>
-<summary>How the model collects controller recordings</summary>
+<summary>How the simulation script collects controller recordings</summary>
 
 After simulation, [`gather_ctrl_data`](rate_ctrl.py) collects sampled controller traces across processes. The trial corrections use the last recorded `z` for each population. See the [controller trace guide](../paper_figures/controller_traces.md) for the recordings used in the supplementary figures.
 
